@@ -1,0 +1,51 @@
+{
+  "kind": "youtube#channelListResponse",
+  "etag": "demo-etag",
+  "pageInfo": {
+    "totalResults": 1,
+    "resultsPerPage": 1
+  },
+  "items": [
+    {
+      "kind": "youtube#channel",
+      "etag": "demo-item-etag",
+      "id": "UCDEMOBLOGGER00000000000",
+      "snippet": {
+        "title": "Demo Blogger",
+        "description": "Канал о путешествиях и еде. Новые видео по средам.",
+        "customUrl": "@demoblogger",
+        "publishedAt": "2018-03-12T10:00:00Z",
+        "thumbnails": {
+          "default": {
+            "url": "https://yt3.example.com/demo/default.jpg",
+            "width": 88,
+            "height": 88
+          },
+          "medium": {
+            "url": "https://yt3.example.com/demo/medium.jpg",
+            "width": 240,
+            "height": 240
+          },
+          "high": {
+            "url": "https://yt3.example.com/demo/high.jpg",
+            "width": 800,
+            "height": 800
+          }
+        },
+        "country": "RU"
+      },
+      "statistics": {
+        "viewCount": "48213000",
+        "subscriberCount": "612000",
+        "hiddenSubscriberCount": false,
+        "videoCount": "4"
+      },
+      "contentDetails": {
+        "relatedPlaylists": {
+          "likes": "",
+          "uploads": "UUDEMOBLOGGER00000000000"
+        }
+      }
+    }
+  ]
+}

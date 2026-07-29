@@ -1,0 +1,21 @@
+{
+  "kind": "youtube#channelListResponse",
+  "etag": "hidden-etag",
+  "items": [
+    {
+      "kind": "youtube#channel",
+      "id": "UCHIDDEN0000000000000001",
+      "snippet": {
+        "title": "Hidden Followers Channel",
+        "description": null,
+        "thumbnails": {}
+      },
+      "statistics": {
+        "viewCount": "1000",
+        "hiddenSubscriberCount": true,
+        "videoCount": "0"
+      },
+      "contentDetails": {}
+    }
+  ]
+}

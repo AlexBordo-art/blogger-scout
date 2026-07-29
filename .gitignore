@@ -1,0 +1,28 @@
+# Виртуальное окружение / артефакты uv
+.venv/
+__pycache__/
+*.pyc
+
+# Секреты
+.env
+
+# Кэш и локальные данные рантайма (структура сохраняется через .gitkeep)
+cache/*
+!cache/.gitkeep
+
+# Резервные копии сайта: тяжёлые архивы в репозитории не нужны
+backup/
+
+# IDE
+.idea/
+.vscode/
+
+# Тестовые артефакты
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Сессии Instagram (куки/токены)
+*.session
+*.session.json
+secrets/

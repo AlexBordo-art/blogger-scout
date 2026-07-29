@@ -1,0 +1,105 @@
+{
+  "status_code": 200,
+  "json": {
+    "data": {
+      "user": {
+        "id": "1002",
+        "full_name": "Мари",
+        "biography": "Про одежду, ткани и честные примерки.",
+        "is_verified": false,
+        "is_business_account": true,
+        "external_url": null,
+        "profile_pic_url": "https://scontent.example/1002.jpg",
+        "edge_followed_by": {
+          "count": 15100
+        },
+        "edge_follow": {
+          "count": 302
+        },
+        "edge_owner_to_timeline_media": {
+          "count": 388,
+          "edges": [
+            {
+              "node": {
+                "id": "3005",
+                "shortcode": "Cmm0001",
+                "taken_at_timestamp": 1751100000,
+                "display_url": "https://scontent.example/Cmm0001.jpg",
+                "edge_media_to_caption": {
+                  "edges": [
+                    {
+                      "node": {
+                        "text": "Платье из вискозы: садится ли после стирки."
+                      }
+                    }
+                  ]
+                },
+                "edge_liked_by": {
+                  "count": 620
+                },
+                "edge_media_to_comment": {
+                  "count": 33
+                },
+                "is_video": true,
+                "video_duration": 41.0,
+                "video_view_count": 0
+              }
+            },
+            {
+              "node": {
+                "id": "3006",
+                "shortcode": "Cmm0002",
+                "taken_at_timestamp": 1751700000,
+                "display_url": "https://scontent.example/Cmm0002.jpg",
+                "edge_media_to_caption": {
+                  "edges": [
+                    {
+                      "node": {
+                        "text": "Три базовые футболки, одна из них разочаровала."
+                      }
+                    }
+                  ]
+                },
+                "edge_liked_by": {
+                  "count": 705
+                },
+                "edge_media_to_comment": {
+                  "count": 44
+                },
+                "is_video": true,
+                "video_duration": 36.0,
+                "video_view_count": 0
+              }
+            },
+            {
+              "node": {
+                "id": "3007",
+                "shortcode": "Cmm0003",
+                "taken_at_timestamp": 1752300000,
+                "display_url": "https://scontent.example/Cmm0003.jpg",
+                "edge_media_to_caption": {
+                  "edges": [
+                    {
+                      "node": {
+                        "text": "Как я выбираю размер по таблице продавца."
+                      }
+                    }
+                  ]
+                },
+                "edge_liked_by": {
+                  "count": 580
+                },
+                "edge_media_to_comment": {
+                  "count": 29
+                },
+                "is_video": false
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "is_html": false,
+  "network_error": null
+}

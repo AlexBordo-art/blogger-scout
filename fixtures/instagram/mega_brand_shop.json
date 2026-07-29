@@ -1,0 +1,79 @@
+{
+  "status_code": 200,
+  "json": {
+    "data": {
+      "user": {
+        "id": "2003",
+        "full_name": "Mega Brand Shop",
+        "biography": "Официальный магазин. Доставка по всей стране.",
+        "is_verified": false,
+        "is_business_account": true,
+        "external_url": null,
+        "profile_pic_url": "https://scontent.example/2003.jpg",
+        "edge_followed_by": {
+          "count": 5200000
+        },
+        "edge_follow": {
+          "count": 12
+        },
+        "edge_owner_to_timeline_media": {
+          "count": 8400,
+          "edges": [
+            {
+              "node": {
+                "id": "3018",
+                "shortcode": "Cmb0001",
+                "taken_at_timestamp": 1751500000,
+                "display_url": "https://scontent.example/Cmb0001.jpg",
+                "edge_media_to_caption": {
+                  "edges": [
+                    {
+                      "node": {
+                        "text": "Новая коллекция уже в продаже."
+                      }
+                    }
+                  ]
+                },
+                "edge_liked_by": {
+                  "count": 21000
+                },
+                "edge_media_to_comment": {
+                  "count": 340
+                },
+                "is_video": true,
+                "video_duration": 30.0,
+                "video_view_count": 0
+              }
+            },
+            {
+              "node": {
+                "id": "3019",
+                "shortcode": "Cmb0002",
+                "taken_at_timestamp": 1752100000,
+                "display_url": "https://scontent.example/Cmb0002.jpg",
+                "edge_media_to_caption": {
+                  "edges": [
+                    {
+                      "node": {
+                        "text": "Скидки недели на всё."
+                      }
+                    }
+                  ]
+                },
+                "edge_liked_by": {
+                  "count": 18400
+                },
+                "edge_media_to_comment": {
+                  "count": 290
+                },
+                "is_video": false
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "is_html": false,
+  "network_error": null
+}

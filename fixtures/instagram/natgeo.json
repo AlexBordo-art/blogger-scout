@@ -1,0 +1,9 @@
+{
+  "status_code": 400,
+  "json": {
+    "message": "Asset asset://laser.provider/ig_business_category_subvertical has been deleted. You cannot use this schema",
+    "status": "fail"
+  },
+  "is_html": false,
+  "network_error": null
+}

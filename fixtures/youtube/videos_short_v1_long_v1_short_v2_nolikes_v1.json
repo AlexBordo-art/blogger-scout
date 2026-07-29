@@ -1,0 +1,107 @@
+{
+  "kind": "youtube#videoListResponse",
+  "etag": "demo-videos-etag",
+  "items": [
+    {
+      "kind": "youtube#video",
+      "etag": "v-short1",
+      "id": "short_v1",
+      "snippet": {
+        "publishedAt": "2026-01-10T15:00:00Z",
+        "title": "Как я потерял чемодан в Стамбуле",
+        "description": "История о том, как аэропорт потерял мой багаж на 3 дня.",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/short_v1/default.jpg"
+          }
+        },
+        "channelTitle": "Demo Blogger"
+      },
+      "contentDetails": {
+        "duration": "PT45S",
+        "dimension": "2d",
+        "definition": "hd"
+      },
+      "statistics": {
+        "viewCount": "500000",
+        "likeCount": "42000",
+        "commentCount": "1200"
+      }
+    },
+    {
+      "kind": "youtube#video",
+      "etag": "v-long1",
+      "id": "long_v1",
+      "snippet": {
+        "publishedAt": "2026-02-10T15:00:00Z",
+        "title": "Большой влог: неделя в Каппадокии",
+        "description": "Полный тревел-влог с полётом на воздушном шаре и рецептами местной кухни.",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/long_v1/default.jpg"
+          }
+        },
+        "channelTitle": "Demo Blogger"
+      },
+      "contentDetails": {
+        "duration": "PT12M34S",
+        "dimension": "2d",
+        "definition": "hd"
+      },
+      "statistics": {
+        "viewCount": "2000000",
+        "likeCount": "150000",
+        "commentCount": "8000"
+      }
+    },
+    {
+      "kind": "youtube#video",
+      "etag": "v-short2",
+      "id": "short_v2",
+      "snippet": {
+        "publishedAt": "2026-03-10T15:00:00Z",
+        "title": "Лайфхак для дешёвых авиабилетов",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/short_v2/default.jpg"
+          }
+        },
+        "channelTitle": "Demo Blogger"
+      },
+      "contentDetails": {
+        "duration": "PT2M30S",
+        "dimension": "2d",
+        "definition": "hd"
+      },
+      "statistics": {
+        "viewCount": "300000",
+        "likeCount": "25000",
+        "commentCount": "900"
+      }
+    },
+    {
+      "kind": "youtube#video",
+      "etag": "v-nolikes",
+      "id": "nolikes_v1",
+      "snippet": {
+        "publishedAt": "2026-04-10T15:00:00Z",
+        "title": "Автор скрыл лайки под этим видео",
+        "description": "",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/nolikes_v1/default.jpg"
+          }
+        },
+        "channelTitle": "Demo Blogger"
+      },
+      "contentDetails": {
+        "duration": "PT1M",
+        "dimension": "2d",
+        "definition": "hd"
+      },
+      "statistics": {
+        "viewCount": "50000"
+      }
+    }
+  ]
+}

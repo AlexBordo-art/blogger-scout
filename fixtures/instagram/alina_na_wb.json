@@ -1,0 +1,131 @@
+{
+  "status_code": 200,
+  "json": {
+    "data": {
+      "user": {
+        "id": "2001",
+        "full_name": "Алина · вб-находки",
+        "biography": "Показываю то, что заказала сама. Без рекламы вслепую.",
+        "is_verified": false,
+        "is_business_account": true,
+        "external_url": null,
+        "profile_pic_url": "https://scontent.example/2001.jpg",
+        "edge_followed_by": {
+          "count": 18400
+        },
+        "edge_follow": {
+          "count": 288
+        },
+        "edge_owner_to_timeline_media": {
+          "count": 431,
+          "edges": [
+            {
+              "node": {
+                "id": "3011",
+                "shortcode": "Cal0001",
+                "taken_at_timestamp": 1751300000,
+                "display_url": "https://scontent.example/Cal0001.jpg",
+                "edge_media_to_caption": {
+                  "edges": [
+                    {
+                      "node": {
+                        "text": "Пять вещей до тысячи рублей: что оставила."
+                      }
+                    }
+                  ]
+                },
+                "edge_liked_by": {
+                  "count": 820
+                },
+                "edge_media_to_comment": {
+                  "count": 47
+                },
+                "is_video": true,
+                "video_duration": 42.0,
+                "video_view_count": 0
+              }
+            },
+            {
+              "node": {
+                "id": "3012",
+                "shortcode": "Cal0002",
+                "taken_at_timestamp": 1751900000,
+                "display_url": "https://scontent.example/Cal0002.jpg",
+                "edge_media_to_caption": {
+                  "edges": [
+                    {
+                      "node": {
+                        "text": "Кроссовки за 2300: что с подошвой через месяц."
+                      }
+                    }
+                  ]
+                },
+                "edge_liked_by": {
+                  "count": 910
+                },
+                "edge_media_to_comment": {
+                  "count": 63
+                },
+                "is_video": true,
+                "video_duration": 39.0,
+                "video_view_count": 0
+              }
+            },
+            {
+              "node": {
+                "id": "3013",
+                "shortcode": "Cal0003",
+                "taken_at_timestamp": 1752500000,
+                "display_url": "https://scontent.example/Cal0003.jpg",
+                "edge_media_to_caption": {
+                  "edges": [
+                    {
+                      "node": {
+                        "text": "Разбор посылки: одна вещь поехала обратно."
+                      }
+                    }
+                  ]
+                },
+                "edge_liked_by": {
+                  "count": 760
+                },
+                "edge_media_to_comment": {
+                  "count": 38
+                },
+                "is_video": true,
+                "video_duration": 51.0,
+                "video_view_count": 0
+              }
+            },
+            {
+              "node": {
+                "id": "3014",
+                "shortcode": "Cal0004",
+                "taken_at_timestamp": 1753100000,
+                "display_url": "https://scontent.example/Cal0004.jpg",
+                "edge_media_to_caption": {
+                  "edges": [
+                    {
+                      "node": {
+                        "text": "Домашний свет: лампа, которая не мигает."
+                      }
+                    }
+                  ]
+                },
+                "edge_liked_by": {
+                  "count": 690
+                },
+                "edge_media_to_comment": {
+                  "count": 31
+                },
+                "is_video": false
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "is_html": false,
+  "network_error": null
+}

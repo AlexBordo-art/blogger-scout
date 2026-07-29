@@ -1,0 +1,105 @@
+{
+  "status_code": 200,
+  "json": {
+    "data": {
+      "user": {
+        "id": "2002",
+        "full_name": "Даша · обзоры",
+        "biography": "Обзоры на бытовые мелочи. Снимаю на телефон.",
+        "is_verified": false,
+        "is_business_account": true,
+        "external_url": null,
+        "profile_pic_url": "https://scontent.example/2002.jpg",
+        "edge_followed_by": {
+          "count": 9100
+        },
+        "edge_follow": {
+          "count": 194
+        },
+        "edge_owner_to_timeline_media": {
+          "count": 275,
+          "edges": [
+            {
+              "node": {
+                "id": "3015",
+                "shortcode": "Cda0001",
+                "taken_at_timestamp": 1751400000,
+                "display_url": "https://scontent.example/Cda0001.jpg",
+                "edge_media_to_caption": {
+                  "edges": [
+                    {
+                      "node": {
+                        "text": "Органайзеры для ящиков: три штуки, один сломался."
+                      }
+                    }
+                  ]
+                },
+                "edge_liked_by": {
+                  "count": 410
+                },
+                "edge_media_to_comment": {
+                  "count": 22
+                },
+                "is_video": true,
+                "video_duration": 44.0,
+                "video_view_count": 0
+              }
+            },
+            {
+              "node": {
+                "id": "3016",
+                "shortcode": "Cda0002",
+                "taken_at_timestamp": 1752000000,
+                "display_url": "https://scontent.example/Cda0002.jpg",
+                "edge_media_to_caption": {
+                  "edges": [
+                    {
+                      "node": {
+                        "text": "Термос за 900 рублей держит тепло шесть часов."
+                      }
+                    }
+                  ]
+                },
+                "edge_liked_by": {
+                  "count": 380
+                },
+                "edge_media_to_comment": {
+                  "count": 19
+                },
+                "is_video": true,
+                "video_duration": 37.0,
+                "video_view_count": 0
+              }
+            },
+            {
+              "node": {
+                "id": "3017",
+                "shortcode": "Cda0003",
+                "taken_at_timestamp": 1752600000,
+                "display_url": "https://scontent.example/Cda0003.jpg",
+                "edge_media_to_caption": {
+                  "edges": [
+                    {
+                      "node": {
+                        "text": "Что беру в дорогу: короткий список."
+                      }
+                    }
+                  ]
+                },
+                "edge_liked_by": {
+                  "count": 445
+                },
+                "edge_media_to_comment": {
+                  "count": 27
+                },
+                "is_video": false
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "is_html": false,
+  "network_error": null
+}

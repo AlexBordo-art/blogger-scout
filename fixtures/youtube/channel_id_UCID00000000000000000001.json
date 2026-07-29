@@ -1,0 +1,26 @@
+{
+  "kind": "youtube#channelListResponse",
+  "etag": "byid-etag",
+  "items": [
+    {
+      "kind": "youtube#channel",
+      "id": "UCID00000000000000000001",
+      "snippet": {
+        "title": "Channel Found By Id",
+        "description": "Найден по id, не по handle.",
+        "thumbnails": {
+          "high": {
+            "url": "https://yt3.example.com/byid/high.jpg"
+          }
+        }
+      },
+      "statistics": {
+        "viewCount": "999",
+        "subscriberCount": "42",
+        "hiddenSubscriberCount": false,
+        "videoCount": "1"
+      },
+      "contentDetails": {}
+    }
+  ]
+}

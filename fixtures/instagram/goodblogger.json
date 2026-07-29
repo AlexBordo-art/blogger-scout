@@ -1,0 +1,131 @@
+{
+  "status_code": 200,
+  "json": {
+    "data": {
+      "user": {
+        "id": "1001",
+        "full_name": "Оля · находки с маркетплейсов",
+        "biography": "Обзоры на то, что реально пришло. Пишу сама, снимаю дома.",
+        "is_verified": false,
+        "is_business_account": true,
+        "external_url": null,
+        "profile_pic_url": "https://scontent.example/1001.jpg",
+        "edge_followed_by": {
+          "count": 24300
+        },
+        "edge_follow": {
+          "count": 410
+        },
+        "edge_owner_to_timeline_media": {
+          "count": 512,
+          "edges": [
+            {
+              "node": {
+                "id": "3001",
+                "shortcode": "Cgb0001",
+                "taken_at_timestamp": 1751000000,
+                "display_url": "https://scontent.example/Cgb0001.jpg",
+                "edge_media_to_caption": {
+                  "edges": [
+                    {
+                      "node": {
+                        "text": "Разбираю коробку с вб: три вещи оставила, две вернула."
+                      }
+                    }
+                  ]
+                },
+                "edge_liked_by": {
+                  "count": 1180
+                },
+                "edge_media_to_comment": {
+                  "count": 74
+                },
+                "is_video": true,
+                "video_duration": 38.0,
+                "video_view_count": 0
+              }
+            },
+            {
+              "node": {
+                "id": "3002",
+                "shortcode": "Cgb0002",
+                "taken_at_timestamp": 1751600000,
+                "display_url": "https://scontent.example/Cgb0002.jpg",
+                "edge_media_to_caption": {
+                  "edges": [
+                    {
+                      "node": {
+                        "text": "Свитер за 1400 рублей — как выглядит после стирки."
+                      }
+                    }
+                  ]
+                },
+                "edge_liked_by": {
+                  "count": 940
+                },
+                "edge_media_to_comment": {
+                  "count": 51
+                },
+                "is_video": true,
+                "video_duration": 45.0,
+                "video_view_count": 0
+              }
+            },
+            {
+              "node": {
+                "id": "3003",
+                "shortcode": "Cgb0003",
+                "taken_at_timestamp": 1752200000,
+                "display_url": "https://scontent.example/Cgb0003.jpg",
+                "edge_media_to_caption": {
+                  "edges": [
+                    {
+                      "node": {
+                        "text": "Косметичка на месяц: что закончилось первым."
+                      }
+                    }
+                  ]
+                },
+                "edge_liked_by": {
+                  "count": 1310
+                },
+                "edge_media_to_comment": {
+                  "count": 88
+                },
+                "is_video": true,
+                "video_duration": 52.0,
+                "video_view_count": 0
+              }
+            },
+            {
+              "node": {
+                "id": "3004",
+                "shortcode": "Cgb0004",
+                "taken_at_timestamp": 1752800000,
+                "display_url": "https://scontent.example/Cgb0004.jpg",
+                "edge_media_to_caption": {
+                  "edges": [
+                    {
+                      "node": {
+                        "text": "Сравниваю две сушилки для рук по цене и шуму."
+                      }
+                    }
+                  ]
+                },
+                "edge_liked_by": {
+                  "count": 870
+                },
+                "edge_media_to_comment": {
+                  "count": 40
+                },
+                "is_video": false
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "is_html": false,
+  "network_error": null
+}

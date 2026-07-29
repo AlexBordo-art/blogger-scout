@@ -1,0 +1,105 @@
+{
+  "status_code": 200,
+  "json": {
+    "data": {
+      "user": {
+        "id": "1003",
+        "full_name": "Миша и Катя",
+        "biography": "Снимаем вдвоём: быт, покупки, ремонт.",
+        "is_verified": false,
+        "is_business_account": true,
+        "external_url": null,
+        "profile_pic_url": "https://scontent.example/1003.jpg",
+        "edge_followed_by": {
+          "count": 31200
+        },
+        "edge_follow": {
+          "count": 515
+        },
+        "edge_owner_to_timeline_media": {
+          "count": 640,
+          "edges": [
+            {
+              "node": {
+                "id": "3008",
+                "shortcode": "Cmk0001",
+                "taken_at_timestamp": 1751200000,
+                "display_url": "https://scontent.example/Cmk0001.jpg",
+                "edge_media_to_caption": {
+                  "edges": [
+                    {
+                      "node": {
+                        "text": "Собрали кухонный гарнитур за выходные."
+                      }
+                    }
+                  ]
+                },
+                "edge_liked_by": {
+                  "count": 1490
+                },
+                "edge_media_to_comment": {
+                  "count": 121
+                },
+                "is_video": true,
+                "video_duration": 58.0,
+                "video_view_count": 0
+              }
+            },
+            {
+              "node": {
+                "id": "3009",
+                "shortcode": "Cmk0002",
+                "taken_at_timestamp": 1751800000,
+                "display_url": "https://scontent.example/Cmk0002.jpg",
+                "edge_media_to_caption": {
+                  "edges": [
+                    {
+                      "node": {
+                        "text": "Тест пылесоса на кошачьей шерсти."
+                      }
+                    }
+                  ]
+                },
+                "edge_liked_by": {
+                  "count": 1620
+                },
+                "edge_media_to_comment": {
+                  "count": 143
+                },
+                "is_video": true,
+                "video_duration": 47.0,
+                "video_view_count": 0
+              }
+            },
+            {
+              "node": {
+                "id": "3010",
+                "shortcode": "Cmk0003",
+                "taken_at_timestamp": 1752400000,
+                "display_url": "https://scontent.example/Cmk0003.jpg",
+                "edge_media_to_caption": {
+                  "edges": [
+                    {
+                      "node": {
+                        "text": "Что осталось после переезда: разбираем коробки."
+                      }
+                    }
+                  ]
+                },
+                "edge_liked_by": {
+                  "count": 1240
+                },
+                "edge_media_to_comment": {
+                  "count": 96
+                },
+                "is_video": false
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "is_html": false,
+  "network_error": null
+}
