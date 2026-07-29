@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Часть 3 · Прошлые работы — blogger-scout</title>
+<meta name="description" content="Три сервиса до blogger-scout: бот автооткликов на hh.ru со скорингом, телеграм-бот «Внимательно-2» и личная система памяти Mnemo — что это, роль, стек, статус." />
+<meta name="color-scheme" content="light dark" />
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ЛИПКАЯ ШАПКА — та же шапка, что на index.html, для общего скрипта app.js -->
+<header class="strip" role="banner">
+  <div class="strip-top">
+    <div><span class="dot" aria-hidden="true"></span><span>blogger-scout</span></div>
+    <div class="right-meta">
+      <a class="strip-pdf" href="resume.html" target="_blank" rel="noopener">Резюме</a>
+      <span class="clock" aria-label="Время в Москве">
+        <span class="tz">MSK</span>
+        <span class="time" id="clock">——<span class="sep">:</span>——</span>
+      </span>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Переключить тему" aria-pressed="false">
+        <span class="glyph" aria-hidden="true"></span>
+        <span class="label-day">День</span>
+        <span class="label-night">Ночь</span>
+      </button>
+    </div>
+  </div>
+  <nav aria-label="Разделы страницы">
+    <a href="index.html">← К&nbsp;началу</a>
+    <a href="#hh-bot">Бот hh.ru</a>
+    <a href="#vnimatelno">Внимательно-2</a>
+    <a href="#mnemo">Mnemo</a>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ═══ ОБЛОЖКА ЧАСТИ 3 ═══ -->
+  <section class="hero" id="top" aria-labelledby="top-h">
+    <div class="hero-col">
+      <div>
+        <div class="eyebrow mono">
+          <span>№ 003</span>
+          <span class="slash">/</span>
+          <span>Часть 3 задания</span>
+        </div>
+
+        <h1 class="h-display" id="top-h">
+          <span class="l1">Прошлые</span>
+          <span class="l2">работы</span>
+        </h1>
+
+        <div class="hero-role">три сервиса · что это, роль, на чём сделано</div>
+
+        <p class="lede">
+          До&nbsp;blogger-scout — три личных проекта, доведённых до&nbsp;рабочего состояния: бот автооткликов на&nbsp;hh.ru, бот-приёмник заметок «Внимательно-2» и&nbsp;система личной памяти Mnemo, на&nbsp;которой держится вся остальная работа.
+        </p>
+
+        <a class="cta" href="index.html">← К&nbsp;началу задания</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ I. HH TOOLKIT BOT ═══ -->
+  <details class="disclose" id="hh-bot" open>
+    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>I · Бот для hh.ru</span><span class="count mono">Скоринг вакансий и&nbsp;автоматические отклики</span></summary>
+
+    <div class="prose">
+      <p>Telegram-бот для поиска работы на&nbsp;hh.ru. Ищет вакансии по&nbsp;профилю пользователя, оценивает каждую через LLM на&nbsp;соответствие профилю и, в&nbsp;зависимости от&nbsp;настройки, предлагает или сразу отправляет отклик. Архитектура мультипользовательская: у&nbsp;каждого telegram-аккаунта — изолированный профиль, свой OAuth-токен hh.ru и&nbsp;своя история откликов.</p>
+      <p><strong>Роль</strong> — разработал один, от&nbsp;архитектуры авторизации до&nbsp;продакшена на&nbsp;сервере.</p>
+    </div>
+
+    <div class="table-wrap">
+      <table class="dtable">
+        <thead><tr><th scope="col">Параметр</th><th scope="col">Значение</th></tr></thead>
+        <tbody>
+          <tr><td>Стек</td><td>Node.js (<code>bot.js</code>, <code>hh_core.mjs</code>) + Python/Playwright (<code>auth.py</code>) для&nbsp;OAuth-логина</td></tr>
+          <tr><td>Тесты</td><td>10&nbsp;файлов, около 100 юнит-тестов (TDD) — сборка и&nbsp;парсинг резюме, обработка ошибок API, воронка аналитики</td></tr>
+          <tr><td>Статус</td><td>работает, задеплоен на&nbsp;выделенном сервере под systemd-службой</td></tr>
+          <tr><td>Ссылка</td><td>репозиторий закрытый (приватный)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="h-sub">Как устроено</h3>
+    <div class="prose">
+      <p>Авторизация не&nbsp;требует регистрации приложения в&nbsp;dev.hh.ru: используются публичные Android OAuth <code>client_id</code>/<code>client_secret</code> из&nbsp;открытого проекта hh-applicant-tool — headless Playwright имитирует мобильный логин, перехватывает redirect <code>hhandroid://…?code=…</code> и&nbsp;обменивает код на&nbsp;токен.</p>
+      <p>Сессионный поиск устроен так: бот сам формирует поисковые запросы под профиль (LLM), забирает вакансии через hh API, оценивает каждую LLM-скорингом. Порог — не&nbsp;менее 7&nbsp;подходящих вакансий за&nbsp;сессию; при&nbsp;дефиците рынка модель гибко снижает порог и&nbsp;выбирает лучшее из&nbsp;доступного. Вакансии без&nbsp;указанной зарплаты не&nbsp;отбрасываются намеренно — в&nbsp;IT зарплату часто не&nbsp;пишут ни&nbsp;в&nbsp;дорогих, ни&nbsp;в&nbsp;дешёвых предложениях. Лимиты — 100&nbsp;откликов в&nbsp;сутки, 40&nbsp;за&nbsp;сессию, с&nbsp;ручным переключателем автооткликов в&nbsp;меню.</p>
+    </div>
+
+    <div class="note">
+      <span class="note-k">Нетривиальное решение</span>
+      Во&nbsp;время разработки случайный <code>git checkout</code> стёр порядка 110&nbsp;строк слоя работы с&nbsp;hh API. Восстановление шло не&nbsp;по&nbsp;памяти и&nbsp;не&nbsp;по&nbsp;бэкапу, а&nbsp;прогоном полного набора тестов — код писался заново, пока все тесты не&nbsp;стали проходить, без&nbsp;единой регрессии. В&nbsp;личном проекте без&nbsp;code review тесты — это не&nbsp;только документация поведения, а&nbsp;прямая страховка от&nbsp;собственных ошибок.
+    </div>
+  </details>
+
+  <!-- ═══ II. ВНИМАТЕЛЬНО-2 ═══ -->
+  <details class="disclose" id="vnimatelno" open>
+    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>II · «Внимательно-2»</span><span class="count mono">Приёмник заметок в&nbsp;личную базу знаний</span></summary>
+
+    <div class="prose">
+      <p>Telegram-бот, который принимает голосовые сообщения, текст и&nbsp;фото, распознаёт содержимое и&nbsp;кладёт результат в&nbsp;личную базу знаний как сырьё для&nbsp;дальнейшей компиляции. Второй сервис в&nbsp;связке с&nbsp;Mnemo (раздел ниже) — источник входных данных для&nbsp;неё.</p>
+      <p><strong>Роль</strong> — разработал с&nbsp;нуля, включая протокол доставки данных.</p>
+    </div>
+
+    <div class="table-wrap">
+      <table class="dtable">
+        <thead><tr><th scope="col">Параметр</th><th scope="col">Значение</th></tr></thead>
+        <tbody>
+          <tr><td>Стек</td><td>Node.js, ESM-модули, без&nbsp;фреймворка; Telegram Bot API через long&nbsp;polling; Gemini API для&nbsp;расшифровки голоса и&nbsp;OCR фото</td></tr>
+          <tr><td>Доставка</td><td>локальный git-коммит + retry-синк в&nbsp;отдельный репозиторий-инбокс</td></tr>
+          <tr><td>Статус</td><td>работает, в&nbsp;активном ежедневном использовании</td></tr>
+          <tr><td>Ссылка</td><td>репозиторий закрытый (приватный)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="h-sub">Как устроено</h3>
+    <div class="prose">
+      <p>Long&nbsp;polling без&nbsp;вебхуков — переиспользован токен бота от&nbsp;прежнего n8n-воркфлоу, старый вебхук отключён вызовом <code>deleteWebhook</code>. Расшифровка голоса и&nbsp;распознавание фото — мультимодальный Gemini API, до&nbsp;3&nbsp;повторов при&nbsp;сбое; если расшифровка так&nbsp;и&nbsp;не&nbsp;удалась, аудиофайл и&nbsp;заглушка «не&nbsp;расшифровано» всё равно сохраняются — молчаливой потери данных нет. Журнал обработанных <code>message_id</code> защищает от&nbsp;повторной обработки при&nbsp;сбое опроса. Есть модуль интеграции с&nbsp;Google Calendar — реализован, но&nbsp;сознательно не&nbsp;активирован (нет OAuth-секретов), пока нет чёткого сценария использования.</p>
+    </div>
+
+    <div class="note">
+      <span class="note-k">Нетривиальное решение</span>
+      Готовый файл не&nbsp;уходит напрямую в&nbsp;основное хранилище. Сначала — локальный git-коммит в&nbsp;репозиторий-инбокс, и&nbsp;только потом бот пытается <code>git pull --rebase</code> + <code>push</code> с&nbsp;экспоненциальной задержкой между повторами (все git-операции сериализованы через очередь, чтобы два сообщения подряд не&nbsp;столкнулись на&nbsp;одной операции). Не&nbsp;вышло — файл уже в&nbsp;локальном коммите и&nbsp;уйдёт со&nbsp;следующей попытки, данные не&nbsp;теряются даже при&nbsp;обрыве сети. Решение — прямое следствие инцидента в&nbsp;другом проекте: там локальная ветка без&nbsp;удалённой копии была потеряна при&nbsp;переустановке системы. Отсюда — сервис изначально спроектирован remote&#8209;first, с&nbsp;первого коммита.
+    </div>
+  </details>
+
+  <!-- ═══ III. MNEMO ═══ -->
+  <details class="disclose" id="mnemo" open>
+    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>III · Mnemo</span><span class="count mono">Личная система памяти: принципы, хуки, индекс, связи</span></summary>
+
+    <div class="prose">
+      <p>Персональная система управления знаниями поверх личного хранилища, организованного по&nbsp;методологии PARA (Projects / Areas / Resources / Archive) в&nbsp;Obsidian. Компилирует разговоры с&nbsp;Claude Code в&nbsp;структурированную базу markdown-статей — без&nbsp;векторной базы и&nbsp;без&nbsp;embeddings.</p>
+      <p><strong>Роль</strong> — спроектировал и&nbsp;веду архитектуру; техническая основа — адаптация открытого проекта, не&nbsp;написана с&nbsp;нуля.</p>
+    </div>
+
+    <div class="table-wrap">
+      <table class="dtable">
+        <thead><tr><th scope="col">Параметр</th><th scope="col">Значение</th></tr></thead>
+        <tbody>
+          <tr><td>Стек</td><td>Python (compile.py, flush.py, query.py, lint.py) + Claude Agent SDK; хуки Claude Code</td></tr>
+          <tr><td>Хранение</td><td>markdown в&nbsp;git-репозитории (Obsidian-хранилище), два независимых git-репозитория на&nbsp;символьных ссылках</td></tr>
+          <tr><td>Статус</td><td>работает с&nbsp;апреля 2026&nbsp;года, компилирует ежедневно</td></tr>
+          <tr><td>Ссылка</td><td>хранилище личное, не&nbsp;публикуется; техническая основа открыта — <a href="https://github.com/coleam00/claude-memory-compiler" target="_blank" rel="noopener">claude-memory-compiler&nbsp;↗</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="h-sub">Принцип</h3>
+    <div class="prose">
+      <p>Архитектура адаптирована так: дневные логи разговоров — исходный код, LLM — компилятор, <code>knowledge/</code> — собранный артефакт. Хранилище знаний (vault) и&nbsp;сам компилятор — два независимых git-репозитория, связанных символьными ссылками на&nbsp;папки <code>daily/</code> и&nbsp;<code>knowledge/</code>. Разделение позволяет вести историю правок кода компилятора отдельно от&nbsp;истории данных.</p>
+    </div>
+
+    <h3 class="h-sub">Хуки</h3>
+    <div class="prose">
+      <p>Claude Code перехватывает пять событий жизненного цикла сессии, все зарегистрированы глобально — срабатывают для&nbsp;любого проекта на&nbsp;машине, не&nbsp;только для&nbsp;этого.</p>
+      <ul>
+        <li><strong>SessionStart</strong> и&nbsp;<strong>UserPromptSubmit</strong> — перед началом работы и&nbsp;при&nbsp;новом запросе в&nbsp;контекст сессии подмешивается главный индекс базы знаний и&nbsp;хвост последнего дневного лога, без&nbsp;отдельного поиска.</li>
+        <li><strong>SessionEnd</strong> и&nbsp;<strong>PreCompact</strong> — по&nbsp;окончании сессии (или перед сжатием истории) фоновый процесс вызывает Claude Agent SDK через <code>SubprocessCLITransport</code> — тот&nbsp;же CLI, что в&nbsp;интерактивном режиме, значит расход идёт из&nbsp;квоты подписки, а&nbsp;не&nbsp;по&nbsp;отдельному API-ключу — и&nbsp;решает, что из&nbsp;разговора стоит запомнить, дописывая это в&nbsp;дневной лог.</li>
+        <li><strong>Stop</strong> — срабатывает после каждого ответа модели, не&nbsp;только в&nbsp;конце сессии. Отдельный скрипт без&nbsp;LLM и&nbsp;без&nbsp;сетевых вызовов копирует сырую стенограмму сессии построчно в&nbsp;архив как есть. Это независимый слой сырой памяти: если LLM-компиляция потеряет контекст или упадёт молча, буквальная запись разговора всё равно на&nbsp;диске.</li>
+      </ul>
+      <p>Структура регистрации хука реальная, путь сокращён:</p>
+    </div>
+    <pre class="code-block"><code>"Stop": [{
+  "matcher": "",
+  "hooks": [{
+    "type": "command",
+    "command": "python3 ~/memory-compiler/scripts/dump_transcripts.py",
+    "timeout": 5
+  }]
+}]</code></pre>
+
+    <h3 class="h-sub">Главный индекс</h3>
+    <div class="prose">
+      <p><code>knowledge/index.md</code> — одна markdown-таблица (сейчас около 245&nbsp;строк): статья, краткое содержание, из&nbsp;каких логов скомпилирована, дата обновления. Вместо векторного поиска — <code>query.py</code> передаёт этот индекс целиком языковой модели, та сама выбирает релевантные статьи и&nbsp;синтезирует ответ. На&nbsp;личном масштабе (сотни, не&nbsp;тысячи статей) это работает точнее косинусного сходства эмбеддингов: модель понимает смысл вопроса, а&nbsp;не&nbsp;только совпадение слов. Строка индекса устроена так (пример, значения иллюстративные):</p>
+    </div>
+    <div class="table-wrap">
+      <table class="dtable">
+        <thead><tr><th scope="col">Article</th><th scope="col">Summary</th><th scope="col">Compiled From</th><th scope="col">Updated</th></tr></thead>
+        <tbody>
+          <tr><td><code>[[concepts/slug-example]]</code></td><td>Краткое содержание статьи в&nbsp;одну-две строки</td><td><code>daily/YYYY-MM-DD.md</code></td><td>YYYY-MM-DD</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="h-sub">Роль ИИ и&nbsp;роль человека</h3>
+    <div class="prose">
+      <p><strong>Автоматически ИИ:</strong> решает, что из&nbsp;разговора стоит сохранить (<code>flush.py</code>), пишет и&nbsp;обновляет статьи со&nbsp;ссылками (<code>compile.py</code>), по&nbsp;запросу читает индекс и&nbsp;синтезирует ответ (<code>query.py</code>).</p>
+      <p><strong>Человек решает достоверность.</strong> Был случай, когда модель записала в&nbsp;память факт, не&nbsp;произнесённый пользователем явно, а&nbsp;домысленный из&nbsp;контекста беседы — запись найдена и&nbsp;удалена вручную, а&nbsp;рабочим принципом стало «неполнота допустима, выдумка&nbsp;— нет». Человек же вручную перезапускает компиляцию, если фоновый процесс падает (сбой не&nbsp;остаётся тихим — при&nbsp;ошибке в&nbsp;дневной лог пишется отдельная пометка), и&nbsp;по&nbsp;этой&nbsp;же причине держит независимый сырой слой стенограмм: LLM-компиляции нельзя доверять как первоисточнику.</p>
+    </div>
+
+    <h3 class="h-sub">Форма записи связей</h3>
+    <div class="prose">
+      <p>Отдельный тип статьи — <code>knowledge/connections/*.md</code>, один файл на&nbsp;одну содержательную связь между разными концептами. Формат — YAML-шапка со&nbsp;списком связанных статей и&nbsp;тело из&nbsp;разделов «The&nbsp;Connection», «Key&nbsp;Insight», «Evidence», «Related&nbsp;Concepts». Внутри статей концепты ссылаются друг на&nbsp;друга через wiki-ссылки вида <code>[[concepts/slug]]</code>, и&nbsp;каждая ссылка проставляется в&nbsp;обе стороны: у&nbsp;статьи-источника — ссылка вперёд, у&nbsp;статьи-цели — обратная запись «— обратная связь», чтобы граф можно было обойти в&nbsp;любом направлении. Реальная структура шапки (значения ниже — иллюстративные, не&nbsp;из&nbsp;настоящей базы):</p>
+    </div>
+    <pre class="code-block"><code>---
+title: "Connection: &lt;название связи&gt;"
+connects:
+  - "concepts/&lt;slug-a&gt;"
+  - "concepts/&lt;slug-b&gt;"
+sources:
+  - "daily/YYYY-MM-DD.md"
+created: YYYY-MM-DD
+updated: YYYY-MM-DD
+---</code></pre>
+
+    <div class="note">
+      <span class="note-k">Статус</span>
+      Система работает с&nbsp;апреля 2026&nbsp;года и&nbsp;компилирует ежедневно. Известное слабое место — LLM-шаг компиляции периодически падает по&nbsp;сетевым и&nbsp;окружным причинам; отсюда и&nbsp;появился независимый сырой слой стенограмм — не&nbsp;как избыточность, а&nbsp;как страховка на&nbsp;случай именно этого отказа.
+    </div>
+  </details>
+
+  <div class="note">
+    <span class="note-k">Актуально сейчас</span>
+    Свежая работа в&nbsp;этой же логике — сам blogger-scout: репозиторий открыт, <a href="https://github.com/AlexBordo-art/blogger-scout" target="_blank" rel="noopener">код на&nbsp;GitHub&nbsp;↗</a>, разбор решений — на&nbsp;<a href="index.html">странице задания</a>.
+  </div>
+
+</main>
+
+<footer>
+  <div><a class="footer-pdf" href="index.html">← К&nbsp;началу</a></div>
+  <div>© 2026 · Александр Бордо · Санкт-Петербург</div>
+</footer>
+
+<script src="app.js" defer></script>
+
+</body>
+</html>

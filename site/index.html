@@ -6,838 +6,7 @@
 <title>blogger-scout — тестовое задание, разбор решений</title>
 <meta name="description" content="blogger-scout: инструмент подбора блогеров под бартер. Портрет эталона по таблице заказчика, поиск похожих в Instagram, YouTube Shorts и Telegram, черновики писем. Схема автоматизации, промпты, развилки с ценой выбора, честный отчёт о боевом прогоне." />
 <meta name="color-scheme" content="light dark" />
-<style>
-  /* =========================================================================
-     БАЗА
-     Шрифты системные — ничего не грузится извне: страница отрисовывается
-     сразу и не зависит от чужого CDN в момент проверки.
-     ========================================================================= */
-  *, *::before, *::after { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
-  html {
-    -webkit-text-size-adjust: 100%;
-    scroll-behavior: smooth;
-    scroll-padding-top: 96px;   /* якорь не уезжает под липкую шапку */
-  }
-
-  :root {
-    /* ——— Материалы: день ——— */
-    --paper:      #F2EFE7;
-    --paper-2:    #EAE6DC;
-    --paper-3:    #E3DED2;
-    --ink:        #14130F;
-    --ink-2:      #33302A;
-    --ink-mute:   #6B675E;
-    --rule:       #C7C1B2;
-    --rule-soft:  #DAD4C6;
-    --glass:      rgba(242, 239, 231, 0.72);
-    --edge-1:     rgba(242, 239, 231, 0.92);
-    --edge-0:     rgba(242, 239, 231, 0);
-
-    /* ——— Гарнитуры: только системные ——— */
-    --f-sans:  system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --f-serif: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
-    --f-mono:  ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-
-    /* ——— Шкала отступов: шаг 4, ни одного значения мимо ——— */
-    --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px; --s5: 24px;
-    --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px;
-
-    --pad-x: clamp(20px, 5vw, 56px);
-    --rule-w: 1px;
-    --measure: 68ch;          /* длина строки для сплошного текста */
-
-    color-scheme: light;
-  }
-
-  [data-theme="night"] {
-    /* ——— Материалы: ночь. Выверено отдельно, а не инверсией дня ——— */
-    --paper:      #151513;
-    --paper-2:    #1D1D1A;
-    --paper-3:    #232320;
-    --ink:        #EDE9E0;
-    --ink-2:      #C6C1B5;
-    --ink-mute:   #837E74;
-    --rule:       #34332E;
-    --rule-soft:  #262521;
-    --glass:      rgba(21, 21, 19, 0.72);
-    --edge-1:     rgba(21, 21, 19, 0.92);
-    --edge-0:     rgba(21, 21, 19, 0);
-
-    color-scheme: dark;
-  }
-
-  html, body { background: var(--paper); color: var(--ink); }
-
-  body {
-    font-family: var(--f-sans);
-    font-size: 16px;
-    line-height: 1.62;          /* текст — свободный интерлиньяж */
-    letter-spacing: 0;          /* текст — трекинг у нуля */
-    font-weight: 400;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
-  }
-
-  ::selection { background: var(--ink); color: var(--paper); }
-
-  a { color: inherit; text-decoration: none; }
-  img { display: block; max-width: 100%; height: auto; }
-
-  :focus-visible {
-    outline: 2px solid var(--ink);
-    outline-offset: 3px;
-    border-radius: 2px;
-  }
-
-  /* =========================================================================
-     ТИПОГРАФИКА
-     Трекинг зависит от размера: крупное — отрицательный, мелкое — плюс.
-     Интерлиньяж наоборот: плотный у крупного, свободный у текста.
-     Иерархия — вес + размер + интерлиньяж набором, а не одним размером.
-     ========================================================================= */
-  .mono {
-    font-family: var(--f-mono);
-    font-size: 11px;
-    letter-spacing: 0.12em;     /* мелкое — трекинг положительный */
-    text-transform: uppercase;
-    font-weight: 400;
-    line-height: 1.4;
-  }
-  h1, h2, h3, h4 { font-weight: 400; margin: 0; }
-
-  .h-display {
-    font-family: var(--f-serif);
-    font-size: clamp(44px, 9.5vw, 92px);
-    line-height: 0.94;          /* крупное — плотный интерлиньяж */
-    letter-spacing: -0.03em;    /* крупное — трекинг отрицательный */
-  }
-  .h-section {
-    font-family: var(--f-serif);
-    font-size: clamp(28px, 4.4vw, 46px);
-    line-height: 1.04;
-    letter-spacing: -0.022em;
-    margin: 0 0 var(--s4);
-  }
-  .h-sub {
-    font-family: var(--f-serif);
-    font-size: clamp(21px, 2.5vw, 27px);
-    line-height: 1.18;
-    letter-spacing: -0.015em;
-    margin: var(--s7) 0 var(--s3);
-    color: var(--ink);
-  }
-  .h-sub:first-child { margin-top: 0; }
-
-  /* =========================================================================
-     ЛИПКАЯ ШАПКА — полупрозрачный материал, контент идёт под ней.
-     Вместо жёсткой линии-разделителя — мягкое затухание на границе.
-     ========================================================================= */
-  .strip {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    padding: var(--s3) var(--pad-x) var(--s2);
-    background: var(--glass);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    backdrop-filter: blur(20px) saturate(180%);
-  }
-  .strip::after {
-    content: "";
-    position: absolute;
-    left: 0; right: 0; top: 100%;
-    height: 22px;
-    background: linear-gradient(to bottom, var(--edge-1), var(--edge-0));
-    pointer-events: none;
-  }
-  .strip-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s4);
-    font-family: var(--f-mono);
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-  .strip .dot {
-    display: inline-block; width: 6px; height: 6px;
-    background: var(--ink); border-radius: 50%;
-    margin-right: var(--s2); vertical-align: middle;
-  }
-  .strip .right-meta {
-    color: var(--ink-mute);
-    display: flex; align-items: center; gap: var(--s3);
-  }
-
-  /* Оглавление: одна строка, прокручивается вбок, не ломает высоту шапки */
-  .strip nav {
-    margin-top: var(--s2);
-    display: flex;
-    gap: var(--s4);
-    overflow-x: auto;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-    font-family: var(--f-mono);
-    font-size: 10.5px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    padding-bottom: 2px;
-  }
-  .strip nav::-webkit-scrollbar { display: none; }
-  .strip nav a {
-    color: var(--ink-mute);
-    white-space: nowrap;
-    padding-bottom: 2px;
-    border-bottom: 1px solid transparent;
-    transition: color .18s ease, border-color .18s ease;
-  }
-  .strip nav a:hover { color: var(--ink); border-bottom-color: var(--ink); }
-  .strip nav a:active { color: var(--ink); }
-
-  .strip-pdf, .footer-pdf {
-    color: var(--ink-mute);
-    border-bottom: 1px solid var(--rule);
-    padding-bottom: 2px;
-    transition: color .18s ease, border-color .18s ease;
-  }
-  .strip-pdf:hover, .footer-pdf:hover { color: var(--ink); border-bottom-color: var(--ink); }
-
-  .clock {
-    display: inline-flex; align-items: center; gap: var(--s2);
-    color: var(--ink);
-    font-variant-numeric: tabular-nums;
-    font-feature-settings: "tnum" 1;
-  }
-  .clock .tz { color: var(--ink-mute); }
-  .clock .time { letter-spacing: 0.08em; }
-  .clock .sep { animation: blink 1.2s steps(1, end) infinite; }
-  @keyframes blink { 50% { opacity: 0.25; } }
-
-  .theme-toggle {
-    appearance: none;
-    background: transparent;
-    border: 1px solid var(--rule);
-    color: var(--ink);
-    height: 28px;
-    padding: 0 10px 0 8px;
-    display: inline-flex; align-items: center; gap: var(--s2);
-    font-family: var(--f-mono);
-    font-size: 10px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    cursor: pointer;
-    border-radius: 999px;
-    line-height: 1;
-    transition: border-color .18s ease, transform .1s ease-out;
-  }
-  .theme-toggle:hover { border-color: var(--ink); }
-  .theme-toggle:active { transform: scale(0.96); }   /* отклик на нажатие, не на отпускание */
-  .theme-toggle .glyph {
-    width: 12px; height: 12px; border-radius: 50%;
-    background: var(--ink);
-    box-shadow: inset -3px -1px 0 0 var(--paper);
-    transition: box-shadow .3s ease;
-  }
-  [data-theme="night"] .theme-toggle .glyph { box-shadow: inset 3px 1px 0 0 var(--paper); }
-  .theme-toggle .label-night { display: none; }
-  [data-theme="night"] .theme-toggle .label-day { display: none; }
-  [data-theme="night"] .theme-toggle .label-night { display: inline; }
-
-  @media (max-width: 560px) {
-    .clock .tz { display: none; }
-  }
-
-  /* =========================================================================
-     КАРКАС СЕКЦИЙ
-     ========================================================================= */
-  .section {
-    padding: 0 var(--pad-x) var(--s8);
-    border-top: var(--rule-w) solid var(--ink);
-  }
-  .section-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--s5);
-    padding: var(--s4) 0 var(--s3);
-    margin-bottom: var(--s6);
-    border-bottom: var(--rule-w) solid var(--rule);
-  }
-  .section-head .label { color: var(--ink); }
-  .section-head .count { color: var(--ink-mute); text-align: right; }
-
-  /* =========================================================================
-     ТЕКСТ, СПИСКИ, КОД, ФОРМУЛЫ
-     ========================================================================= */
-  .prose { max-width: var(--measure); color: var(--ink-2); margin: 0 0 var(--s5); }
-  .prose p { margin: 0 0 var(--s4); }
-  .prose p:last-child { margin-bottom: 0; }
-  .prose strong { color: var(--ink); font-weight: 600; }
-  .prose ol, .prose ul { margin: 0 0 var(--s4); padding-left: 1.4em; }
-  .prose li { margin-bottom: var(--s2); }
-  .prose li:last-child { margin-bottom: 0; }
-  .prose a[href^="http"], .prose a[href^="#"] {
-    border-bottom: 1px solid var(--rule);
-    transition: border-color .18s ease;
-  }
-  .prose a[href^="http"]:hover, .prose a[href^="#"]:hover { border-bottom-color: var(--ink); }
-
-  .lede {
-    font-family: var(--f-serif);
-    font-size: clamp(20px, 2.5vw, 26px);
-    line-height: 1.32;
-    letter-spacing: -0.012em;
-    color: var(--ink);
-    max-width: 34ch;
-    margin: 0 0 var(--s5);
-    text-wrap: pretty;
-  }
-
-  .note {
-    border-left: 2px solid var(--ink);
-    padding: var(--s2) 0 var(--s2) var(--s4);
-    margin: 0 0 var(--s5);
-    max-width: var(--measure);
-    font-size: 15px;
-    line-height: 1.6;
-    color: var(--ink-2);
-  }
-  .note .note-k {
-    display: block;
-    font-family: var(--f-mono);
-    font-size: 10.5px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--ink-mute);
-    margin-bottom: var(--s1);
-  }
-
-  code {
-    font-family: var(--f-mono);
-    font-size: 0.86em;
-    background: var(--paper-2);
-    padding: 1px 5px;
-    border-radius: 3px;
-    color: var(--ink);
-    word-break: break-word;
-  }
-  .note code, .flow code, .dtable code { background: var(--paper-3); }
-
-  pre.code-block, pre.formula {
-    font-family: var(--f-mono);
-    background: var(--paper-2);
-    border: 1px solid var(--rule);
-    border-radius: 4px;
-    overflow-x: auto;
-    color: var(--ink);
-    margin: 0 0 var(--s5);
-  }
-  pre.code-block {
-    font-size: 13px;
-    line-height: 1.65;
-    padding: var(--s4) var(--s5);
-  }
-  pre.formula {
-    font-size: clamp(12.5px, 1.5vw, 14.5px);
-    line-height: 1.9;
-    padding: var(--s5);
-    max-width: var(--measure);
-  }
-  pre code { background: none; padding: 0; border-radius: 0; font-size: 1em; }
-
-  /* =========================================================================
-     ТАБЛИЦЫ — настоящие table, а не сетка из div
-     ========================================================================= */
-  .table-wrap { overflow-x: auto; margin: 0 0 var(--s5); }
-  .dtable {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 14px;
-    line-height: 1.5;
-  }
-  .dtable th, .dtable td {
-    text-align: left;
-    vertical-align: top;
-    padding: var(--s3) var(--s5) var(--s3) 0;
-    border-bottom: 1px solid var(--rule-soft);
-  }
-  .dtable th {
-    font-family: var(--f-mono);
-    font-size: 10.5px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--ink-mute);
-    font-weight: 400;
-    border-bottom: 1px solid var(--ink);
-    white-space: nowrap;
-  }
-  .dtable td { color: var(--ink-2); }
-  .dtable td strong { color: var(--ink); font-weight: 600; }
-  .dtable tr:last-child td { border-bottom: 0; }
-  .dtable .num { white-space: nowrap; font-variant-numeric: tabular-nums; }
-
-  .sev {
-    font-family: var(--f-mono);
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-  .sev-hi { color: var(--ink); border-bottom: 2px solid var(--ink); padding-bottom: 1px; }
-  .sev-mid { color: var(--ink-2); }
-  .sev-low { color: var(--ink-mute); }
-
-  /* =========================================================================
-     ОБЛОЖКА
-     ========================================================================= */
-  .hero {
-    border-top: var(--rule-w) solid var(--ink);
-    display: grid;
-    grid-template-columns: 1fr;
-  }
-  .hero-col { padding: var(--s6) var(--pad-x) var(--s7); }
-  .hero-col + .hero-col { border-top: var(--rule-w) solid var(--rule); }
-
-  .eyebrow {
-    display: flex; align-items: center; gap: var(--s3);
-    color: var(--ink-mute);
-    margin-bottom: var(--s6);
-  }
-  .eyebrow .slash { color: var(--ink); }
-
-  .hero h1 { margin: 0 0 var(--s4); }
-  .hero h1 .l1 { display: block; }
-  .hero h1 .l2 { display: block; font-style: italic; color: var(--ink-2); }
-
-  .hero-role {
-    font-family: var(--f-mono);
-    font-size: 11px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--ink);
-    padding-top: var(--s3);
-    border-top: var(--rule-w) solid var(--rule);
-    margin-bottom: var(--s6);
-  }
-
-  .pull {
-    border-left: 2px solid var(--ink);
-    padding: var(--s1) 0 var(--s1) var(--s4);
-    margin: 0 0 var(--s6);
-    font-family: var(--f-serif);
-    font-style: italic;
-    font-size: clamp(17px, 2.1vw, 21px);
-    line-height: 1.4;
-    letter-spacing: -0.01em;
-    color: var(--ink-2);
-    max-width: 38ch;
-  }
-
-  .cta {
-    display: inline-flex; align-items: center; gap: var(--s2);
-    padding: var(--s3) var(--s5);
-    border: 1px solid var(--ink);
-    background: var(--ink);
-    color: var(--paper);
-    font-family: var(--f-mono);
-    font-size: 11px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    transition: background .18s ease, color .18s ease, transform .1s ease-out;
-  }
-  .cta:hover { background: transparent; color: var(--ink); }
-  .cta:active { transform: scale(0.97); }   /* §1: отклик в момент нажатия */
-
-  /* Стартовый навигатор «что здесь есть» */
-  .startlist { list-style: none; margin: 0; padding: 0; }
-  .startlist li {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--s1);
-    padding: var(--s3) 0;
-    border-top: 1px solid var(--rule-soft);
-  }
-  .startlist li:first-child { border-top: 1px solid var(--ink); }
-  .startlist .k {
-    font-family: var(--f-mono);
-    font-size: 11px;
-    letter-spacing: 0.1em;
-    color: var(--ink);
-  }
-  .startlist .k a { border-bottom: 1px solid var(--rule); padding-bottom: 1px; transition: border-color .18s ease; }
-  .startlist .k a:hover { border-bottom-color: var(--ink); }
-  .startlist .d { font-size: 14px; line-height: 1.45; color: var(--ink-mute); }
-  .startlist .soon { color: var(--ink-mute); }
-  .startlist .soon::after {
-    content: " · готовится";
-    font-family: var(--f-mono);
-    font-size: 9.5px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-  }
-
-  .figures { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5) var(--s5); margin-top: var(--s6); }
-  .figures div { border-top: 1px solid var(--ink); padding-top: var(--s2); }
-  .figures dt {
-    font-family: var(--f-mono); font-size: 10px; letter-spacing: 0.14em;
-    text-transform: uppercase; color: var(--ink-mute); margin-bottom: var(--s1);
-  }
-  .figures dd {
-    margin: 0;
-    font-family: var(--f-serif);
-    font-size: clamp(22px, 3vw, 30px);
-    line-height: 1.05;
-    letter-spacing: -0.02em;
-    color: var(--ink);
-  }
-  .figures .sub { display: block; font-family: var(--f-sans); font-size: 12.5px; letter-spacing: 0; line-height: 1.35; color: var(--ink-mute); margin-top: var(--s1); }
-
-  @media (min-width: 940px) {
-    .hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
-    .hero-col { padding: var(--s7) var(--pad-x) var(--s8); display: flex; flex-direction: column; justify-content: space-between; }
-    .hero-col + .hero-col { border-top: 0; border-left: var(--rule-w) solid var(--ink); }
-    .figures { grid-template-columns: 1fr 1fr; }
-  }
-
-  /* =========================================================================
-     СХЕМА АВТОМАТИЗАЦИИ — чистый HTML/CSS, без библиотек.
-     Вертикальная черта посередине и есть граница «модель / код».
-     ========================================================================= */
-  .flow { list-style: none; margin: 0 0 var(--s5); padding: 0; }
-
-  .flow-head {
-    display: none;
-    font-family: var(--f-mono);
-    font-size: 10.5px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-  }
-  .flow-head .m { color: var(--ink-mute); }
-  .flow-head .c { color: var(--ink); }
-
-  .flow-row {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--s3);
-    padding: var(--s5) 0;
-    border-top: 1px solid var(--rule-soft);
-  }
-  .flow-row:first-of-type { border-top: 0; }
-
-  .flow-step { display: flex; flex-direction: column; gap: var(--s1); }
-  .flow-arrow { font-size: 15px; line-height: 1; color: var(--ink-mute); margin-bottom: var(--s2); }
-  .flow-row:first-of-type .flow-arrow { visibility: hidden; }
-  .flow-n {
-    font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.14em;
-    text-transform: uppercase; color: var(--ink-mute);
-  }
-  .flow-name {
-    font-family: var(--f-serif);
-    font-size: clamp(19px, 2.2vw, 23px);
-    line-height: 1.15;
-    letter-spacing: -0.015em;
-    color: var(--ink);
-  }
-
-  .flow-lane { font-size: 14px; line-height: 1.55; color: var(--ink-2); }
-  .flow-lane p { margin: 0 0 var(--s2); }
-  .flow-lane p:last-child { margin-bottom: 0; }
-  .lane-tag {
-    display: block;
-    font-family: var(--f-mono); font-size: 10px; letter-spacing: 0.14em;
-    text-transform: uppercase; margin-bottom: var(--s2);
-  }
-  .flow-model .lane-tag { color: var(--ink-mute); }
-  .flow-code .lane-tag { color: var(--ink); }
-  .flow-out {
-    font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.04em;
-    color: var(--ink-mute); margin-top: var(--s2) !important;
-  }
-  .flow-none { color: var(--ink-mute); font-style: italic; }
-
-  /* Мобильная разметка: полосы стоят стопкой, различаются материалом линии */
-  .flow-model { border-left: 2px dashed var(--rule); padding-left: var(--s4); }
-  .flow-code  { border-left: 2px solid var(--ink);  padding-left: var(--s4); }
-  .flow-human {
-    border-left: 2px dotted var(--ink-mute);
-    padding-left: var(--s4);
-    font-family: var(--f-serif);
-    font-size: 16px;
-    font-style: italic;
-    line-height: 1.45;
-    color: var(--ink-2);
-  }
-
-  @media (min-width: 920px) {
-    .flow-head {
-      display: grid;
-      grid-template-columns: 190px 1fr 1fr;
-      column-gap: var(--s6);
-      padding-bottom: var(--s2);
-      border-bottom: 1px solid var(--ink);
-    }
-    .flow-row {
-      grid-template-columns: 190px 1fr 1fr;
-      column-gap: var(--s6);
-      gap: 0;
-      padding: 0;
-      border-top: 0;
-      align-items: stretch;
-    }
-    .flow-step, .flow-lane, .flow-human { padding: var(--s5) 0; }
-    .flow-model {
-      border-left: 0;
-      padding-left: 0;
-      padding-right: var(--s6);
-      margin-right: calc(var(--s6) / -2);   /* граница ровно по центру промежутка */
-      border-right: 2px solid var(--ink);   /* сама граница */
-    }
-    .flow-code { border-left: 0; padding-left: 0; }
-    .flow-human { border-left: 0; padding-left: 0; grid-column: 2 / -1; }
-    .flow-row + .flow-row > * { border-top: 1px solid var(--rule-soft); }
-  }
-
-  .flow-legend {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--s3);
-    margin: 0 0 var(--s6);
-    padding-bottom: var(--s5);
-    border-bottom: 1px solid var(--rule);
-    font-size: 14px;
-    line-height: 1.5;
-    color: var(--ink-2);
-  }
-  .flow-legend div { padding-left: var(--s4); }
-  .flow-legend .lg-model { border-left: 2px dashed var(--rule); }
-  .flow-legend .lg-code  { border-left: 2px solid var(--ink); }
-  .flow-legend .lg-human { border-left: 2px dotted var(--ink-mute); }
-  @media (min-width: 720px) { .flow-legend { grid-template-columns: repeat(3, 1fr); gap: var(--s5); } }
-
-  /* =========================================================================
-     ПРОМПТЫ
-     ========================================================================= */
-  .prompt {
-    padding: var(--s6) 0 var(--s7);
-    border-bottom: var(--rule-w) solid var(--rule);
-  }
-  .prompt:first-of-type { padding-top: 0; }
-  .prompt:last-of-type { border-bottom: 0; }
-  .prompt-head { margin-bottom: var(--s5); }
-  .prompt-file {
-    font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.14em;
-    text-transform: uppercase; color: var(--ink-mute); margin-bottom: var(--s2);
-  }
-  .prompt-io { display: grid; grid-template-columns: 1fr; gap: var(--s4); margin: 0 0 var(--s5); }
-  .prompt-io > div { border-top: 1px solid var(--rule-soft); padding-top: var(--s2); }
-  .prompt-io dt {
-    font-family: var(--f-mono); font-size: 10px; letter-spacing: 0.14em;
-    text-transform: uppercase; color: var(--ink-mute); margin-bottom: var(--s1);
-  }
-  .prompt-io dd { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
-  @media (min-width: 720px) { .prompt-io { grid-template-columns: repeat(3, 1fr); gap: var(--s5); } }
-
-  .excerpt {
-    border-left: 2px solid var(--ink);
-    padding: var(--s2) 0 var(--s2) var(--s5);
-    margin: 0;
-    max-width: var(--measure);
-    font-size: 14.5px;
-    line-height: 1.6;
-    color: var(--ink-2);
-  }
-  .excerpt p { margin: 0 0 var(--s3); }
-  .excerpt p:last-child { margin-bottom: 0; }
-  .excerpt ul { margin: 0 0 var(--s3); padding-left: 1.3em; }
-  .excerpt li { margin-bottom: var(--s1); }
-  .excerpt .ex-k {
-    font-family: var(--f-mono); font-size: 10px; letter-spacing: 0.14em;
-    text-transform: uppercase; color: var(--ink-mute);
-    display: block; margin-bottom: var(--s1);
-  }
-  .excerpt .bad, .excerpt .good {
-    font-family: var(--f-serif); font-style: italic; font-size: 15.5px; line-height: 1.5;
-    padding-left: var(--s4); border-left: 1px solid var(--rule);
-    color: var(--ink-2);
-  }
-
-  /* =========================================================================
-     РАЗВИЛКИ — пять полей, а не проза
-     ========================================================================= */
-  .fork { padding: var(--s6) 0 var(--s7); border-bottom: var(--rule-w) solid var(--rule); }
-  .fork:first-of-type { padding-top: 0; }
-  .fork:last-of-type { border-bottom: 0; }
-  .fork-num {
-    font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.14em;
-    text-transform: uppercase; color: var(--ink-mute); margin-bottom: var(--s1);
-  }
-  .fork-title {
-    font-family: var(--f-serif);
-    font-size: clamp(23px, 3.2vw, 31px);
-    line-height: 1.12;
-    letter-spacing: -0.018em;
-    margin: 0 0 var(--s5);
-    color: var(--ink);
-  }
-  .fork-fields { display: grid; grid-template-columns: 1fr; margin: 0; }
-  .fork-fields dt {
-    font-family: var(--f-mono); font-size: 10px; letter-spacing: 0.14em;
-    text-transform: uppercase; color: var(--ink-mute);
-    margin: var(--s4) 0 var(--s1);
-  }
-  .fork-fields dt:first-child { margin-top: 0; }
-  .fork-fields dd { margin: 0; font-size: 15px; line-height: 1.58; color: var(--ink-2); max-width: var(--measure); }
-  .fork-fields dd strong { color: var(--ink); font-weight: 600; }
-  .fork-status {
-    margin: var(--s4) 0 0;
-    font-family: var(--f-serif); font-style: italic; font-size: 14px;
-    color: var(--ink-mute);
-  }
-  @media (min-width: 760px) {
-    .fork-fields { grid-template-columns: 150px 1fr; row-gap: var(--s4); column-gap: var(--s5); }
-    .fork-fields dt { padding-top: 3px; margin: 0; }
-  }
-
-  /* =========================================================================
-     ТРИ КОЛОНКИ (инструменты, время, проверка)
-     ========================================================================= */
-  .cols { display: grid; grid-template-columns: 1fr; gap: 0; }
-  .col { padding: var(--s5) 0 var(--s6); border-bottom: var(--rule-w) solid var(--rule); }
-  .col:last-child { border-bottom: 0; }
-  .col h3 {
-    font-family: var(--f-serif);
-    font-size: clamp(20px, 2.4vw, 25px);
-    line-height: 1.15;
-    letter-spacing: -0.015em;
-    margin: 0 0 var(--s4);
-  }
-  .klist { list-style: none; padding: 0; margin: 0; }
-  .klist li {
-    display: grid; grid-template-columns: 1fr; gap: var(--s1);
-    padding: var(--s3) 0;
-    border-top: 1px solid var(--rule-soft);
-    font-size: 14px; line-height: 1.45;
-  }
-  .klist li:first-child { border-top: 0; }
-  .klist .t { font-weight: 600; color: var(--ink); }
-  .klist .t a { border-bottom: 1px solid var(--rule); transition: border-color .18s ease; }
-  .klist .t a:hover { border-bottom-color: var(--ink); }
-  .klist .d { color: var(--ink-mute); font-size: 13.5px; }
-  @media (min-width: 760px) {
-    .cols { grid-template-columns: repeat(3, 1fr); }
-    .col { border-bottom: 0; border-left: 1px solid var(--rule); padding: var(--s5) var(--s5) var(--s6); }
-    .col:first-child { border-left: 0; padding-left: 0; }
-    .col:last-child { padding-right: 0; }
-  }
-
-  /* Нумерованные блоки (что не сделано) */
-  .items { display: grid; grid-template-columns: 1fr; gap: 0; }
-  .item {
-    padding: var(--s5) 0 var(--s6);
-    border-bottom: var(--rule-w) solid var(--rule);
-    display: grid; grid-template-columns: 1fr; gap: var(--s3);
-  }
-  .item:last-child { border-bottom: 0; }
-  .item-n {
-    font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.14em;
-    text-transform: uppercase; color: var(--ink-mute);
-  }
-  .item-title {
-    font-family: var(--f-serif);
-    font-size: clamp(21px, 2.8vw, 28px);
-    line-height: 1.12;
-    letter-spacing: -0.018em;
-    margin: 0 0 var(--s3);
-  }
-  .item-body { font-size: 15px; line-height: 1.6; max-width: var(--measure); color: var(--ink-2); }
-  .item-body p { margin: 0 0 var(--s3); }
-  .item-body p:last-child { margin-bottom: 0; }
-  .item-tags {
-    font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.12em;
-    text-transform: uppercase; color: var(--ink-mute);
-  }
-  @media (min-width: 940px) {
-    .item { grid-template-columns: 190px 1fr 240px; column-gap: var(--s6); align-items: start; }
-    .item-n { padding-top: var(--s1); }
-    .item-tags { padding-top: var(--s1); }
-  }
-
-  /* Плашка «прогон» */
-  .runstat {
-    display: grid; grid-template-columns: 1fr; gap: var(--s4);
-    padding: var(--s5) 0;
-    border-top: 1px solid var(--ink);
-    border-bottom: 1px solid var(--rule);
-    margin: 0 0 var(--s6);
-  }
-  .runstat div dt {
-    font-family: var(--f-mono); font-size: 10px; letter-spacing: 0.14em;
-    text-transform: uppercase; color: var(--ink-mute); margin-bottom: var(--s1);
-  }
-  .runstat div dd { margin: 0; font-size: 15px; line-height: 1.4; color: var(--ink); }
-  @media (min-width: 720px) { .runstat { grid-template-columns: repeat(4, 1fr); gap: var(--s5); } }
-
-  /* =========================================================================
-     ПОДВАЛ
-     ========================================================================= */
-  footer {
-    border-top: var(--rule-w) solid var(--ink);
-    padding: var(--s5) var(--pad-x) var(--s7);
-    display: flex; justify-content: space-between; align-items: baseline;
-    gap: var(--s4); flex-wrap: wrap;
-    font-family: var(--f-mono);
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--ink-mute);
-  }
-
-  /* =========================================================================
-     ДОСТУПНОСТЬ
-     Три независимых сигнала, каждый обрабатывается отдельно.
-     ========================================================================= */
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    *, *::before, *::after {
-      animation-duration: .001ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: .001ms !important;
-      scroll-behavior: auto !important;
-    }
-    .clock .sep { animation: none; opacity: 1; }
-    .theme-toggle:active, .cta:active { transform: none; }
-  }
-
-  @media (prefers-reduced-transparency: reduce) {
-    .strip {
-      background: var(--paper);
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-      border-bottom: 1px solid var(--rule);
-    }
-    .strip::after { display: none; }
-  }
-
-  @media (prefers-contrast: more) {
-    :root { --ink-mute: #4A463F; --rule: #8F8877; --rule-soft: #A8A192; }
-    [data-theme="night"] { --ink-mute: #A9A398; --rule: #5B594F; --rule-soft: #46443C; }
-    .strip {
-      background: var(--paper);
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-      border-bottom: 1px solid var(--ink);
-    }
-    .strip::after { display: none; }
-    code, pre.code-block, pre.formula { border: 1px solid var(--rule); }
-  }
-
-  @media print {
-    .strip { display: none; }
-    .section { break-inside: auto; }
-  }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
@@ -920,7 +89,7 @@
           </div>
           <div>
             <dt>Тесты</dt>
-            <dd>413<span class="sub">все офлайн, без ключей и без сети</span></dd>
+            <dd>455<span class="sub">все офлайн, без ключей и без сети</span></dd>
           </div>
           <div>
             <dt>Промпты</dt>
@@ -939,59 +108,70 @@
         </div>
 
         <p class="prose" style="max-width: 46ch; margin-bottom: var(--s5);">
-          Задание просило собрать всё в&nbsp;одном месте и&nbsp;прислать одну ссылку. Эта страница и&nbsp;есть то&nbsp;самое место: ниже — навигатор по&nbsp;всем частям сдачи.
+          Всё из&nbsp;задания — на&nbsp;этой странице, одной ссылкой.
         </p>
 
-        <ul class="startlist">
+        <ul class="tiles">
           <li>
-            <span class="k"><a href="https://github.com/AlexBordo-art/blogger-scout" target="_blank" rel="noopener">Код проекта ↗</a></span>
-            <span class="d">Репозиторий целиком: модули, промпты, разборы, тесты, схема автоматизации</span>
+            <a class="tile" href="https://github.com/AlexBordo-art/blogger-scout" target="_blank" rel="noopener">
+              <div class="tile-row"><span class="tile-k">Код на&nbsp;GitHub</span><span class="tile-arrow" aria-hidden="true">↗</span></div>
+              <p class="tile-d">Репозиторий целиком: модули, промпты, тесты, схема автоматизации</p>
+            </a>
           </li>
           <li>
-            <span class="k"><a href="#prompts">Промпты — три текста</a></span>
-            <span class="d">Назначение, вход и выход каждого, ключевой фрагмент прямо на странице</span>
+            <a class="tile" href="#prompts">
+              <div class="tile-row"><span class="tile-k">Промпты</span><span class="tile-arrow" aria-hidden="true">→</span></div>
+              <p class="tile-d">Три текста: назначение, вход и&nbsp;выход, ключевой фрагмент каждого</p>
+            </a>
           </li>
           <li>
-            <span class="k"><a href="#scheme">Схема автоматизации</a></span>
-            <span class="d">Весь процесс по шагам с явной границей «модель / код». Подробный разбор — <a href="https://github.com/AlexBordo-art/blogger-scout/blob/main/docs/automation.md" target="_blank" rel="noopener">docs/automation.md ↗</a></span>
+            <a class="tile" href="#scheme">
+              <div class="tile-row"><span class="tile-k">Схема автоматизации</span><span class="tile-arrow" aria-hidden="true">→</span></div>
+              <p class="tile-d">Весь процесс по&nbsp;шагам с&nbsp;явной границей «модель / код»</p>
+            </a>
           </li>
           <li>
-            <span class="k"><a href="#verify">Как запустить и проверить</a></span>
-            <span class="d">Команды целиком: тесты, сухой прогон, эта страница локально</span>
+            <a class="tile" href="#verify">
+              <div class="tile-row"><span class="tile-k">Как запустить</span><span class="tile-arrow" aria-hidden="true">→</span></div>
+              <p class="tile-d">Команды целиком: тесты, сухой прогон, эта страница локально</p>
+            </a>
           </li>
           <li>
-            <span class="k"><a href="#live-run">Боевой прогон</a></span>
-            <span class="d">Что отработало на реальных данных заказчика и на чём прогон остановился</span>
+            <a class="tile" href="#live-run">
+              <div class="tile-row"><span class="tile-k">Боевой прогон</span><span class="tile-arrow" aria-hidden="true">→</span></div>
+              <p class="tile-d">Что отработало на&nbsp;реальных данных и&nbsp;где всё встало</p>
+            </a>
           </li>
           <li>
-            <span class="k"><a href="#time">Сколько времени заняло</a></span>
-            <span class="d">Хронометраж по каждой части задания</span>
+            <a class="tile" href="#time">
+              <div class="tile-row"><span class="tile-k">Время</span><span class="tile-arrow" aria-hidden="true">→</span></div>
+              <p class="tile-d">Хронометраж по&nbsp;каждой части задания</p>
+            </a>
           </li>
-          <!-- ЗАГЛУШКА: часть 2 задания — эссе про автоматизацию процесса. Проставить ссылку, когда страница будет готова -->
           <li>
-            <span class="k soon">Эссе про автоматизацию — часть 2</span>
-            <span class="d">Что автоматизировал бы, какие данные нужны, как проверил бы результат, чем измерил бы успех через месяц</span>
+            <a class="tile" href="automation.html">
+              <div class="tile-row"><span class="tile-k">Эссе — часть 2</span><span class="tile-arrow" aria-hidden="true">→</span></div>
+              <p class="tile-d">Что автоматизировал&nbsp;бы, как проверил&nbsp;бы результат, чем измерил&nbsp;бы успех</p>
+            </a>
           </li>
-          <!-- ЗАГЛУШКА: часть 3 задания — страница прошлых работ (бот для hh, «Внимательно-2», Mnemo). Проставить ссылку -->
           <li>
-            <span class="k soon">Прошлые работы — часть 3</span>
-            <span class="d">Два-три сервиса: задача, роль, техническая основа</span>
+            <a class="tile" href="projects.html">
+              <div class="tile-row"><span class="tile-k">Прошлые работы — часть 3</span><span class="tile-arrow" aria-hidden="true">→</span></div>
+              <p class="tile-d">Три сервиса: задача, роль, техническая основа</p>
+            </a>
           </li>
         </ul>
       </div>
 
       <p class="prose" style="margin-top: var(--s6); margin-bottom: 0; font-size: 14px;">
-        Страница написана как отчёт о&nbsp;решениях, а&nbsp;не&nbsp;как описание продукта. Каждое утверждение снабжено ссылкой на&nbsp;файл и&nbsp;строку в&nbsp;репозитории — так его можно перепроверить, не&nbsp;веря на&nbsp;слово.
+        Отчёт о&nbsp;решениях, не&nbsp;описание продукта: каждое утверждение — со&nbsp;ссылкой на&nbsp;файл и&nbsp;строку в&nbsp;репозитории, можно перепроверить.
       </p>
     </div>
   </section>
 
   <!-- ═══ II. ЗАДАЧА ═══ -->
-  <section class="section" id="task" aria-labelledby="task-h">
-    <div class="section-head">
-      <div class="mono label" id="task-h">II · Задача</div>
-      <div class="mono count">Что просили и&nbsp;что считаю успехом</div>
-    </div>
+  <details class="disclose" id="task">
+    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>II · Задача</span><span class="count mono">Что просили и&nbsp;что считаю успехом</span></summary>
 
     <h3 class="h-sub">Что дано</h3>
     <div class="prose">
@@ -1047,14 +227,11 @@
         <li>Ловушки таблицы обезврежены с&nbsp;указанием, какая именно строка и&nbsp;почему отправлена в&nbsp;карантин, — и&nbsp;решение по&nbsp;ней остаётся за&nbsp;человеком.</li>
       </ol>
     </div>
-  </section>
+  </details>
 
   <!-- ═══ III. ВХОД ═══ -->
-  <section class="section" id="input" aria-labelledby="input-h">
-    <div class="section-head">
-      <div class="mono label" id="input-h">III · Вход и&nbsp;что с&nbsp;ним не&nbsp;так</div>
-      <div class="mono count">Девять находок: три критических, три существенных, три замечания</div>
-    </div>
+  <details class="disclose" id="input">
+    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>III · Вход и&nbsp;что с&nbsp;ним не&nbsp;так</span><span class="count mono">Девять находок: три критических, три существенных, три замечания</span></summary>
 
     <div class="prose">
       <p>Таблица выгружена тремя независимыми способами — в&nbsp;CSV (как её&nbsp;читал первый вариант кода), в&nbsp;XLSX и&nbsp;в&nbsp;ODS. Три формата нужны потому, что CSV теряет часть данных: в&nbsp;нём нет ни&nbsp;адресов гиперссылок, ни&nbsp;примечаний, ни&nbsp;оформления. Просмотрены оба листа целиком, включая пустые на&nbsp;вид области, объединённые ячейки, примечания, цвет шрифта и&nbsp;заливки, скрытые строки и&nbsp;столбцы, формулы и&nbsp;именованные диапазоны.</p>
@@ -1143,14 +320,11 @@
       <span class="note-k">Отдельно проверено</span>
       Внедрённых инструкций для&nbsp;языковой модели в&nbsp;таблице <strong>не&nbsp;обнаружено</strong> — ни&nbsp;в&nbsp;ячейках, ни&nbsp;в&nbsp;примечаниях, ни&nbsp;в&nbsp;скрытом форматировании (<code>notes/ai_traps.md:397-426</code>). Где именно искали — перечислено там&nbsp;же. Защита от&nbsp;инъекции всё равно сделана: <a href="#forks">развилка&nbsp;11</a>.
     </div>
-  </section>
+  </details>
 
   <!-- ═══ IV. ПРИНЦИП ═══ -->
-  <section class="section" id="principle" aria-labelledby="principle-h">
-    <div class="section-head">
-      <div class="mono label" id="principle-h">IV · Главный принцип</div>
-      <div class="mono count">Модель предлагает, код подтверждает</div>
-    </div>
+  <details class="disclose" id="principle">
+    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>IV · Главный принцип</span><span class="count mono">Модель предлагает, код подтверждает</span></summary>
 
     <div class="prose">
       <p>Формулировка из&nbsp;<code>docs/automation.md:120-121</code>: <strong>ни&nbsp;один результат модели не&nbsp;выходит наружу без детерминированной проверки.</strong> Граница проведена по&nbsp;шагам, а&nbsp;не&nbsp;по&nbsp;«доверию к&nbsp;модели вообще».</p>
@@ -1190,14 +364,11 @@
       <span class="note-k">Граница держится и в обратную сторону</span>
       Код не&nbsp;изобретает проверок, которых нет в&nbsp;объявленном контракте. Порог «≥&nbsp;70 → take, 45–69 → maybe, &lt;&nbsp;45 → reject» намеренно <strong>не</strong> форсируется — рассуждение об&nbsp;этом лежит прямо в&nbsp;<code>scoring.py:29-33</code>, а&nbsp;не&nbsp;в&nbsp;чьей-то голове.
     </div>
-  </section>
+  </details>
 
   <!-- ═══ V. СХЕМА АВТОМАТИЗАЦИИ ═══ -->
-  <section class="section" id="scheme" aria-labelledby="scheme-h">
-    <div class="section-head">
-      <div class="mono label" id="scheme-h">V · Схема автоматизации</div>
-      <div class="mono count">Виден весь процесс работы агента</div>
-    </div>
+  <details class="disclose" id="scheme">
+    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>V · Схема автоматизации</span><span class="count mono">Виден весь процесс работы агента</span></summary>
 
     <div class="prose">
       <p>Вертикальная черта посередине — это и&nbsp;есть граница между моделью и&nbsp;кодом. Слева от&nbsp;неё всё, что предлагает модель; справа — всё, что код перепроверяет детерминированно. Ни&nbsp;один шаг не&nbsp;переходит на&nbsp;следующий, минуя правую полосу.</p>
@@ -1370,14 +541,11 @@
         <div class="flow-human">Прочитать письмо, поправить и&nbsp;отправить самому. Отправка вынесена за&nbsp;пределы инструмента сознательно — причина правовая, разобрана в&nbsp;<a href="#forks">развилке&nbsp;5</a></div>
       </li>
     </ol>
-  </section>
+  </details>
 
   <!-- ═══ VI. ПАЙПЛАЙН ═══ -->
-  <section class="section" id="pipeline" aria-labelledby="pipeline-h">
-    <div class="section-head">
-      <div class="mono label" id="pipeline-h">VI · Пайплайн</div>
-      <div class="mono count">Семь шагов, вход и&nbsp;артефакт каждого</div>
-    </div>
+  <details class="disclose" id="pipeline">
+    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>VI · Пайплайн</span><span class="count mono">Семь шагов, вход и&nbsp;артефакт каждого</span></summary>
 
     <div class="prose">
       <p>Команда <code>run</code> (<code>cli.py:792-967</code>). Промежуточные результаты пишутся на&nbsp;диск пофайлово, поэтому упавший прогон продолжается с&nbsp;места обрыва, а&nbsp;не&nbsp;начинается заново; <code>--fresh</code> это состояние стирает (<code>cli.py:841-843</code>).</p>
@@ -1456,14 +624,11 @@
       <span class="note-k">Шаг 5 — место, где ломается обычный «агент на LLM»</span>
       Открытого анонимного поиска чужих блогеров по&nbsp;темам у&nbsp;площадок нет: у&nbsp;Instagram и&nbsp;Telegram метод <code>search</code> честно сообщает о&nbsp;неподдерживаемой операции, у&nbsp;YouTube <code>search.list</code> стоит 100&nbsp;единиц из&nbsp;10&nbsp;000 суточной квоты. Поэтому гипотезы даёт модель, а&nbsp;площадки используются там, где они детерминированы и&nbsp;бесплатны.
     </div>
-  </section>
+  </details>
 
   <!-- ═══ VII. ПРОМПТЫ ═══ -->
-  <section class="section" id="prompts" aria-labelledby="prompts-h">
-    <div class="section-head">
-      <div class="mono label" id="prompts-h">VII · Промпты</div>
-      <div class="mono count">Три текста · отдельный артефакт сдачи</div>
-    </div>
+  <details class="disclose" id="prompts">
+    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>VII · Промпты</span><span class="count mono">Три текста · отдельный артефакт сдачи</span></summary>
 
     <div class="prose">
       <p>Промпты — это одновременно документация и&nbsp;рантайм-шаблон: тот&nbsp;же файл, который читает человек, Jinja2 рендерит в&nbsp;запрос к&nbsp;модели. Поэтому в&nbsp;каждом есть служебная шапка с&nbsp;назначением, списком входных переменных и&nbsp;рекомендованными параметрами вызова — и&nbsp;она&nbsp;же служит спецификацией для&nbsp;кода. Разбор приёмов, применённых во&nbsp;всех трёх, — <a href="https://github.com/AlexBordo-art/blogger-scout/blob/main/prompts/README.md" target="_blank" rel="noopener">prompts/README.md&nbsp;↗</a>.</p>
@@ -1579,14 +744,11 @@
         <p>Разница: во&nbsp;втором письме есть наблюдение о&nbsp;конкретном ролике, понятно, что за&nbsp;продукт, названы условия бартера числами и&nbsp;есть выход из&nbsp;разговора.</p>
       </blockquote>
     </article>
-  </section>
+  </details>
 
   <!-- ═══ VIII. ФОРМУЛЫ ═══ -->
-  <section class="section" id="formulas" aria-labelledby="formulas-h">
-    <div class="section-head">
-      <div class="mono label" id="formulas-h">VIII · Формулы</div>
-      <div class="mono count">Балл можно пересчитать на&nbsp;бумаге</div>
-    </div>
+  <details class="disclose" id="formulas">
+    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>VIII · Формулы</span><span class="count mono">Балл можно пересчитать на&nbsp;бумаге</span></summary>
 
     <h3 class="h-sub">Три разные формулы ER — и&nbsp;это осознанно</h3>
     <div class="prose">
@@ -1733,14 +895,11 @@ total = round(total, 2)                                        models.py:699-713
       <p>Рядом с&nbsp;исправленным значением сохраняются исходные: <code>model_total_score</code> и&nbsp;<code>model_verdict</code> (<code>scoring.py:207-213</code>), плюс флаг <code>corrected</code> и&nbsp;список <code>violations</code>. <code>ScoringReport</code> (<code>report.py:103-125</code>) переносит их&nbsp;в&nbsp;отчёт без изменений, и&nbsp;раздел «Исправления кодом» строится только по&nbsp;ним. Если правок не&nbsp;было, раздел так и&nbsp;говорит, а&nbsp;не&nbsp;исчезает.</p>
       <p>Зачем: расхождение кода с&nbsp;моделью — это не&nbsp;рядовая техническая правка, а&nbsp;<strong>сигнал о&nbsp;слабом месте портрета или промпта</strong>. Спрятав его, теряешь единственный дешёвый способ узнать, что промпт поплыл (<code>docs/automation.md:181-185</code>).</p>
     </div>
-  </section>
+  </details>
 
   <!-- ═══ IX. РАЗВИЛКИ ═══ -->
-  <section class="section" id="forks" aria-labelledby="forks-h">
-    <div class="section-head">
-      <div class="mono label" id="forks-h">IX · Развилки</div>
-      <div class="mono count">Одиннадцать решений и&nbsp;цена каждого</div>
-    </div>
+  <details class="disclose" id="forks">
+    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>IX · Развилки</span><span class="count mono">Одиннадцать решений и&nbsp;цена каждого</span></summary>
 
     <div class="prose">
       <p>Каждая развилка разобрана по&nbsp;пяти полям: в&nbsp;чём была проблема, какие были варианты, что выбрано, почему — и&nbsp;<strong>чем за&nbsp;это заплачено</strong>. Последнее поле важнее остальных: решение без названной цены обычно означает, что цену просто не&nbsp;посчитали.</p>
@@ -1879,14 +1038,11 @@ total = round(total, 2)                                        models.py:699-713
         <dt>Чем заплатил</dt><dd>Часть смысла портрета теряется при&nbsp;обрезке до&nbsp;300&nbsp;знаков. Защита строится от&nbsp;угрозы, которой в&nbsp;этой конкретной таблице нет, — но&nbsp;описания профилей пишут посторонние люди, а&nbsp;следующая версия таблицы может прийти уже с&nbsp;инъекциями.</dd>
       </dl>
     </article>
-  </section>
+  </details>
 
   <!-- ═══ X. ИНСТРУМЕНТЫ ═══ -->
-  <section class="section" id="tools" aria-labelledby="tools-h">
-    <div class="section-head">
-      <div class="mono label" id="tools-h">X · Инструменты</div>
-      <div class="mono count">Чем и&nbsp;почему именно им</div>
-    </div>
+  <details class="disclose" id="tools">
+    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>X · Инструменты</span><span class="count mono">Чем и&nbsp;почему именно им</span></summary>
 
     <div class="prose">
       <p>Зависимости — <code>pyproject.toml:6-16</code>. Ниже только те, где выбор неочевиден.</p>
@@ -1915,6 +1071,15 @@ total = round(total, 2)                                        models.py:699-713
       <p>Синхронный клиент с&nbsp;внятным API и&nbsp;— главное — с&nbsp;<code>MockTransport</code>, который позволяет подменить транспорт целиком и&nbsp;прогонять тесты сети офлайн, без монки-патчинга и&nbsp;без живых запросов. Так проверяется YouTube, включая расход квоты и&nbsp;форму запросов (<code>tests/test_youtube.py:270</code>, <code>tests/test_youtube.py:350</code>). Instagram-коллектор вызывает <code>httpx.get</code> напрямую и&nbsp;в&nbsp;тестах подменяется монки-патчем (<code>tests/test_instagram.py:59</code>) — расхождение стиля, которое стоит привести к&nbsp;одному виду.</p>
     </div>
 
+    <h3 class="h-sub"><code>instaloader</code> и&nbsp;<code>instagrapi</code> — тупик не&nbsp;в&nbsp;библиотеке</h3>
+    <div class="prose">
+      <p><a href="https://github.com/instaloader/instaloader" target="_blank" rel="noopener"><code>instaloader</code></a> — открытая библиотека для&nbsp;выгрузки данных Instagram, работает без&nbsp;авторизации для&nbsp;публичных профилей. Обращается к&nbsp;тому&nbsp;же приватному эндпоинту <code>web_profile_info</code>, что и&nbsp;код этого проекта, — и&nbsp;упирается в&nbsp;тот&nbsp;же HTTP&nbsp;429 от&nbsp;WAF Meta при&nbsp;запросе с&nbsp;подсети дата-центра. Обхода в&nbsp;самой библиотеке нет: сопровождающие прямо называют единственные рабочие пути — резидентный или&nbsp;мобильный IP либо обычный домашний провайдер с&nbsp;паузами между запросами. <code>instagrapi</code> — тот&nbsp;же тупик, но&nbsp;хуже: эмулирует мобильный клиент, требует живого аккаунта и&nbsp;с&nbsp;дата-центровых подсетей ловит <code>challenge_required</code> — то&nbsp;есть подставляет аккаунт под&nbsp;удар.</p>
+    </div>
+    <div class="note">
+      <span class="note-k">Вывод</span>
+      Проблема была не&nbsp;в&nbsp;библиотеке, а&nbsp;в&nbsp;репутации IP. Смена библиотеки не&nbsp;помогла&nbsp;бы — обе ходят на&nbsp;тот&nbsp;же эндпоинт с&nbsp;того&nbsp;же заблокированного адреса дата-центра. Решение искалось на&nbsp;уровне транспорта, а&nbsp;не&nbsp;клиента, — и&nbsp;им стал Apify с&nbsp;резидентными прокси на&nbsp;своей стороне, <a href="#live-run">раздел&nbsp;XII</a>.
+    </div>
+
     <h3 class="h-sub">Остальное коротко</h3>
     <div class="table-wrap">
       <table class="dtable">
@@ -1931,14 +1096,11 @@ total = round(total, 2)                                        models.py:699-713
         </tbody>
       </table>
     </div>
-  </section>
+  </details>
 
   <!-- ═══ XI. БИБЛИОТЕКИ ИЗ ТЗ ═══ -->
-  <section class="section" id="libraries" aria-labelledby="libraries-h">
-    <div class="section-head">
-      <div class="mono label" id="libraries-h">XI · Библиотеки из&nbsp;ТЗ</div>
-      <div class="mono count">Что взято и&nbsp;что нет</div>
-    </div>
+  <details class="disclose" id="libraries">
+    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>XI · Библиотеки из&nbsp;ТЗ</span><span class="count mono">Что взято и&nbsp;что нет</span></summary>
 
     <div class="prose">
       <p>К&nbsp;заданию прилагался список библиотек, которые предлагалось посмотреть. Отказ с&nbsp;обоснованием — тоже инженерное решение, и&nbsp;его надо показать, а&nbsp;не&nbsp;умолчать.</p>
@@ -1983,14 +1145,11 @@ total = round(total, 2)                                        models.py:699-713
         </tbody>
       </table>
     </div>
-  </section>
+  </details>
 
   <!-- ═══ XII. БОЕВОЙ ПРОГОН ═══ -->
-  <section class="section" id="live-run" aria-labelledby="live-run-h">
-    <div class="section-head">
-      <div class="mono label" id="live-run-h">XII · Боевой прогон</div>
-      <div class="mono count">Что отработало вживую и&nbsp;где встало</div>
-    </div>
+  <details class="disclose" id="live-run" open>
+    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>XII · Боевой прогон</span><span class="count mono">Уперлись в&nbsp;блокировку, обошли, получили результат</span></summary>
 
     <dl class="runstat">
       <div>
@@ -2025,64 +1184,111 @@ total = round(total, 2)                                        models.py:699-713
       <p>Это настоящий результат на&nbsp;настоящих данных: все ловушки, разобранные в&nbsp;<a href="#input">разделе&nbsp;III</a> вручную, инструмент нашёл сам и&nbsp;назвал поимённо.</p>
     </div>
 
-    <h3 class="h-sub">Где прогон встал</h3>
+    <h3 class="h-sub">Куда упёрлись</h3>
     <div class="prose">
-      <p>Сбор профилей Instagram упёрся в&nbsp;<strong>HTTP&nbsp;429</strong>. Это WAF&nbsp;Meta — отсечка по&nbsp;репутации подсети дата-центра (ASN&nbsp;29802). Она срабатывает <strong>до&nbsp;проверки авторизации</strong>, поэтому авторизованная сессия получила тот&nbsp;же 429: дело не&nbsp;в&nbsp;куках и&nbsp;не&nbsp;в&nbsp;отпечатке браузера, а&nbsp;в&nbsp;адресе, с&nbsp;которого идёт запрос.</p>
-      <p>Блокировка держится <strong>12–48&nbsp;часов, и&nbsp;каждый новый запрос обнуляет таймер ожидания</strong>. Отсюда решение остановить пробы, а&nbsp;не&nbsp;долбиться: продолжать — значит гарантированно продлевать блокировку и&nbsp;не&nbsp;получить данных.</p>
-      <p>Обойти через другую площадку нельзя: все 32&nbsp;эталона в&nbsp;таблице заказчика — инстаграмные, других площадок в&nbsp;ней нет. Портрет строить не&nbsp;на&nbsp;чем, и&nbsp;пайплайн <strong>сознательно остановился</strong>, а&nbsp;не&nbsp;выдал выдуманный результат.</p>
+      <p>Сбор профилей Instagram прямыми запросами упёрся в&nbsp;<strong>HTTP&nbsp;429</strong>. Это WAF&nbsp;Meta — отсечка по&nbsp;репутации подсети дата-центра (ASN&nbsp;29802). Она срабатывает <strong>до&nbsp;проверки авторизации</strong>, поэтому авторизованная сессия получила тот&nbsp;же 429: дело не&nbsp;в&nbsp;куках и&nbsp;не&nbsp;в&nbsp;отпечатке браузера, а&nbsp;в&nbsp;адресе, с&nbsp;которого идёт запрос. Блокировка держится <strong>12–48&nbsp;часов, и&nbsp;каждый новый запрос обнуляет таймер ожидания</strong> — поэтому решение было остановить прямые попытки, а&nbsp;не&nbsp;долбиться в&nbsp;ту&nbsp;же стену.</p>
+      <p>Готовый обходной путь уже лежал в&nbsp;конфиге — резидентный прокси с&nbsp;ротацией IP, переменная <code>IG_PROXY_URL</code> (<code>config.py:63, 79</code>), подстановка в&nbsp;запрос — <code>_fetch_raw</code> (<code>sources/instagram.py:276, 298-300</code>). Но&nbsp;оплата не&nbsp;прошла: виртуальная карта не&nbsp;провела платёж поставщику прокси. Идти в&nbsp;обход через личный аккаунт владельца с&nbsp;того&nbsp;же заблокированного IP не&nbsp;стали сознательно: это ставит аккаунт под&nbsp;<code>challenge_required</code> ради 38&nbsp;профилей — цена несоразмерна результату.</p>
+    </div>
+
+    <h3 class="h-sub">Обход: Apify</h3>
+    <div class="prose">
+      <p>Вместо резидентного прокси на&nbsp;своей стороне нашёлся <strong>Apify</strong> — облачный скрейпер, который сам ходит через резидентные прокси на&nbsp;своей инфраструктуре. Заблокированная подсеть дата-центра в&nbsp;запросе вообще не&nbsp;участвует: запрос уходит с&nbsp;IP&nbsp;Apify, а&nbsp;не&nbsp;с&nbsp;сервера проекта. Бесплатный старт — $5 без&nbsp;привязки карты, один профиль обходится примерно в&nbsp;$0.0026 — дешевле и&nbsp;проще, чем платный резидентный прокси, который не&nbsp;удалось даже оплатить.</p>
+      <p>Собраны все <strong>32 инстаграм-ника из&nbsp;эталонной таблицы, одним батчем, HTTP&nbsp;201</strong> — это шире, чем 23 эталона, что в&nbsp;итоге пойдут в&nbsp;модель после фильтра ловушек: здесь собраны данные по&nbsp;всем 32 чистым, чтобы ничего не&nbsp;потерять до&nbsp;фильтрации. Результат:</p>
     </div>
 
     <div class="table-wrap">
       <table class="dtable">
         <thead>
-          <tr><th scope="col">Шаг прогона</th><th scope="col">Статус</th><th scope="col">Что записано в&nbsp;отчёт</th></tr>
+          <tr><th scope="col">Исход</th><th scope="col">Сколько</th><th scope="col">Детали</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="sev sev-hi">Профиль подтверждён</span></td><td class="num">25</td><td>реальные цифры: от&nbsp;3&nbsp;405 до&nbsp;322&nbsp;186 подписчиков. Один из&nbsp;них — <code>shalafaeva.al</code>, 6&nbsp;постов — закрыт, контент недоступен</td></tr>
+          <tr><td><span class="sev sev-low">Профиль не&nbsp;открывается</span></td><td class="num">7</td><td><code>nev_pollyy</code>, <code>__aparina</code>, <code>19.voron</code>, <code>miysta_fatt_</code>, <code>_crazy__unicorn__</code>, <code>lv_yana_lv</code>, <code>irinatitovaaa_</code> — актор вернул <code>error: "not_found"</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="prose">
+      <p>Семь неоткрывшихся ников перепроверены <strong>вторым независимым вызовом</strong> — результат воспроизвёлся один в&nbsp;один. Один ответ не&nbsp;доказательство, два совпавших — уже да; именно поэтому их&nbsp;можно называть неоткрывающимися с&nbsp;уверенностью, а&nbsp;не&nbsp;списывать на&nbsp;случайный сбой запроса.</p>
+    </div>
+
+    <div class="note">
+      <span class="note-k">Находка для заказчика, а не техническая деталь</span>
+      В&nbsp;таблице блогеров, которые заказчику <strong>уже подходят</strong>, каждый пятый ник недоступен. Формулировка на&nbsp;этой странице намеренно не&nbsp;«аккаунта не&nbsp;существует» и&nbsp;не&nbsp;«человека нет» — это <strong>профиль по&nbsp;этому нику не&nbsp;открывается</strong>: ник могли сменить, аккаунт могли удалить или&nbsp;заблокировать, различить эти три случая снаружи нельзя. Для&nbsp;задачи подбора все три означают одно — связаться нельзя.
+    </div>
+
+    <div class="table-wrap">
+      <table class="dtable">
+        <thead>
+          <tr><th scope="col">Шаг прогона</th><th scope="col">Статус</th><th scope="col">Что записано</th></tr>
         </thead>
         <tbody>
           <tr><td>Чтение эталонной таблицы</td><td><span class="sev sev-hi">done</span></td><td>эталонов 32, в&nbsp;карантине 2, расхождений ссылок 6</td></tr>
-          <tr><td>Портрет эталонного блогера</td><td><span class="sev sev-mid">failed</span></td><td>«Ни&nbsp;один из&nbsp;23 эталонов не&nbsp;подтверждён — портрет строить не&nbsp;на&nbsp;чем»</td></tr>
+          <tr><td>Сбор и&nbsp;проверка профилей эталонов</td><td><span class="sev sev-hi">done, через Apify</span></td><td>подтверждено 25, не&nbsp;открылось 7 — после того, как прямой HTTP&nbsp;упёрся в&nbsp;429</td></tr>
+          <tr><td>Портрет эталонного блогера</td><td><span class="sev sev-hi">done</span></td><td>построен по&nbsp;25 подтверждённым профилям, с&nbsp;явным «чем не&nbsp;является»</td></tr>
           <tr><td>Разбор роликов</td><td><span class="sev sev-low">skipped</span></td><td>в&nbsp;сквозной прогон не&nbsp;входит по&nbsp;построению — <a href="#gaps">раздел&nbsp;XIII</a></td></tr>
-          <tr><td>Поиск кандидатов и&nbsp;проверка</td><td><span class="sev sev-low">skipped</span></td><td>«портрета нет — искать не&nbsp;по&nbsp;чему»</td></tr>
-          <tr><td>Оценка кандидатов</td><td><span class="sev sev-low">skipped</span></td><td>«предыдущие шаги не&nbsp;дали кандидатов»</td></tr>
-          <tr><td>Черновики писем</td><td><span class="sev sev-low">skipped</span></td><td>«оценивать было некого»</td></tr>
+          <tr><td>Поиск кандидатов и&nbsp;проверка</td><td><span class="sev sev-hi">done, результат — ноль</span></td><td>0 подтверждено, 8 выдумка, 3 отсеяны, 9 не&nbsp;удалось проверить (сеть)</td></tr>
+          <tr><td>Оценка кандидатов</td><td><span class="sev sev-mid">не&nbsp;выполнялась</span></td><td>подтверждённых кандидатов нет — оценивать нечего</td></tr>
+          <tr><td>Черновики писем</td><td><span class="sev sev-mid">не&nbsp;выполнялись</span></td><td>ждёт кандидатов из&nbsp;следующего захода</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="note">
-      <span class="note-k">Главное в этом блоке</span>
-      Три исхода проверки (<code>verify.py:15-29</code>) — ровно тот механизм, благодаря которому 429 <strong>не&nbsp;превратился в&nbsp;вывод «аккаунтов не&nbsp;существует»</strong>, а&nbsp;честно остался «не&nbsp;удалось проверить». Инструмент, у&nbsp;которого исходов два, на&nbsp;этом&nbsp;же отказе молча отбраковал&nbsp;бы 23&nbsp;живых аккаунта, построил портрет по&nbsp;пустоте и&nbsp;выдал уверенный отчёт. Здесь шаг портрета <strong>упал вслух</strong>, с&nbsp;указанием причины. Архитектура выдержала отказ внешнего источника — это и&nbsp;проверялось.
+      <span class="note-k">Почему это не сломало архитектуру</span>
+      Три исхода проверки (<code>verify.py:15-29</code>) — тот&nbsp;же механизм, что не&nbsp;дал HTTP&nbsp;429 превратиться в&nbsp;ложный вывод «аккаунтов не&nbsp;существует», а&nbsp;честно оставил его «не&nbsp;удалось проверить». Теперь у&nbsp;этого есть продолжение: тот&nbsp;же третий исход отделяет <code>not_found</code> у&nbsp;Apify от&nbsp;любой другой ошибки актора — смена транспорта не&nbsp;потребовала менять контракт верификации. Архитектура выдержала отказ одного внешнего источника и&nbsp;спокойно приняла второй — это и&nbsp;проверялось.
     </div>
 
-    <h3 class="h-sub">Известное решение и&nbsp;почему оно не&nbsp;применено</h3>
     <div class="prose">
-      <p>Снимает эту блокировку одно — выход через <strong>резидентный прокси с&nbsp;ротацией IP</strong>: ≈&nbsp;$3.50 за&nbsp;гигабайт при&nbsp;потребности 10–15&nbsp;МБ на&nbsp;38&nbsp;профилей. <strong>Код к&nbsp;нему готов:</strong> переменная <code>IG_PROXY_URL</code> в&nbsp;конфиге (<code>config.py:63, 79</code>), подстановка в&nbsp;запрос — <code>_fetch_raw</code> (<code>sources/instagram.py:276, 298-300</code>). Включается одной строкой в&nbsp;<code>.env</code>, без правок кода.</p>
-      <p><strong>Не&nbsp;выполнено: оплата не&nbsp;прошла</strong> — виртуальная карта не&nbsp;провела платёж. Повторить можно после того, как остынет IP сервера.</p>
+      <p>Проверяющему для&nbsp;полного прохода пайплайна ни&nbsp;Apify, ни&nbsp;прокси, ни&nbsp;ключи не&nbsp;нужны: <code>USE_FIXTURES=1</code> проводит весь путь целиком офлайн — <a href="#verify">раздел&nbsp;XIV</a>.</p>
+    </div>
+
+    <h3 class="h-sub">Пайплайн дальше: портрет и&nbsp;поиск кандидатов</h3>
+    <div class="prose">
+      <p>29 июля, 08:24–08:42 — второй боевой прогон, уже полного пайплайна: портрет по&nbsp;подтверждённым эталонам, три захода поиска новых кандидатов через Gemini, проверка каждого кодом. Портрет получился конкретный, не&nbsp;общими словами: <em>«блогеры-прагматики, чей контент строится вокруг поиска и&nbsp;тестирования доступных товаров (WB/Ozon) для&nbsp;улучшения быта и&nbsp;внешнего вида»</em> — с&nbsp;явным «чем не&nbsp;является» (не&nbsp;люксовые фэшн-инфлюенсеры и&nbsp;не&nbsp;лайфстайл без&nbsp;пользы) и&nbsp;диапазоном подписчиков 3&nbsp;728–322&nbsp;186, медиана 48&nbsp;624.</p>
+      <p>Дальше — честный ноль. Из&nbsp;20 ников, предложенных моделью за&nbsp;три захода: <strong>8 не&nbsp;существуют</strong> — модель их&nbsp;выдумала, код проверил и&nbsp;отбросил; <strong>3 существуют, но&nbsp;ниже диапазона портрета</strong> в&nbsp;10&nbsp;и&nbsp;более раз (24–108 подписчиков против медианы 48&nbsp;624) — отсеяны фильтром, а&nbsp;не&nbsp;оценкой на&nbsp;глаз; <strong>9 остались «проверить не&nbsp;удалось»</strong> — на&nbsp;третьем заходе Gemini трижды не&nbsp;ответил по&nbsp;сети (<code>[Errno&nbsp;-5] No address associated with hostname</code>), и&nbsp;добор кандидатов корректно остановился, не&nbsp;подставив вместо ответа модели ничего своего.</p>
+      <p>Итог — <strong>0 новых кандидатов подтверждено за&nbsp;этот прогон</strong>. Это не&nbsp;сбой архитектуры, это она и&nbsp;есть: там, где модель не&nbsp;уверена или&nbsp;недоступна, код обязан промолчать, а&nbsp;не&nbsp;досочинить. Девять непроверенных ников не&nbsp;потеряны — они лежат в&nbsp;<code>cache/run-live/report.json</code> и&nbsp;войдут в&nbsp;следующий заход, когда сеть отдаст Gemini нормально.</p>
+    </div>
+
+    <div class="table-wrap">
+      <table class="dtable">
+        <thead>
+          <tr><th scope="col">Исход поиска</th><th scope="col">Сколько</th><th scope="col">Детали</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="sev sev-hi">Подтверждён</span></td><td class="num">0</td><td>—</td></tr>
+          <tr><td><span class="sev sev-mid">Не&nbsp;удалось проверить</span></td><td class="num">9</td><td>Gemini не&nbsp;ответил на&nbsp;3-м заходе — сетевая ошибка, не&nbsp;выдумка кода</td></tr>
+          <tr><td><span class="sev sev-low">Не&nbsp;существует</span></td><td class="num">8</td><td>выдумка модели, поймана проверкой <code>exists()</code></td></tr>
+          <tr><td><span class="sev sev-low">Отсеян по&nbsp;портрету</span></td><td class="num">3</td><td>24–108 подписчиков против медианы 48&nbsp;624 — ниже в&nbsp;10+ раз</td></tr>
+        </tbody>
+      </table>
     </div>
 
     <div class="note">
-      <span class="note-k">Сознательное решение</span>
-      Не&nbsp;идти обходным путём через личный аккаунт с&nbsp;заблокированного IP. Это ставит аккаунт под&nbsp;<code>challenge_required</code> ради 38&nbsp;профилей — цена несоразмерна результату. Аккаунт исключён из&nbsp;сбора полностью.
+      <span class="note-k">Почему ноль — это данные, а не пустота</span>
+      Заказчику здесь не&nbsp;цифра «нашли N блогеров», а&nbsp;доказательство, что инструмент не&nbsp;подсунет мусор вместо результата. Три исхода проверки (<code>verify.py:15-29</code>) сработали на&nbsp;собственном отказе поставщика — Gemini недоступен — точно так&nbsp;же, как раньше на&nbsp;отказе Instagram: система различает «кандидата нет» и&nbsp;«не&nbsp;смогли спросить», и&nbsp;во&nbsp;втором случае не&nbsp;выдаёт вердикт.
     </div>
-
-    <div class="prose">
-      <p>Проверяющему для&nbsp;полного прохода пайплайна ни&nbsp;прокси, ни&nbsp;ключи не&nbsp;нужны: <code>USE_FIXTURES=1</code> проводит весь путь целиком офлайн — <a href="#verify">раздел&nbsp;XIV</a>.</p>
-    </div>
-
-    <!-- ЗАГЛУШКА: данные повторного прогона после подключения резидентного прокси.
-         Сюда: портрет, кандидаты, баллы, письма. Источник — cache/run-live/report.json.
-         Не заполнять, пока прогон реально не состоялся. -->
-  </section>
+  </details>
 
   <!-- ═══ XIII. ЧТО НЕ СДЕЛАНО ═══ -->
-  <section class="section" id="gaps" aria-labelledby="gaps-h">
-    <div class="section-head">
-      <div class="mono label" id="gaps-h">XIII · Что не&nbsp;сделано и&nbsp;почему</div>
-      <div class="mono count">Без прикрас</div>
-    </div>
+  <details class="disclose" id="gaps">
+    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>XIII · Что не&nbsp;сделано и&nbsp;почему</span><span class="count mono">Без прикрас</span></summary>
 
     <div class="items">
       <article class="item">
-        <div class="item-n">01 / Самая большая дыра</div>
+        <div class="item-n">01 / Оценка и&nbsp;письма</div>
+        <div>
+          <h3 class="item-title">До&nbsp;оценки кандидатов и&nbsp;черновиков писем дело не&nbsp;дошло — оценивать нечего</h3>
+          <div class="item-body">
+            <p>Портрет и&nbsp;поиск кандидатов отработали на&nbsp;реальных данных — <a href="#live-run">раздел&nbsp;XII</a>: 8 выдуманных ников отсеяны, 3 отсеяны по&nbsp;портрету, 9 повисли из-за&nbsp;сетевого сбоя у&nbsp;Gemini. Ни&nbsp;один кандидат не&nbsp;подтверждён — значит шаги «оценка» и&nbsp;«письма» в&nbsp;этом прогоне не&nbsp;выполнялись: им&nbsp;нечего оценивать.</p>
+            <p>Здесь сознательно нет ни&nbsp;одной придуманной цифры для&nbsp;этих двух шагов — ни&nbsp;баллов, ни&nbsp;текстов писем. Девять непроверенных ников лежат в&nbsp;<code>cache/run-live/report.json</code> и&nbsp;пойдут в&nbsp;повторный заход отдельно.</p>
+          </div>
+        </div>
+        <div class="item-tags">следующий заход · без выдуманных чисел</div>
+      </article>
+
+      <article class="item">
+        <div class="item-n">02 / Самая большая дыра</div>
         <div>
           <h3 class="item-title">Разбор роликов не&nbsp;выполнялся ни&nbsp;разу</h3>
           <div class="item-body">
@@ -2094,7 +1300,7 @@ total = round(total, 2)                                        models.py:699-713
       </article>
 
       <article class="item">
-        <div class="item-n">02 / Метрики</div>
+        <div class="item-n">03 / Метрики</div>
         <div>
           <h3 class="item-title">База сравнения — внешняя</h3>
           <div class="item-body">
@@ -2106,7 +1312,7 @@ total = round(total, 2)                                        models.py:699-713
       </article>
 
       <article class="item">
-        <div class="item-n">03 / Контракт</div>
+        <div class="item-n">04 / Контракт</div>
         <div>
           <h3 class="item-title">Правило «балл &gt;&nbsp;80 требует ≥&nbsp;3 ссылок» кодом не&nbsp;форсируется</h3>
           <div class="item-body">
@@ -2118,7 +1324,7 @@ total = round(total, 2)                                        models.py:699-713
       </article>
 
       <article class="item">
-        <div class="item-n">04 / Документация</div>
+        <div class="item-n">05 / Документация</div>
         <div>
           <h3 class="item-title"><code>prompts/README.md</code> обещает больше, чем сделано</h3>
           <div class="item-body">
@@ -2129,7 +1335,7 @@ total = round(total, 2)                                        models.py:699-713
       </article>
 
       <article class="item">
-        <div class="item-n">05 / Данные</div>
+        <div class="item-n">06 / Данные</div>
         <div>
           <h3 class="item-title"><code>top_comments</code> и&nbsp;<code>visual_analysis</code> в&nbsp;промпты не&nbsp;передаются</h3>
           <div class="item-body">
@@ -2140,7 +1346,7 @@ total = round(total, 2)                                        models.py:699-713
       </article>
 
       <article class="item">
-        <div class="item-n">06 / Кэш</div>
+        <div class="item-n">07 / Кэш</div>
         <div>
           <h3 class="item-title">Отказы кэшировать не&nbsp;следует</h3>
           <div class="item-body">
@@ -2151,7 +1357,7 @@ total = round(total, 2)                                        models.py:699-713
       </article>
 
       <article class="item">
-        <div class="item-n">07 / Тесты</div>
+        <div class="item-n">08 / Тесты</div>
         <div>
           <h3 class="item-title">Стиль тестов Instagram расходится со&nbsp;стилем тестов YouTube</h3>
           <div class="item-body">
@@ -2161,14 +1367,11 @@ total = round(total, 2)                                        models.py:699-713
         <div class="item-tags">tests/test_instagram.py:59</div>
       </article>
     </div>
-  </section>
+  </details>
 
   <!-- ═══ XIV. КАК ПРОВЕРИТЬ ═══ -->
-  <section class="section" id="verify" aria-labelledby="verify-h">
-    <div class="section-head">
-      <div class="mono label" id="verify-h">XIV · Как запустить и&nbsp;проверить</div>
-      <div class="mono count">Ни&nbsp;ключей, ни&nbsp;прокси не&nbsp;нужно</div>
-    </div>
+  <details class="disclose" id="verify">
+    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>XIV · Как запустить и&nbsp;проверить</span><span class="count mono">Ни&nbsp;ключей, ни&nbsp;прокси не&nbsp;нужно</span></summary>
 
     <div class="note">
       <span class="note-k">Главное для проверяющего</span>
@@ -2178,7 +1381,7 @@ total = round(total, 2)                                        models.py:699-713
     <pre class="code-block"><code>git clone https://github.com/AlexBordo-art/blogger-scout &amp;&amp; cd blogger-scout
 uv sync                                       # поставить зависимости
 
-uv run pytest -q                              # 413 тестов, офлайн, без ключей
+uv run pytest -q                              # 455 тестов, офлайн, без ключей
 uv run blogger-scout run --dry-run --fresh    # сквозной прогон на фикстурах, ≈ 0.12 с
 python3 -m http.server -d site 8080           # эта страница локально</code></pre>
 
@@ -2231,14 +1434,11 @@ python3 -m http.server -d site 8080           # эта страница лока
         </ul>
       </div>
     </div>
-  </section>
+  </details>
 
   <!-- ═══ XV. ВРЕМЯ ═══ -->
-  <section class="section" id="time" aria-labelledby="time-h">
-    <div class="section-head">
-      <div class="mono label" id="time-h">XV · Время по&nbsp;частям</div>
-      <div class="mono count">Прямое требование задания</div>
-    </div>
+  <details class="disclose" id="time">
+    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>XV · Время по&nbsp;частям</span><span class="count mono">Прямое требование задания</span></summary>
 
     <div class="prose">
       <p>Отсчёт по&nbsp;журналу правок и&nbsp;меткам времени файлов проекта. «Чистая работа» — время за&nbsp;задачей; «календарно» — от&nbsp;получения задания до&nbsp;сдачи, включая ночь, ожидание внешних систем и&nbsp;переделки.</p>
@@ -2256,19 +1456,17 @@ python3 -m http.server -d site 8080           # эта страница лока
             <td class="num">≈ 30 ч</td>
             <td>Разбор задания и&nbsp;таблицы, три промпта, код всех шагов, тесты, схема автоматизации, эта страница. Разрыв между чистым и&nbsp;календарным временем — упор в&nbsp;блокировку площадки и&nbsp;вызванные ею&nbsp;переделки</td>
           </tr>
-          <!-- ВРЕМЯ: уточнить у владельца — часть 2 (эссе про автоматизацию) -->
           <tr>
             <td><strong>Часть 2</strong><br>Эссе про автоматизацию процесса</td>
-            <td class="num">—</td>
-            <td class="num">—</td>
-            <td>Готовится</td>
+            <td class="num">≈ 40 мин</td>
+            <td class="num">в&nbsp;окне части&nbsp;1</td>
+            <td>Один процесс (подсказка размера в&nbsp;fashion-рознице) вместо списка идей: что и&nbsp;почему, данные и&nbsp;инструменты, A/B-проверка, метрика на&nbsp;месяц</td>
           </tr>
-          <!-- ВРЕМЯ: уточнить у владельца — часть 3 (прошлые работы) -->
           <tr>
             <td><strong>Часть 3</strong><br>Прошлые работы</td>
-            <td class="num">—</td>
-            <td class="num">—</td>
-            <td>Готовится</td>
+            <td class="num">≈ 1 ч 15 мин</td>
+            <td class="num">в&nbsp;окне части&nbsp;1</td>
+            <td>Три сервиса — бот hh.ru, «Внимательно-2», Mnemo: что это, роль, стек, нетривиальное решение по&nbsp;каждому</td>
           </tr>
         </tbody>
       </table>
@@ -2280,7 +1478,7 @@ python3 -m http.server -d site 8080           # эта страница лока
       <span class="note-k">Разбивка части 1 по подзадачам</span>
       Подробный хронометраж по&nbsp;отдельным подзадачам — разбор таблицы, промпты, каждый модуль, страница — снимается с&nbsp;журнала правок и&nbsp;будет проставлен здесь. Ставить сюда правдоподобные, но&nbsp;не&nbsp;измеренные числа смысла нет: страница целиком построена на&nbsp;обратном принципе.
     </div>
-  </section>
+  </details>
 
   <!-- ═══ XVI. ЗАПУСК — раздел снят до готовности реплея; вернуть вместе с пунктом навигации ═══ -->
 
@@ -2291,65 +1489,7 @@ python3 -m http.server -d site 8080           # эта страница лока
   <div>© 2026 · Александр Бордо · Санкт-Петербург</div>
 </footer>
 
-<script>
-  (function () {
-    var root = document.documentElement;
-    var STORAGE_KEY = "bordo-theme";
-
-    // Начальная тема — сохранённый выбор побеждает, иначе день
-    try {
-      var saved = localStorage.getItem(STORAGE_KEY);
-      if (saved === "night" || saved === "day") {
-        root.setAttribute("data-theme", saved);
-      }
-    } catch (e) {}
-
-    var btn = document.getElementById("themeToggle");
-    function syncBtn() {
-      var isNight = root.getAttribute("data-theme") === "night";
-      btn.setAttribute("aria-pressed", isNight ? "true" : "false");
-    }
-    syncBtn();
-
-    btn.addEventListener("click", function () {
-      var next = root.getAttribute("data-theme") === "night" ? "day" : "night";
-      root.setAttribute("data-theme", next);
-      try { localStorage.setItem(STORAGE_KEY, next); } catch (e) {}
-      syncBtn();
-    });
-
-    // Московские часы (Europe/Moscow, UTC+3, без перехода на летнее время)
-    var clock = document.getElementById("clock");
-    var fmt;
-    try {
-      fmt = new Intl.DateTimeFormat("ru-RU", {
-        timeZone: "Europe/Moscow",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: false
-      });
-    } catch (e) {}
-
-    function pad(n) { return n < 10 ? "0" + n : "" + n; }
-
-    function tick() {
-      var hh, mm, ss;
-      if (fmt) {
-        var parts = fmt.formatToParts(new Date());
-        var map = {};
-        for (var i = 0; i < parts.length; i++) map[parts[i].type] = parts[i].value;
-        hh = map.hour; mm = map.minute; ss = map.second;
-      } else {
-        var d = new Date(Date.now() + 3 * 3600 * 1000);
-        hh = pad(d.getUTCHours()); mm = pad(d.getUTCMinutes()); ss = pad(d.getUTCSeconds());
-      }
-      clock.innerHTML = hh + '<span class="sep">:</span>' + mm + '<span class="sep">:</span>' + ss;
-    }
-    tick();
-    setInterval(tick, 1000);
-  })();
-</script>
+<script src="app.js" defer></script>
 
 </body>
 </html>

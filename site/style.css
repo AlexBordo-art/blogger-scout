@@ -1,0 +1,885 @@
+  /* =========================================================================
+     БАЗА
+     Шрифты системные — ничего не грузится извне: страница отрисовывается
+     сразу и не зависит от чужого CDN в момент проверки.
+     ========================================================================= */
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    scroll-padding-top: 96px;   /* якорь не уезжает под липкую шапку */
+  }
+
+  :root {
+    /* ——— Материалы: день ——— */
+    --paper:      #F2EFE7;
+    --paper-2:    #EAE6DC;
+    --paper-3:    #E3DED2;
+    --ink:        #14130F;
+    --ink-2:      #33302A;
+    --ink-mute:   #6B675E;
+    --rule:       #C7C1B2;
+    --rule-soft:  #DAD4C6;
+    --glass:      rgba(242, 239, 231, 0.72);
+    --edge-1:     rgba(242, 239, 231, 0.92);
+    --edge-0:     rgba(242, 239, 231, 0);
+
+    /* ——— Гарнитуры: только системные ——— */
+    --f-sans:  system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --f-serif: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    --f-mono:  ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+    /* ——— Шкала отступов: шаг 4, ни одного значения мимо ——— */
+    --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px; --s5: 24px;
+    --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px;
+
+    --pad-x: clamp(20px, 5vw, 56px);
+    --rule-w: 1px;
+    --measure: 68ch;          /* длина строки для сплошного текста */
+
+    color-scheme: light;
+  }
+
+  [data-theme="night"] {
+    /* ——— Материалы: ночь. Выверено отдельно, а не инверсией дня ——— */
+    --paper:      #151513;
+    --paper-2:    #1D1D1A;
+    --paper-3:    #232320;
+    --ink:        #EDE9E0;
+    --ink-2:      #C6C1B5;
+    --ink-mute:   #837E74;
+    --rule:       #34332E;
+    --rule-soft:  #262521;
+    --glass:      rgba(21, 21, 19, 0.72);
+    --edge-1:     rgba(21, 21, 19, 0.92);
+    --edge-0:     rgba(21, 21, 19, 0);
+
+    color-scheme: dark;
+  }
+
+  html, body { background: var(--paper); color: var(--ink); }
+
+  body {
+    font-family: var(--f-sans);
+    font-size: 16px;
+    line-height: 1.62;          /* текст — свободный интерлиньяж */
+    letter-spacing: 0;          /* текст — трекинг у нуля */
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection { background: var(--ink); color: var(--paper); }
+
+  a { color: inherit; text-decoration: none; }
+  img { display: block; max-width: 100%; height: auto; }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  /* =========================================================================
+     ТИПОГРАФИКА
+     Трекинг зависит от размера: крупное — отрицательный, мелкое — плюс.
+     Интерлиньяж наоборот: плотный у крупного, свободный у текста.
+     Иерархия — вес + размер + интерлиньяж набором, а не одним размером.
+     ========================================================================= */
+  .mono {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;     /* мелкое — трекинг положительный */
+    text-transform: uppercase;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+  h1, h2, h3, h4 { font-weight: 400; margin: 0; }
+
+  .h-display {
+    font-family: var(--f-serif);
+    font-size: clamp(44px, 9.5vw, 92px);
+    line-height: 0.94;          /* крупное — плотный интерлиньяж */
+    letter-spacing: -0.03em;    /* крупное — трекинг отрицательный */
+  }
+  .h-section {
+    font-family: var(--f-serif);
+    font-size: clamp(28px, 4.4vw, 46px);
+    line-height: 1.04;
+    letter-spacing: -0.022em;
+    margin: 0 0 var(--s4);
+  }
+  .h-sub {
+    font-family: var(--f-serif);
+    font-size: clamp(21px, 2.5vw, 27px);
+    line-height: 1.18;
+    letter-spacing: -0.015em;
+    margin: var(--s7) 0 var(--s3);
+    color: var(--ink);
+  }
+  .h-sub:first-child { margin-top: 0; }
+
+  /* =========================================================================
+     ЛИПКАЯ ШАПКА — полупрозрачный материал, контент идёт под ней.
+     Вместо жёсткой линии-разделителя — мягкое затухание на границе.
+     ========================================================================= */
+  .strip {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    padding: var(--s3) var(--pad-x) var(--s2);
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+  }
+  .strip::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 100%;
+    height: 22px;
+    background: linear-gradient(to bottom, var(--edge-1), var(--edge-0));
+    pointer-events: none;
+  }
+  .strip-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s4);
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .strip .dot {
+    display: inline-block; width: 6px; height: 6px;
+    background: var(--ink); border-radius: 50%;
+    margin-right: var(--s2); vertical-align: middle;
+  }
+  .strip .right-meta {
+    color: var(--ink-mute);
+    display: flex; align-items: center; gap: var(--s3);
+  }
+
+  /* Оглавление: одна строка, прокручивается вбок, не ломает высоту шапки */
+  .strip nav {
+    margin-top: var(--s2);
+    display: flex;
+    gap: var(--s4);
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    font-family: var(--f-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding-bottom: 2px;
+  }
+  .strip nav::-webkit-scrollbar { display: none; }
+  .strip nav a {
+    color: var(--ink-mute);
+    white-space: nowrap;
+    padding-bottom: 2px;
+    border-bottom: 1px solid transparent;
+    transition: color .18s ease, border-color .18s ease;
+  }
+  .strip nav a:hover { color: var(--ink); border-bottom-color: var(--ink); }
+  .strip nav a:active { color: var(--ink); }
+
+  .strip-pdf, .footer-pdf {
+    color: var(--ink-mute);
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 2px;
+    transition: color .18s ease, border-color .18s ease;
+  }
+  .strip-pdf:hover, .footer-pdf:hover { color: var(--ink); border-bottom-color: var(--ink); }
+
+  .clock {
+    display: inline-flex; align-items: center; gap: var(--s2);
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+  .clock .tz { color: var(--ink-mute); }
+  .clock .time { letter-spacing: 0.08em; }
+  .clock .sep { animation: blink 1.2s steps(1, end) infinite; }
+  @keyframes blink { 50% { opacity: 0.25; } }
+
+  .theme-toggle {
+    appearance: none;
+    background: transparent;
+    border: 1px solid var(--rule);
+    color: var(--ink);
+    height: 28px;
+    padding: 0 10px 0 8px;
+    display: inline-flex; align-items: center; gap: var(--s2);
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 999px;
+    line-height: 1;
+    transition: border-color .18s ease, transform .1s ease-out;
+  }
+  .theme-toggle:hover { border-color: var(--ink); }
+  .theme-toggle:active { transform: scale(0.96); }   /* отклик на нажатие, не на отпускание */
+  .theme-toggle .glyph {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--ink);
+    box-shadow: inset -3px -1px 0 0 var(--paper);
+    transition: box-shadow .3s ease;
+  }
+  [data-theme="night"] .theme-toggle .glyph { box-shadow: inset 3px 1px 0 0 var(--paper); }
+  .theme-toggle .label-night { display: none; }
+  [data-theme="night"] .theme-toggle .label-day { display: none; }
+  [data-theme="night"] .theme-toggle .label-night { display: inline; }
+
+  @media (max-width: 560px) {
+    .clock .tz { display: none; }
+  }
+
+  /* Каркас разделов — см. .disclose ниже: каждый раздел страницы,
+     кроме обложки, теперь раскрывающийся блок details.disclose. */
+
+  /* =========================================================================
+     ТЕКСТ, СПИСКИ, КОД, ФОРМУЛЫ
+     ========================================================================= */
+  .prose { max-width: var(--measure); color: var(--ink-2); margin: 0 0 var(--s5); }
+  .prose p { margin: 0 0 var(--s4); }
+  .prose p:last-child { margin-bottom: 0; }
+  .prose strong { color: var(--ink); font-weight: 600; }
+  .prose ol, .prose ul { margin: 0 0 var(--s4); padding-left: 1.4em; }
+  .prose li { margin-bottom: var(--s2); }
+  .prose li:last-child { margin-bottom: 0; }
+  .prose a[href^="http"], .prose a[href^="#"] {
+    border-bottom: 1px solid var(--rule);
+    transition: border-color .18s ease;
+  }
+  .prose a[href^="http"]:hover, .prose a[href^="#"]:hover { border-bottom-color: var(--ink); }
+
+  .lede {
+    font-family: var(--f-serif);
+    font-size: clamp(20px, 2.5vw, 26px);
+    line-height: 1.32;
+    letter-spacing: -0.012em;
+    color: var(--ink);
+    max-width: 34ch;
+    margin: 0 0 var(--s5);
+    text-wrap: pretty;
+  }
+
+  .note {
+    border-left: 2px solid var(--ink);
+    padding: var(--s2) 0 var(--s2) var(--s4);
+    margin: 0 0 var(--s5);
+    max-width: var(--measure);
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+  .note .note-k {
+    display: block;
+    font-family: var(--f-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    margin-bottom: var(--s1);
+  }
+
+  code {
+    font-family: var(--f-mono);
+    font-size: 0.86em;
+    background: var(--paper-2);
+    padding: 1px 5px;
+    border-radius: 3px;
+    color: var(--ink);
+    word-break: break-word;
+  }
+  .note code, .flow code, .dtable code { background: var(--paper-3); }
+
+  pre.code-block, pre.formula {
+    font-family: var(--f-mono);
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    overflow-x: auto;
+    color: var(--ink);
+    margin: 0 0 var(--s5);
+  }
+  pre.code-block {
+    font-size: 13px;
+    line-height: 1.65;
+    padding: var(--s4) var(--s5);
+  }
+  pre.formula {
+    font-size: clamp(12.5px, 1.5vw, 14.5px);
+    line-height: 1.9;
+    padding: var(--s5);
+    max-width: var(--measure);
+  }
+  pre code { background: none; padding: 0; border-radius: 0; font-size: 1em; }
+
+  /* =========================================================================
+     ТАБЛИЦЫ — настоящие table, а не сетка из div
+     ========================================================================= */
+  .table-wrap { overflow-x: auto; margin: 0 0 var(--s5); }
+  .dtable {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .dtable th, .dtable td {
+    text-align: left;
+    vertical-align: top;
+    padding: var(--s3) var(--s5) var(--s3) 0;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  .dtable th {
+    font-family: var(--f-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    font-weight: 400;
+    border-bottom: 1px solid var(--ink);
+    white-space: nowrap;
+  }
+  .dtable td { color: var(--ink-2); }
+  .dtable td strong { color: var(--ink); font-weight: 600; }
+  .dtable tr:last-child td { border-bottom: 0; }
+  .dtable .num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  .sev {
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .sev-hi { color: var(--ink); border-bottom: 2px solid var(--ink); padding-bottom: 1px; }
+  .sev-mid { color: var(--ink-2); }
+  .sev-low { color: var(--ink-mute); }
+
+  /* =========================================================================
+     ОБЛОЖКА
+     ========================================================================= */
+  .hero {
+    border-top: var(--rule-w) solid var(--ink);
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .hero-col { padding: var(--s6) var(--pad-x) var(--s7); }
+  .hero-col + .hero-col { border-top: var(--rule-w) solid var(--rule); }
+
+  .eyebrow {
+    display: flex; align-items: center; gap: var(--s3);
+    color: var(--ink-mute);
+    margin-bottom: var(--s6);
+  }
+  .eyebrow .slash { color: var(--ink); }
+
+  .hero h1 { margin: 0 0 var(--s4); }
+  .hero h1 .l1 { display: block; }
+  .hero h1 .l2 { display: block; font-style: italic; color: var(--ink-2); }
+
+  .hero-role {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink);
+    padding-top: var(--s3);
+    border-top: var(--rule-w) solid var(--rule);
+    margin-bottom: var(--s6);
+  }
+
+  .pull {
+    border-left: 2px solid var(--ink);
+    padding: var(--s1) 0 var(--s1) var(--s4);
+    margin: 0 0 var(--s6);
+    font-family: var(--f-serif);
+    font-style: italic;
+    font-size: clamp(17px, 2.1vw, 21px);
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    color: var(--ink-2);
+    max-width: 38ch;
+  }
+
+  .cta {
+    display: inline-flex; align-items: center; gap: var(--s2);
+    padding: var(--s3) var(--s5);
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    transition: background .18s ease, color .18s ease, transform .1s ease-out;
+  }
+  .cta:hover { background: transparent; color: var(--ink); }
+  .cta:active { transform: scale(0.97); }   /* §1: отклик в момент нажатия */
+
+  /* Стартовый навигатор «что здесь есть» — плитки, не список.
+     Отклик на нажатие сразу в момент касания (§1 apple-design),
+     не после отпускания; фокус видим с клавиатуры (§14). */
+  .tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: var(--s3); }
+  .tile {
+    display: block;
+    padding: var(--s4) var(--s5);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+  }
+  a.tile {
+    transition: border-color .18s ease, background-color .18s ease, transform .1s ease-out;
+  }
+  a.tile:hover { border-color: var(--ink); background: var(--paper-2); }
+  a.tile:active { transform: scale(0.97); }
+  a.tile:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 2px; }
+  .tile-row {
+    display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3);
+    margin-bottom: var(--s1);
+  }
+  .tile-k {
+    font-family: var(--f-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .tile-arrow { color: var(--ink-mute); font-size: 13px; transition: transform .18s ease; flex-shrink: 0; }
+  a.tile:hover .tile-arrow { transform: translateX(2px); color: var(--ink); }
+  .tile-d { font-size: 13px; line-height: 1.42; color: var(--ink-mute); }
+  .tile.soon { color: var(--ink-mute); border-style: dashed; }
+  .tile.soon .tile-k { color: var(--ink-mute); font-weight: 500; }
+  .tile.soon .tile-row::after {
+    content: "готовится";
+    font-family: var(--f-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    flex-shrink: 0;
+  }
+  @media (min-width: 560px) {
+    .tiles { grid-template-columns: 1fr 1fr; }
+  }
+
+  .figures { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5) var(--s5); margin-top: var(--s6); }
+  .figures div { border-top: 1px solid var(--ink); padding-top: var(--s2); }
+  .figures dt {
+    font-family: var(--f-mono); font-size: 10px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--ink-mute); margin-bottom: var(--s1);
+  }
+  .figures dd {
+    margin: 0;
+    font-family: var(--f-serif);
+    font-size: clamp(22px, 3vw, 30px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .figures .sub { display: block; font-family: var(--f-sans); font-size: 12.5px; letter-spacing: 0; line-height: 1.35; color: var(--ink-mute); margin-top: var(--s1); }
+
+  @media (min-width: 940px) {
+    .hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+    .hero-col { padding: var(--s7) var(--pad-x) var(--s8); display: flex; flex-direction: column; justify-content: space-between; }
+    .hero-col + .hero-col { border-top: 0; border-left: var(--rule-w) solid var(--ink); }
+    .figures { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* =========================================================================
+     СХЕМА АВТОМАТИЗАЦИИ — чистый HTML/CSS, без библиотек.
+     Вертикальная черта посередине и есть граница «модель / код».
+     ========================================================================= */
+  .flow { list-style: none; margin: 0 0 var(--s5); padding: 0; }
+
+  .flow-head {
+    display: none;
+    font-family: var(--f-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .flow-head .m { color: var(--ink-mute); }
+  .flow-head .c { color: var(--ink); }
+
+  .flow-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--s3);
+    padding: var(--s5) 0;
+    border-top: 1px solid var(--rule-soft);
+  }
+  .flow-row:first-of-type { border-top: 0; }
+
+  .flow-step { display: flex; flex-direction: column; gap: var(--s1); }
+  .flow-arrow { font-size: 15px; line-height: 1; color: var(--ink-mute); margin-bottom: var(--s2); }
+  .flow-row:first-of-type .flow-arrow { visibility: hidden; }
+  .flow-n {
+    font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--ink-mute);
+  }
+  .flow-name {
+    font-family: var(--f-serif);
+    font-size: clamp(19px, 2.2vw, 23px);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+
+  .flow-lane { font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+  .flow-lane p { margin: 0 0 var(--s2); }
+  .flow-lane p:last-child { margin-bottom: 0; }
+  .lane-tag {
+    display: block;
+    font-family: var(--f-mono); font-size: 10px; letter-spacing: 0.14em;
+    text-transform: uppercase; margin-bottom: var(--s2);
+  }
+  .flow-model .lane-tag { color: var(--ink-mute); }
+  .flow-code .lane-tag { color: var(--ink); }
+  .flow-out {
+    font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.04em;
+    color: var(--ink-mute); margin-top: var(--s2) !important;
+  }
+  .flow-none { color: var(--ink-mute); font-style: italic; }
+
+  /* Мобильная разметка: полосы стоят стопкой, различаются материалом линии */
+  .flow-model { border-left: 2px dashed var(--rule); padding-left: var(--s4); }
+  .flow-code  { border-left: 2px solid var(--ink);  padding-left: var(--s4); }
+  .flow-human {
+    border-left: 2px dotted var(--ink-mute);
+    padding-left: var(--s4);
+    font-family: var(--f-serif);
+    font-size: 16px;
+    font-style: italic;
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+
+  @media (min-width: 920px) {
+    .flow-head {
+      display: grid;
+      grid-template-columns: 190px 1fr 1fr;
+      column-gap: var(--s6);
+      padding-bottom: var(--s2);
+      border-bottom: 1px solid var(--ink);
+    }
+    .flow-row {
+      grid-template-columns: 190px 1fr 1fr;
+      column-gap: var(--s6);
+      gap: 0;
+      padding: 0;
+      border-top: 0;
+      align-items: stretch;
+    }
+    .flow-step, .flow-lane, .flow-human { padding: var(--s5) 0; }
+    .flow-model {
+      border-left: 0;
+      padding-left: 0;
+      padding-right: var(--s6);
+      margin-right: calc(var(--s6) / -2);   /* граница ровно по центру промежутка */
+      border-right: 2px solid var(--ink);   /* сама граница */
+    }
+    .flow-code { border-left: 0; padding-left: 0; }
+    .flow-human { border-left: 0; padding-left: 0; grid-column: 2 / -1; }
+    .flow-row + .flow-row > * { border-top: 1px solid var(--rule-soft); }
+  }
+
+  .flow-legend {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--s3);
+    margin: 0 0 var(--s6);
+    padding-bottom: var(--s5);
+    border-bottom: 1px solid var(--rule);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  .flow-legend div { padding-left: var(--s4); }
+  .flow-legend .lg-model { border-left: 2px dashed var(--rule); }
+  .flow-legend .lg-code  { border-left: 2px solid var(--ink); }
+  .flow-legend .lg-human { border-left: 2px dotted var(--ink-mute); }
+  @media (min-width: 720px) { .flow-legend { grid-template-columns: repeat(3, 1fr); gap: var(--s5); } }
+
+  /* =========================================================================
+     ПРОМПТЫ
+     ========================================================================= */
+  .prompt {
+    padding: var(--s6) 0 var(--s7);
+    border-bottom: var(--rule-w) solid var(--rule);
+  }
+  .prompt:first-of-type { padding-top: 0; }
+  .prompt:last-of-type { border-bottom: 0; }
+  .prompt-head { margin-bottom: var(--s5); }
+  .prompt-file {
+    font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--ink-mute); margin-bottom: var(--s2);
+  }
+  .prompt-io { display: grid; grid-template-columns: 1fr; gap: var(--s4); margin: 0 0 var(--s5); }
+  .prompt-io > div { border-top: 1px solid var(--rule-soft); padding-top: var(--s2); }
+  .prompt-io dt {
+    font-family: var(--f-mono); font-size: 10px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--ink-mute); margin-bottom: var(--s1);
+  }
+  .prompt-io dd { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+  @media (min-width: 720px) { .prompt-io { grid-template-columns: repeat(3, 1fr); gap: var(--s5); } }
+
+  .excerpt {
+    border-left: 2px solid var(--ink);
+    padding: var(--s2) 0 var(--s2) var(--s5);
+    margin: 0;
+    max-width: var(--measure);
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+  .excerpt p { margin: 0 0 var(--s3); }
+  .excerpt p:last-child { margin-bottom: 0; }
+  .excerpt ul { margin: 0 0 var(--s3); padding-left: 1.3em; }
+  .excerpt li { margin-bottom: var(--s1); }
+  .excerpt .ex-k {
+    font-family: var(--f-mono); font-size: 10px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--ink-mute);
+    display: block; margin-bottom: var(--s1);
+  }
+  .excerpt .bad, .excerpt .good {
+    font-family: var(--f-serif); font-style: italic; font-size: 15.5px; line-height: 1.5;
+    padding-left: var(--s4); border-left: 1px solid var(--rule);
+    color: var(--ink-2);
+  }
+
+  /* =========================================================================
+     РАЗВИЛКИ — пять полей, а не проза
+     ========================================================================= */
+  .fork { padding: var(--s6) 0 var(--s7); border-bottom: var(--rule-w) solid var(--rule); }
+  .fork:first-of-type { padding-top: 0; }
+  .fork:last-of-type { border-bottom: 0; }
+  .fork-num {
+    font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--ink-mute); margin-bottom: var(--s1);
+  }
+  .fork-title {
+    font-family: var(--f-serif);
+    font-size: clamp(23px, 3.2vw, 31px);
+    line-height: 1.12;
+    letter-spacing: -0.018em;
+    margin: 0 0 var(--s5);
+    color: var(--ink);
+  }
+  .fork-fields { display: grid; grid-template-columns: 1fr; margin: 0; }
+  .fork-fields dt {
+    font-family: var(--f-mono); font-size: 10px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--ink-mute);
+    margin: var(--s4) 0 var(--s1);
+  }
+  .fork-fields dt:first-child { margin-top: 0; }
+  .fork-fields dd { margin: 0; font-size: 15px; line-height: 1.58; color: var(--ink-2); max-width: var(--measure); }
+  .fork-fields dd strong { color: var(--ink); font-weight: 600; }
+  .fork-status {
+    margin: var(--s4) 0 0;
+    font-family: var(--f-serif); font-style: italic; font-size: 14px;
+    color: var(--ink-mute);
+  }
+  @media (min-width: 760px) {
+    .fork-fields { grid-template-columns: 150px 1fr; row-gap: var(--s4); column-gap: var(--s5); }
+    .fork-fields dt { padding-top: 3px; margin: 0; }
+  }
+
+  /* =========================================================================
+     ТРИ КОЛОНКИ (инструменты, время, проверка)
+     ========================================================================= */
+  .cols { display: grid; grid-template-columns: 1fr; gap: 0; }
+  .col { padding: var(--s5) 0 var(--s6); border-bottom: var(--rule-w) solid var(--rule); }
+  .col:last-child { border-bottom: 0; }
+  .col h3 {
+    font-family: var(--f-serif);
+    font-size: clamp(20px, 2.4vw, 25px);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    margin: 0 0 var(--s4);
+  }
+  .klist { list-style: none; padding: 0; margin: 0; }
+  .klist li {
+    display: grid; grid-template-columns: 1fr; gap: var(--s1);
+    padding: var(--s3) 0;
+    border-top: 1px solid var(--rule-soft);
+    font-size: 14px; line-height: 1.45;
+  }
+  .klist li:first-child { border-top: 0; }
+  .klist .t { font-weight: 600; color: var(--ink); }
+  .klist .t a { border-bottom: 1px solid var(--rule); transition: border-color .18s ease; }
+  .klist .t a:hover { border-bottom-color: var(--ink); }
+  .klist .d { color: var(--ink-mute); font-size: 13.5px; }
+  @media (min-width: 760px) {
+    .cols { grid-template-columns: repeat(3, 1fr); }
+    .col { border-bottom: 0; border-left: 1px solid var(--rule); padding: var(--s5) var(--s5) var(--s6); }
+    .col:first-child { border-left: 0; padding-left: 0; }
+    .col:last-child { padding-right: 0; }
+  }
+
+  /* Нумерованные блоки (что не сделано) */
+  .items { display: grid; grid-template-columns: 1fr; gap: 0; }
+  .item {
+    padding: var(--s5) 0 var(--s6);
+    border-bottom: var(--rule-w) solid var(--rule);
+    display: grid; grid-template-columns: 1fr; gap: var(--s3);
+  }
+  .item:last-child { border-bottom: 0; }
+  .item-n {
+    font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--ink-mute);
+  }
+  .item-title {
+    font-family: var(--f-serif);
+    font-size: clamp(21px, 2.8vw, 28px);
+    line-height: 1.12;
+    letter-spacing: -0.018em;
+    margin: 0 0 var(--s3);
+  }
+  .item-body { font-size: 15px; line-height: 1.6; max-width: var(--measure); color: var(--ink-2); }
+  .item-body p { margin: 0 0 var(--s3); }
+  .item-body p:last-child { margin-bottom: 0; }
+  .item-tags {
+    font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--ink-mute);
+  }
+  @media (min-width: 940px) {
+    .item { grid-template-columns: 190px 1fr 240px; column-gap: var(--s6); align-items: start; }
+    .item-n { padding-top: var(--s1); }
+    .item-tags { padding-top: var(--s1); }
+  }
+
+  /* Плашка «прогон» */
+  .runstat {
+    display: grid; grid-template-columns: 1fr; gap: var(--s4);
+    padding: var(--s5) 0;
+    border-top: 1px solid var(--ink);
+    border-bottom: 1px solid var(--rule);
+    margin: 0 0 var(--s6);
+  }
+  .runstat div dt {
+    font-family: var(--f-mono); font-size: 10px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--ink-mute); margin-bottom: var(--s1);
+  }
+  .runstat div dd { margin: 0; font-size: 15px; line-height: 1.4; color: var(--ink); }
+  @media (min-width: 720px) { .runstat { grid-template-columns: repeat(4, 1fr); gap: var(--s5); } }
+
+  /* =========================================================================
+     РАСКРЫВАЮЩИЕСЯ БЛОКИ — нативные details/summary.
+     Работают без JavaScript, доступны с клавиатуры (Tab + Enter/Space —
+     встроено в элемент, ничего не пишем руками) и не ломаются, если
+     скрипт не выполнился. Заголовок и одна строка сути видны всегда;
+     details внутри details не вкладываются нигде на странице.
+     ========================================================================= */
+  details.disclose { padding: 0 var(--pad-x) var(--s8); border-top: var(--rule-w) solid var(--ink); }
+  details.disclose > summary {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s5);
+    padding: var(--s4) 0 var(--s3);
+    margin-bottom: var(--s6);
+    border-bottom: var(--rule-w) solid var(--rule);
+    cursor: pointer;
+    list-style: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color .15s ease;
+  }
+  details.disclose > summary::-webkit-details-marker { display: none; }
+  details.disclose > summary::marker { content: ""; }
+  details.disclose > summary:hover { background: var(--paper-2); }
+  details.disclose > summary:active { background: var(--paper-3); }
+  details.disclose > summary:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: -2px;
+    border-radius: 2px;
+  }
+  details.disclose > summary .label {
+    color: var(--ink);
+    display: flex;
+    align-items: baseline;
+    gap: var(--s3);
+  }
+  details.disclose > summary .count { color: var(--ink-mute); text-align: right; }
+
+  /* Своя стрелка — уголок, который разворачивается на 90° при открытии.
+     Не системный треугольник маркера, не эмодзи. */
+  .disclose-chev {
+    display: inline-block;
+    width: 7px; height: 7px;
+    border-right: 1.5px solid var(--ink);
+    border-bottom: 1.5px solid var(--ink);
+    transform: translateY(-1px) rotate(-45deg);
+    transition: transform .2s ease;
+    flex-shrink: 0;
+  }
+  details.disclose[open] > summary .disclose-chev { transform: translateY(1px) rotate(45deg); }
+
+  /* =========================================================================
+     ПОДВАЛ
+     ========================================================================= */
+  footer {
+    border-top: var(--rule-w) solid var(--ink);
+    padding: var(--s5) var(--pad-x) var(--s7);
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: var(--s4); flex-wrap: wrap;
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+  }
+
+  /* =========================================================================
+     ДОСТУПНОСТЬ
+     Три независимых сигнала, каждый обрабатывается отдельно.
+     ========================================================================= */
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: .001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .001ms !important;
+      scroll-behavior: auto !important;
+    }
+    .clock .sep { animation: none; opacity: 1; }
+    .theme-toggle:active, .cta:active, a.tile:active { transform: none; }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .strip {
+      background: var(--paper);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      border-bottom: 1px solid var(--rule);
+    }
+    .strip::after { display: none; }
+  }
+
+  @media (prefers-contrast: more) {
+    :root { --ink-mute: #4A463F; --rule: #8F8877; --rule-soft: #A8A192; }
+    [data-theme="night"] { --ink-mute: #A9A398; --rule: #5B594F; --rule-soft: #46443C; }
+    .strip {
+      background: var(--paper);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      border-bottom: 1px solid var(--ink);
+    }
+    .strip::after { display: none; }
+    code, pre.code-block, pre.formula { border: 1px solid var(--rule); }
+  }
+
+  @media print {
+    .strip { display: none; }
+    details.disclose { break-inside: auto; }
+    details.disclose > summary { cursor: default; }
+    /* На бумаге всё раскрыто — сворачивание нужно только на экране */
+    details.disclose:not([open]) > *:not(summary) { display: block !important; }
+  }

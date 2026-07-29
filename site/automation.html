@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Часть 2 · Эссе про автоматизацию — blogger-scout</title>
+<meta name="description" content="Что автоматизировал бы в fashion-e-commerce, какими инструментами и данными, как проверить, что сработало, и какой метрикой измерить успех через месяц." />
+<meta name="color-scheme" content="light dark" />
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ЛИПКАЯ ШАПКА — та же шапка, что на index.html, для общего скрипта app.js -->
+<header class="strip" role="banner">
+  <div class="strip-top">
+    <div><span class="dot" aria-hidden="true"></span><span>blogger-scout</span></div>
+    <div class="right-meta">
+      <a class="strip-pdf" href="resume.html" target="_blank" rel="noopener">Резюме</a>
+      <span class="clock" aria-label="Время в Москве">
+        <span class="tz">MSK</span>
+        <span class="time" id="clock">——<span class="sep">:</span>——</span>
+      </span>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Переключить тему" aria-pressed="false">
+        <span class="glyph" aria-hidden="true"></span>
+        <span class="label-day">День</span>
+        <span class="label-night">Ночь</span>
+      </button>
+    </div>
+  </div>
+  <nav aria-label="Разделы страницы">
+    <a href="index.html">← К&nbsp;началу</a>
+    <a href="#what">Что и&nbsp;почему</a>
+    <a href="#how">Инструменты и&nbsp;данные</a>
+    <a href="#check">Проверка</a>
+    <a href="#metric">Метрика</a>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ═══ ОБЛОЖКА ЧАСТИ 2 ═══ -->
+  <section class="hero" id="top" aria-labelledby="top-h">
+    <div class="hero-col">
+      <div>
+        <div class="eyebrow mono">
+          <span>№ 002</span>
+          <span class="slash">/</span>
+          <span>Часть 2 задания</span>
+        </div>
+
+        <h1 class="h-display" id="top-h">
+          <span class="l1">Что бы</span>
+          <span class="l2">автоматизировал</span>
+        </h1>
+
+        <div class="hero-role">fashion e-commerce · один процесс, без воды</div>
+
+        <p class="lede">
+          Не&nbsp;список идей — один процесс, доведённый до&nbsp;конкретики: что на&nbsp;входе, что делает автоматизация, как проверить, что она не&nbsp;врёт, и&nbsp;чем измерить успех через месяц.
+        </p>
+
+        <a class="cta" href="index.html">← К&nbsp;началу задания</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ I. ЧТО И ПОЧЕМУ ═══ -->
+  <details class="disclose" id="what" open>
+    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>I · Что и&nbsp;почему</span><span class="count mono">Возвраты по размеру</span></summary>
+
+    <div class="prose">
+      <p>Автоматизировал&nbsp;бы <strong>подсказку размера перед покупкой</strong> — виджет на&nbsp;карточке товара, который говорит конкретному покупателю «берите M, не&nbsp;L» до&nbsp;оформления заказа, а&nbsp;не&nbsp;общую таблицу размеров.</p>
+      <p>Почему именно это: в&nbsp;fashion-рознице возврат по&nbsp;причине «не&nbsp;подошёл размер» — обычно крупнейшая статья возвратов, часто&nbsp;30–50% от&nbsp;всех возвратов категории одежды. Каждый такой возврат — это дважды оплаченная логистика, упущенная продажа (товар едет обратно вместо того, чтобы остаться у&nbsp;покупателя) и&nbsp;порча позиции на&nbsp;складе. Это единственный тип возврата, который в&nbsp;принципе можно предотвратить <em>данными, которые у&nbsp;магазина уже есть</em> — не&nbsp;нужно ничего нового собирать с&nbsp;нуля, нужно свести то, что лежит в&nbsp;разных таблицах.</p>
+    </div>
+  </details>
+
+  <!-- ═══ II. ИНСТРУМЕНТЫ И ДАННЫЕ ═══ -->
+  <details class="disclose" id="how" open>
+    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>II · Инструменты и&nbsp;данные</span><span class="count mono">Правила раньше модели</span></summary>
+
+    <div class="prose">
+      <p><strong>Данные на&nbsp;входе</strong> — три источника, которые почти у&nbsp;любого магазина уже существуют по&nbsp;отдельности:</p>
+      <ul>
+        <li>таблица размеров каждого SKU от&nbsp;поставщика (замеры в&nbsp;см: грудь, талия, длина рукава и&nbsp;т.&nbsp;д.), а&nbsp;не&nbsp;буквенный размер — у&nbsp;разных брендов «M» означает разное, а&nbsp;замеры сопоставимы;</li>
+        <li>история заказов и&nbsp;возвратов по&nbsp;причине «не&nbsp;подошёл размер», с&nbsp;привязкой к&nbsp;покупателю — какой размер заказали, какой вернули, какой в&nbsp;итоге оставили;</li>
+        <li>анкета при&nbsp;первой покупке или&nbsp;в&nbsp;личном кабинете — рост, вес, обычный размер по&nbsp;паре знакомых брендов (необязательное поле, но&nbsp;чем больше покупателей заполнят, тем точнее).</li>
+      </ul>
+      <p><strong>Логика</strong> — сознательно не&nbsp;начинал&nbsp;бы с&nbsp;ML-модели. Первая версия — правило: по&nbsp;анкетным данным и&nbsp;истории покупателя вычислить его собственные замеры (из&nbsp;тех заказов, что он&nbsp;не&nbsp;вернул), сопоставить с&nbsp;таблицей размеров конкретного SKU, вернуть один рекомендованный размер и&nbsp;короткое пояснение («у&nbsp;этой модели посадка теснее обычного — рекомендуем на&nbsp;размер больше»). Модель (LLM или&nbsp;классический классификатор) подключается вторым слоем позже, когда есть 2–3 месяца данных о&nbsp;том, где правило ошибается — то&nbsp;есть учится на&nbsp;собственных промахах, а&nbsp;не&nbsp;придумывается заранее.</p>
+      <p><strong>Технически</strong> — сервис-рекомендатель как отдельный микросервис за&nbsp;REST/GraphQL, вызывается с&nbsp;карточки товара при&nbsp;открытии (покупатель залогинен) или&nbsp;при&nbsp;добавлении в&nbsp;корзину (гость — по&nbsp;данным анкеты, если заполнена). Кэш на&nbsp;уровне «покупатель × SKU», пересчёт — при&nbsp;обновлении таблицы размеров или&nbsp;появлении нового возврата этого покупателя.</p>
+    </div>
+  </details>
+
+  <!-- ═══ III. КАК ПРОВЕРИТЬ ═══ -->
+  <details class="disclose" id="check" open>
+    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>III · Как проверить, что работает</span><span class="count mono">A/B, не мнение</span></summary>
+
+    <div class="prose">
+      <p>Не&nbsp;спрашивать «нравится ли виджет» — сравнивать поведение. <strong>A/B-тест</strong>: 50% залогиненных покупателей видят подсказку размера, 50% — нет (контрольная группа, интерфейс идентичен во&nbsp;всём остальном). Разбиение — по&nbsp;хэшу id&nbsp;покупателя, стабильное на&nbsp;весь период теста, чтобы один и&nbsp;тот&nbsp;же человек не&nbsp;прыгал между группами.</p>
+      <p>До&nbsp;включения на&nbsp;100% нужен статистически значимый результат, а&nbsp;не&nbsp;«вроде стало лучше»: заранее посчитанный минимальный размер выборки под текущий базовый уровень возвратов и&nbsp;ожидаемый эффект, и&nbsp;доверительный интервал на&nbsp;разницу между группами, а&nbsp;не&nbsp;точечное сравнение процентов.</p>
+      <p>Отдельно проверяю, что подсказка не&nbsp;создаёт новый вред: если после теста упал средний чек или&nbsp;выросла доля отказов от&nbsp;корзины в&nbsp;тестовой группе — это красный флаг, даже если возвраты снизились. Хорошая проверка бьёт по&nbsp;одной метрике, не&nbsp;портя остальные.</p>
+    </div>
+  </details>
+
+  <!-- ═══ IV. МЕТРИКА ЧЕРЕЗ МЕСЯЦ ═══ -->
+  <details class="disclose" id="metric" open>
+    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>IV · Метрика через месяц</span><span class="count mono">Одна главная, две проверочные</span></summary>
+
+    <div class="table-wrap">
+      <table class="dtable">
+        <thead>
+          <tr><th scope="col">Метрика</th><th scope="col">Как считать</th><th scope="col">Зачем нужна</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Доля возвратов «не подошёл размер»</strong></td><td>возвраты этой причины / все заказы, тест vs&nbsp;контроль, за одинаковый период</td><td>главная метрика — ради неё всё затевалось</td></tr>
+          <tr><td>Доля покупателей, увидевших подсказку и оформивших заказ</td><td>заказы после показа виджета / показы виджета</td><td>проверка, что подсказка не отпугивает, а помогает решиться</td></tr>
+          <tr><td>Средний чек и доля брошенных корзин</td><td>тест vs контроль, без изменений</td><td>страховка от побочного вреда — см. раздел III</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <span class="note-k">Порог успеха</span>
+      Конкретное число зависит от базовой ставки возвратов конкретного магазина, поэтому фиксированный процент здесь был&nbsp;бы гаданием — но принцип неизменный: снижение доли размерных возвратов в тестовой группе должно быть статистически значимым (доверительный интервал не пересекает ноль) и не сопровождаться просадкой чека или ростом брошенных корзин. Если значимости нет через месяц — не выключать тест как провал, а смотреть, хватило ли покупателей, заполнивших анкету: без базовых замеров правило работает только по истории заказов, и на новых покупателях предсказывает хуже.
+    </div>
+  </details>
+
+</main>
+
+<footer>
+  <div><a class="footer-pdf" href="index.html">← К&nbsp;началу</a></div>
+  <div>© 2026 · Александр Бордо · Санкт-Петербург</div>
+</footer>
+
+<script src="app.js" defer></script>
+
+</body>
+</html>
