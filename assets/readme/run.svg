@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="312" viewBox="0 0 1200 312" role="img" aria-labelledby="run-title run-desc">
+  <title id="run-title">Результат боевого прогона</title>
+  <desc id="run-desc">Прогон 29 июля 2026 года по живой сети: 5 подтверждённых блогеров, 0 несуществующих аккаунтов, 4 черновика письма, расход Apify 0,156 доллара, 60 оплачиваемых результатов из 150 разрешённых.</desc>
+
+  <rect x="0.75" y="0.75" width="1198.5" height="310.5" rx="26" fill="#0b0c0e" stroke="#23262d" stroke-width="1.5"/>
+
+  <text x="64" y="56" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" letter-spacing="2" fill="#6e6e73">БОЕВОЙ ПРОГОН · 29 ИЮЛЯ 2026 · INSTAGRAM · БЕЗ ФИКСТУР</text>
+
+  <g id="tiles" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+    <g>
+      <rect x="64.75" y="84.75" width="204.5" height="139.5" rx="14" fill="#14161a" stroke="#23262d" stroke-width="1.5"/>
+      <text x="86" y="152" font-size="42" font-weight="700" fill="#30d158">5</text>
+      <text x="86" y="186" font-size="18" fill="#98989d">подтверждённых</text>
+      <text x="86" y="208" font-size="18" fill="#98989d">блогеров</text>
+    </g>
+    <g>
+      <rect x="281.75" y="84.75" width="204.5" height="139.5" rx="14" fill="#14161a" stroke="#23262d" stroke-width="1.5"/>
+      <text x="303" y="152" font-size="42" font-weight="700" fill="#30d158">0</text>
+      <text x="303" y="186" font-size="18" fill="#98989d">несуществующих</text>
+      <text x="303" y="208" font-size="18" fill="#98989d">аккаунтов</text>
+    </g>
+    <g>
+      <rect x="498.75" y="84.75" width="204.5" height="139.5" rx="14" fill="#14161a" stroke="#23262d" stroke-width="1.5"/>
+      <text x="520" y="152" font-size="42" font-weight="700" fill="#f5f5f7">4</text>
+      <text x="520" y="186" font-size="18" fill="#98989d">черновика</text>
+      <text x="520" y="208" font-size="18" fill="#98989d">письма</text>
+    </g>
+    <g>
+      <rect x="715.75" y="84.75" width="204.5" height="139.5" rx="14" fill="#14161a" stroke="#23262d" stroke-width="1.5"/>
+      <text x="737" y="152" font-size="42" font-weight="700" fill="#f5f5f7">$0.156</text>
+      <text x="737" y="186" font-size="18" fill="#98989d">расход Apify</text>
+      <text x="737" y="208" font-size="18" fill="#98989d">за прогон</text>
+    </g>
+    <g>
+      <rect x="932.75" y="84.75" width="204.5" height="139.5" rx="14" fill="#14161a" stroke="#23262d" stroke-width="1.5"/>
+      <text x="954" y="152" font-size="42" font-weight="700" fill="#98989d">60/150</text>
+      <text x="954" y="186" font-size="18" fill="#98989d">оплачиваемых</text>
+      <text x="954" y="208" font-size="18" fill="#98989d">результатов</text>
+    </g>
+  </g>
+
+  <text x="64" y="272" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="20" fill="#98989d">Несуществующих аккаунтов ноль, потому что ни один ник не был придуман моделью.</text>
+</svg>

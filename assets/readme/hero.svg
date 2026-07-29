@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" role="img" aria-labelledby="hero-title hero-desc">
+  <title id="hero-title">blogger-scout</title>
+  <desc id="hero-desc">Инструмент подбора блогеров для бартера. Модель формулирует только поисковые слова; строка, похожая на ник, отбрасывается санитайзером; ники кандидатов приходят из ответа сети — канал ig_hashtag дал 47 ников.</desc>
+
+  <rect x="0.75" y="0.75" width="1198.5" height="398.5" rx="26" fill="#0b0c0e" stroke="#23262d" stroke-width="1.5"/>
+
+  <g id="title-block" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica Neue, Arial, sans-serif">
+    <text x="64" y="100" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="19" letter-spacing="3" fill="#6e6e73">ПОДБОР БЛОГЕРОВ ДЛЯ БАРТЕРА</text>
+    <text x="64" y="182" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="62" font-weight="700" fill="#f5f5f7">blogger-scout</text>
+    <text x="64" y="240" font-size="26" fill="#98989d">Строит портрет по таблице эталонов,</text>
+    <text x="64" y="274" font-size="26" fill="#98989d">находит новых блогеров в Instagram</text>
+    <text x="64" y="308" font-size="26" fill="#98989d">и пишет каждому письмо о бартере.</text>
+    <line x1="64" y1="336" x2="564" y2="336" stroke="#23262d" stroke-width="1.5"/>
+    <text x="64" y="368" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#6e6e73">Python · Pydantic · Gemini · Apify · 523 теста</text>
+  </g>
+
+  <g id="provenance-panel">
+    <rect x="636.75" y="48.75" width="499.5" height="303.5" rx="20" fill="#14161a" stroke="#23262d" stroke-width="1.5"/>
+    <text x="664" y="88" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" letter-spacing="2" fill="#6e6e73">ПРОИСХОЖДЕНИЕ СТРОКИ</text>
+
+    <g id="row-words">
+      <rect x="664" y="112" width="4" height="56" rx="2" fill="#2997ff"/>
+      <text x="684" y="134" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="21" fill="#f5f5f7">«платья оверсайз», «#вбобзор»</text>
+      <text x="684" y="160" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18" fill="#98989d">модель формулирует, что искать</text>
+    </g>
+
+    <g id="row-rejected">
+      <rect x="664" y="188" width="4" height="56" rx="2" fill="#ff453a"/>
+      <text x="684" y="210" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="21" fill="#ff453a">masha_obzor.wb</text>
+      <line x1="682" y1="203" x2="864" y2="203" stroke="#ff453a" stroke-width="1.5"/>
+      <text x="684" y="236" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18" fill="#98989d">похоже на ник — санитайзер отбросил</text>
+    </g>
+
+    <g id="row-network">
+      <rect x="664" y="264" width="4" height="56" rx="2" fill="#30d158"/>
+      <text x="684" y="286" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="21" fill="#30d158">ig_hashtag → 47 ников</text>
+      <text x="684" y="312" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18" fill="#98989d">ник приходит только из ответа сети</text>
+    </g>
+  </g>
+</svg>

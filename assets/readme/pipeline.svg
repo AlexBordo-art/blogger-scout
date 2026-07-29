@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-labelledby="pipe-title pipe-desc">
+  <title id="pipe-title">Путь от таблицы эталонов до черновика письма</title>
+  <desc id="pipe-desc">Восемь шагов: таблица эталонов, портрет эталона, поисковые слова, санитайзер слов, каналы поиска, подтверждение ника, оценка с пересчётом балла, черновик письма. Синяя точка — шаг делает модель, зелёная — код и сеть. Письма только сохраняются на диск, отправляет их человек.</desc>
+
+  <rect x="0.75" y="0.75" width="1198.5" height="438.5" rx="26" fill="#0b0c0e" stroke="#23262d" stroke-width="1.5"/>
+
+  <g id="legend" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="19">
+    <circle cx="70" cy="50" r="6" fill="#2997ff"/>
+    <text x="86" y="57" fill="#98989d">модель</text>
+    <circle cx="186" cy="50" r="6" fill="#30d158"/>
+    <text x="202" y="57" fill="#98989d">код и сеть</text>
+    <text x="1136" y="57" font-size="18" text-anchor="end" fill="#6e6e73">от таблицы эталонов до черновика письма</text>
+  </g>
+
+  <g id="flow-arrows" stroke="#3a3f48" stroke-width="1.5" fill="#3a3f48">
+    <path d="M 316 164 H 328" stroke-linecap="round"/>
+    <path d="M 328 158 L 336 164 L 328 170 Z" stroke="none"/>
+    <path d="M 590 164 H 602" stroke-linecap="round"/>
+    <path d="M 602 158 L 610 164 L 602 170 Z" stroke="none"/>
+    <path d="M 864 164 H 876" stroke-linecap="round"/>
+    <path d="M 876 158 L 884 164 L 876 170 Z" stroke="none"/>
+
+    <path d="M 1011 216 V 234 Q 1011 244 1001 244 H 199 Q 189 244 189 254 V 262" fill="none" stroke-linecap="round"/>
+    <path d="M 183 262 L 195 262 L 189 270 Z" stroke="none"/>
+
+    <path d="M 316 324 H 328" stroke-linecap="round"/>
+    <path d="M 328 318 L 336 324 L 328 330 Z" stroke="none"/>
+    <path d="M 590 324 H 602" stroke-linecap="round"/>
+    <path d="M 602 318 L 610 324 L 602 330 Z" stroke="none"/>
+    <path d="M 864 324 H 876" stroke-linecap="round"/>
+    <path d="M 876 318 L 884 324 L 876 330 Z" stroke="none"/>
+  </g>
+
+  <g id="stages">
+    <g>
+      <rect x="64.75" y="112.75" width="249.5" height="103.5" rx="14" fill="#14161a" stroke="#23262d" stroke-width="1.5"/>
+      <circle cx="290" cy="138" r="6" fill="#30d158"/>
+      <text x="86" y="158" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="21" fill="#f5f5f7">таблица эталонов</text>
+      <text x="86" y="188" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#98989d">sheets.py</text>
+    </g>
+    <g>
+      <rect x="338.75" y="112.75" width="249.5" height="103.5" rx="14" fill="#14161a" stroke="#23262d" stroke-width="1.5"/>
+      <circle cx="564" cy="138" r="6" fill="#2997ff"/>
+      <text x="360" y="158" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="21" fill="#f5f5f7">портрет эталона</text>
+      <text x="360" y="188" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#98989d">промпт 01</text>
+    </g>
+    <g>
+      <rect x="612.75" y="112.75" width="249.5" height="103.5" rx="14" fill="#14161a" stroke="#23262d" stroke-width="1.5"/>
+      <circle cx="838" cy="138" r="6" fill="#2997ff"/>
+      <text x="634" y="158" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="21" fill="#f5f5f7">поисковые слова</text>
+      <text x="634" y="188" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#98989d">keywords.py</text>
+    </g>
+    <g>
+      <rect x="886.75" y="112.75" width="249.5" height="103.5" rx="14" fill="#14161a" stroke="#23262d" stroke-width="1.5"/>
+      <circle cx="1112" cy="138" r="6" fill="#30d158"/>
+      <text x="908" y="158" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="21" fill="#f5f5f7">санитайзер слов</text>
+      <text x="908" y="188" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#98989d">ник → отброшен</text>
+    </g>
+
+    <g>
+      <rect x="64.75" y="272.75" width="249.5" height="103.5" rx="14" fill="#14161a" stroke="#23262d" stroke-width="1.5"/>
+      <circle cx="290" cy="298" r="6" fill="#30d158"/>
+      <text x="86" y="318" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="21" fill="#f5f5f7">каналы поиска</text>
+      <text x="86" y="348" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#30d158">Apify → ники</text>
+    </g>
+    <g>
+      <rect x="338.75" y="272.75" width="249.5" height="103.5" rx="14" fill="#14161a" stroke="#23262d" stroke-width="1.5"/>
+      <circle cx="564" cy="298" r="6" fill="#30d158"/>
+      <text x="360" y="318" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="21" fill="#f5f5f7">подтверждение</text>
+      <text x="360" y="348" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#98989d">verify.py</text>
+    </g>
+    <g>
+      <rect x="612.75" y="272.75" width="249.5" height="103.5" rx="14" fill="#14161a" stroke="#23262d" stroke-width="1.5"/>
+      <circle cx="820" cy="298" r="6" fill="#2997ff"/>
+      <circle cx="838" cy="298" r="6" fill="#30d158"/>
+      <text x="634" y="318" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="21" fill="#f5f5f7">оценка и пересчёт</text>
+      <text x="634" y="348" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#98989d">промпт 02 · scoring</text>
+    </g>
+    <g>
+      <rect x="886.75" y="272.75" width="249.5" height="103.5" rx="14" fill="#14161a" stroke="#23262d" stroke-width="1.5"/>
+      <circle cx="1094" cy="298" r="6" fill="#2997ff"/>
+      <circle cx="1112" cy="298" r="6" fill="#30d158"/>
+      <text x="908" y="318" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="21" fill="#f5f5f7">черновик письма</text>
+      <text x="908" y="348" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#98989d">промпт 03 · offers</text>
+    </g>
+  </g>
+
+  <circle cx="70" cy="408" r="6" fill="#f5f5f7"/>
+  <text x="86" y="415" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="20" fill="#98989d">Письма только сохраняются на диск — отправляет их человек.</text>
+</svg>
