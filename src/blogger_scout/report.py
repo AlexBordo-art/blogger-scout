@@ -34,7 +34,7 @@ from pathlib import Path
 from pydantic import BaseModel
 
 from .discovery import DiscoveryResult
-from .models import Candidate, Persona
+from .models import BudgetReport, Candidate, ChannelRun, Persona
 from .offers import OfferOutcome
 from .scoring import ScoringOutcome
 from .sheets import SeedTable
@@ -295,7 +295,12 @@ class PersonaReport(BaseModel):
 
 
 class DiscoveryReport(BaseModel):
-    """Счётчики шага поиска — ровно те, что вернул `DiscoveryResult`."""
+    """Счётчики шага поиска — ровно те, что вернул `DiscoveryResult`.
+
+    Шесть последних полей добавлены вместе с переделкой поиска и все имеют
+    значения по умолчанию: секцию конструируют вручную (тесты отчёта), и
+    обязательные поля сломали бы существующий код.
+    """
 
     requested: int
     rounds: int
@@ -304,9 +309,16 @@ class DiscoveryReport(BaseModel):
     unverified: int
     rejected: int
     filtered: int
+    channels: list[ChannelRun] = []
+    budget: BudgetReport | None = None
+    terms_source: str | None = None
+    queries: list[str] = []
+    hashtags: list[str] = []
+    apify_items: int = 0
 
     @classmethod
     def from_result(cls, result: DiscoveryResult) -> "DiscoveryReport":
+        terms = result.terms
         return cls(
             requested=result.requested,
             rounds=result.rounds,
@@ -317,6 +329,12 @@ class DiscoveryReport(BaseModel):
             unverified=len(result.unverified),
             rejected=len(result.rejected),
             filtered=len(result.filtered),
+            channels=list(result.channels),
+            budget=result.budget,
+            terms_source=terms.source if terms is not None else None,
+            queries=list(terms.queries) if terms is not None else [],
+            hashtags=list(terms.hashtags) if terms is not None else [],
+            apify_items=result.budget.items if result.budget is not None else 0,
         )
 
 

@@ -77,7 +77,7 @@ def stub_cache(monkeypatch: pytest.MonkeyPatch) -> dict:
 
 @pytest.mark.parametrize(
     ("name", "temperature"),
-    [("01_persona", 0.2), ("02_scoring", 0.1), ("03_offer", 0.7)],
+    [("01_persona", 0.2), ("02_scoring", 0.0), ("03_offer", 0.7)],
 )
 def test_load_prompt_reads_temperature_and_schema(name: str, temperature: float) -> None:
     prompt = llm.load_prompt(name)
@@ -206,7 +206,7 @@ def test_run_prompt_returns_parsed_json(stub_cache: dict) -> None:
     assert result == {"verdict": "take"}
     call = fake.calls[0]
     assert call["model"] == "gemini-3-flash-preview"
-    assert call["config"].temperature == pytest.approx(0.1)  # из шапки 02_scoring.md
+    assert call["config"].temperature == pytest.approx(0.0)  # из шапки 02_scoring.md
     assert call["config"].response_mime_type == "application/json"
     assert call["contents"][-1].text.startswith("# Задача: оценить одного кандидата")
 

@@ -70,14 +70,35 @@ _FALLBACK_AXIS_WEIGHTS: dict[str, float] = {
 
 _AXIS_NAMES = ("visual", "delivery", "topics", "audience", "metrics")
 
+# Бесплатный месячный лимит аккаунта Apify, USD (тариф Free, проверено
+# `GET /v2/users/me/limits` — maxMonthlyUsageUsd). Это условие тарифа, а не
+# результат прогона, поэтому константа, а не поле отчёта.
+_APIFY_MONTHLY_LIMIT_USD = 5.0
+
 # --- Санитайзинг --------------------------------------------------------------
 
 # Ключи Google (Gemini/YouTube Data API) — все начинаются с этой сигнатуры.
-_API_KEY_RE = re.compile(r"AIza[0-9A-Za-z_-]{35}")
+# Длина взята с запасом (штатная — 35 символов после AIza): точное число
+# сделало бы шаблон хрупким, а пропустить ключ страшнее, чем срезать лишнее.
+_API_KEY_RE = re.compile(r"AIza[0-9A-Za-z_-]{30,45}")
+
+# Токен Apify — вторая пара ключей проекта. Своей сигнатуры в шаблонах выше
+# у него нет, а в лог он попадает так же легко, как и остальные.
+_APIFY_TOKEN_RE = re.compile(r"apify_api_[0-9A-Za-z]{20,}")
+
+# Значения этих переменных вырезаются буквально, а не по шаблону: шаблон
+# всегда можно обойти нестандартным форматом ключа, точное совпадение — нет.
+_SECRET_ENV_NAMES = ("APIFY_TOKEN", "GEMINI_API_KEY", "YOUTUBE_API_KEY")
 
 # Ссылка на таблицу заказчика — с протоколом и без, чтобы не зависеть от того,
 # как именно она попала в текст (сырой URL из .env или пересказ в логе).
 _GOOGLE_LINK_RE = re.compile(r"(?:https?://)?(?:docs|drive)\.google\.com[^\s\"\\]*")
+
+# Скачивание таблицы идёт через редирект на *.googleusercontent.com с ПОДПИСАННЫМ
+# одноразовым путём (`/export/<токен>/...`). В журнале прогона он оседает
+# строкой httpx и в docs.google.com не превращается — отдельный шаблон
+# обязателен, иначе временный доступ к таблице заказчика уедет в открытый site/.
+_GOOGLE_EXPORT_RE = re.compile(r"(?:https?://)?[A-Za-z0-9.-]*googleusercontent\.com[^\s\"\\]*")
 
 # Абсолютный путь внутри чужого домашнего каталога — остаток после того, как
 # префикс конкретно этого проекта уже вырезан ниже (_sanitize_global).
@@ -126,11 +147,20 @@ def _sanitize_global(text: str) -> str:
     if seed_table_url:
         text = text.replace(seed_table_url, "<таблица заказчика>")
 
+    # Точные значения ключей — до шаблонов: даже ключ нестандартного формата
+    # (другая длина, другой префикс) не уедет наружу.
+    for name in _SECRET_ENV_NAMES:
+        value = _read_env_value(name)
+        if value and len(value) >= 12:
+            text = text.replace(value, "<ключ>")
+
     text = text.replace(str(_PROJECT_ROOT) + "/", "")
     text = text.replace(str(_PROJECT_ROOT), ".")
 
     text = _GOOGLE_LINK_RE.sub("<таблица заказчика>", text)
+    text = _GOOGLE_EXPORT_RE.sub("<выгрузка таблицы заказчика>", text)
     text = _API_KEY_RE.sub("<ключ>", text)
+    text = _APIFY_TOKEN_RE.sub("<ключ>", text)
     text = _HOME_PATH_RE.sub("~", text)
     text = _ROOT_PATH_RE.sub("~", text)
     return text
@@ -268,8 +298,18 @@ def _build_meta(report: dict[str, Any], journal: list[dict[str, Any]]) -> dict[s
 
     if "dry_run" in report:
         meta["dry_run"] = report["dry_run"]
-    if report.get("platforms"):
-        meta["platforms"] = report["platforms"]
+    platforms = report.get("platforms")
+    if not platforms:
+        # --platforms не передавали: площадки брались из портрета. Тогда
+        # фактический список — тот, на котором реально оказались кандидаты.
+        seen: list[str] = []
+        for candidate in report.get("candidates", []):
+            platform = candidate.get("platform")
+            if platform and platform not in seen:
+                seen.append(platform)
+        platforms = seen
+    if platforms:
+        meta["platforms"] = platforms
 
     return meta
 
@@ -288,6 +328,44 @@ def _build_summary(report: dict[str, Any]) -> dict[str, Any]:
             if key in discovery:
                 summary[key] = discovery[key]
 
+        # Каналы поиска (Ш4/Ш5, discovery.channels — список ChannelRun) —
+        # сколько отработали чисто (status == "ok") из скольких вообще
+        # участвовали в этом прогоне. Само содержимое канал за каналом
+        # собирает _build_channels ниже, здесь только сводная пара чисел
+        # для строки в блоке "Прогон" на странице.
+        channels = discovery.get("channels")
+        if channels:
+            summary["channels_total"] = len(channels)
+            summary["channels_ok"] = sum(1 for c in channels if c.get("status") == "ok")
+
+    # Бюджет Apify (Ш1, BudgetReport) — расположение поля в report.json может
+    # быть как top-level ("budget"), так и внутри discovery, в зависимости от
+    # того, куда именно report.py в итоге его положит; проверяем оба места,
+    # не роняя сборку, если бюджет в конкретном прогоне не собирался вовсе
+    # (например, --no-apify).
+    budget = report.get("budget")
+    if budget is None and discovery is not None:
+        budget = discovery.get("budget")
+    if budget:
+        # Имена полей — как их пишет models.BudgetReport (calls/items/cost_usd/
+        # max_items). Старые варианты (spent_usd/items_used/items_limit)
+        # оставлены на случай отчёта, снятого промежуточной версией.
+        for src_keys, dst_key in (
+            (("cost_usd", "spent_usd"), "apify_spent_usd"),
+            (("items", "items_used"), "apify_items_used"),
+            (("max_items", "items_limit"), "apify_items_limit"),
+            (("calls",), "apify_calls"),
+            (("max_calls",), "apify_calls_limit"),
+        ):
+            for src_key in src_keys:
+                if budget.get(src_key) is not None:
+                    summary[dst_key] = budget[src_key]
+                    break
+        # Потолок в долларах — не результат прогона, а условие тарифа Apify
+        # (бесплатный месячный лимит аккаунта), поэтому константа со ссылкой
+        # на источник, а не поле отчёта.
+        summary["apify_limit_usd"] = _APIFY_MONTHLY_LIMIT_USD
+
     candidates = report.get("candidates", [])
     scored = [c for c in candidates if c.get("scoring") and not c["scoring"].get("error")]
     corrected = [c for c in scored if c["scoring"].get("corrected")]
@@ -296,8 +374,42 @@ def _build_summary(report: dict[str, Any]) -> dict[str, Any]:
     summary["scored"] = len(scored)
     summary["corrected"] = len(corrected)
     summary["offers"] = len(with_offers)
+    if discovery is not None and "confirmed" in discovery:
+        summary["confirmed"] = discovery["confirmed"]
 
     return summary
+
+
+def _build_channels(report: dict[str, Any]) -> list[dict[str, Any]]:
+    """Статусы каналов поиска — ok/degraded/exhausted/skipped и причина.
+
+    Источник — discovery.channels в report.json (список ChannelRun,
+    DiscoveryResult.channels, добавлено в Ш4/Ш5). Поле опционально: файлы
+    состояния до Ш4 читаются как прежде, просто без каналов на странице —
+    страница обязана не падать на их отсутствии.
+    """
+    discovery = report.get("discovery") or {}
+    channels = discovery.get("channels") or []
+    out: list[dict[str, Any]] = []
+    for ch in channels:
+        if not isinstance(ch, dict) or not ch.get("name"):
+            continue
+        entry: dict[str, Any] = {"name": ch["name"]}
+        if ch.get("status") is not None:
+            entry["status"] = ch["status"]
+        if ch.get("found") is not None:
+            entry["found"] = ch["found"]
+        if ch.get("reason"):
+            entry["reason"] = ch["reason"]
+        # models.ChannelRun называет поле "items" (оплачиваемые результаты
+        # этого канала); "items_used" — имя из промежуточной версии контракта.
+        items_used = ch.get("items", ch.get("items_used"))
+        if items_used is not None:
+            entry["items_used"] = items_used
+        if ch.get("calls") is not None:
+            entry["calls"] = ch["calls"]
+        out.append(entry)
+    return out
 
 
 def _build_events(journal: list[dict[str, Any]], seed_handles: list[str], mask_seeds: bool) -> list[dict[str, Any]]:
@@ -365,6 +477,11 @@ def _build_candidates(
         entry: dict[str, Any] = {"handle": c["handle"], "platform": c["platform"]}
         if c.get("url"):
             entry["url"] = c["url"]
+        if c.get("source"):
+            # CandidateSource (Ш5): ig_hashtag/ig_search/ig_chaining/ig_related/
+            # yt_search/... — какой канал поиска нашёл этого кандидата. На
+            # странице это и есть "карточка с указанием канала происхождения".
+            entry["source"] = c["source"]
         if c.get("followers") is not None:
             entry["followers"] = c["followers"]
         if c.get("er") is not None:
@@ -385,6 +502,14 @@ def _build_candidates(
             entry["code_verdict"] = scoring["verdict"]
         if scoring.get("model_verdict") is not None:
             entry["model_verdict"] = scoring["model_verdict"]
+        # Обоснование вердикта показывается на странице ВСЕГДА, а не только у
+        # прошедших: отказ — такой же результат работы, и проверяющий должен
+        # видеть, почему кандидат отсеян, а не только тех, кому написали.
+        if scoring.get("verdict_reason"):
+            entry["verdict_reason"] = scoring["verdict_reason"]
+        offer = c.get("offer") or {}
+        if offer.get("skipped_reason"):
+            entry["offer_skipped"] = offer["skipped_reason"]
         entry["corrected"] = bool(scoring.get("corrected"))
         if scoring.get("violations"):
             entry["violations"] = scoring["violations"]
@@ -439,6 +564,7 @@ def build(state_dir: Path, mask_seeds: bool) -> dict[str, Any]:
     return {
         "meta": _build_meta(report, journal),
         "summary": _build_summary(report),
+        "channels": _build_channels(report),
         "events": _build_events(journal, seed_handles, mask_seeds),
         "candidates": _build_candidates(report, state_dir, weights, seed_handles, mask_seeds),
         "offers": _build_offers(report, seed_handles, mask_seeds),
@@ -482,6 +608,7 @@ def main() -> None:
     print(
         f"build_replay: {out_path} — "
         f"событий {len(data['events'])}, "
+        f"каналов {len(data['channels'])}, "
         f"кандидатов {len(data['candidates'])}, "
         f"писем {len(data['offers'])}, "
         f"размер {size_kb:.1f} КБ"

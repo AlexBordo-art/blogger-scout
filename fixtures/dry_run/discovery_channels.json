@@ -1,0 +1,79 @@
+{
+  "_note": "Записанные ответы поисковых акторов Apify для сухого прогона. Форма один в один как в fixtures/apify/ (снята живыми вызовами 2026-07-29), значения подобраны под профили из fixtures/instagram/. Ники здесь приходят из 'ответа площадки', а не от модели: в сухом прогоне это единственный источник кандидатов, и разбирается он теми же parse_search_users/parse_hashtag_posts, что и боевой ответ.",
+
+  "ig_search": [
+    {
+      "searchTerm": "обзоры товаров с маркетплейса",
+      "searchSource": "instagram",
+      "inputUrl": "https://www.instagram.com/alina_na_wb/",
+      "id": "1000000001",
+      "username": "alina_na_wb",
+      "url": "https://www.instagram.com/alina_na_wb",
+      "fullName": "Алина — заказываю и показываю",
+      "biography": "Показываю то, что заказала сама. Без рекламы вслепую.",
+      "followersCount": 18400,
+      "followsCount": 812,
+      "postsCount": 214,
+      "private": false,
+      "verified": false
+    },
+    {
+      "searchTerm": "обзоры товаров с маркетплейса",
+      "searchSource": "instagram",
+      "inputUrl": "https://www.instagram.com/dasha_obzory_wb/",
+      "id": "1000000002",
+      "username": "dasha_obzory_wb",
+      "url": "https://www.instagram.com/dasha_obzory_wb",
+      "fullName": "Даша | обзоры бытовых мелочей",
+      "biography": "Обзоры на бытовые мелочи. Снимаю на телефон.",
+      "followersCount": 9100,
+      "followsCount": 640,
+      "postsCount": 158,
+      "private": false,
+      "verified": false
+    }
+  ],
+
+  "ig_hashtag": [
+    {
+      "inputUrl": "https://www.instagram.com/explore/tags/вбнаходки",
+      "id": "3952015173409601001",
+      "type": "Image",
+      "shortCode": "DbSHOP001",
+      "caption": "Новая коллекция уже на складе ✨ #вбнаходки",
+      "hashtags": ["вбнаходки"],
+      "mentions": [],
+      "url": "https://www.instagram.com/p/DbSHOP001/",
+      "commentsCount": 12,
+      "likesCount": 340,
+      "timestamp": "2026-07-28T10:15:00.000Z",
+      "ownerFullName": "Мега Бренд Шоп",
+      "ownerUsername": "mega_brand_shop",
+      "ownerId": "1000000003"
+    },
+    {
+      "inputUrl": "https://www.instagram.com/explore/tags/обзорчестный",
+      "id": "3952015173409601002",
+      "type": "Video",
+      "shortCode": "DbHAUL002",
+      "caption": "Разбираю коробку целиком, ничего не вырезала. Спасибо @nesuschestvuyushiy_blogger_12345_qwerty за наводку #обзорчестный",
+      "hashtags": ["обзорчестный"],
+      "mentions": ["nesuschestvuyushiy_blogger_12345_qwerty"],
+      "url": "https://www.instagram.com/p/DbHAUL002/",
+      "commentsCount": 31,
+      "likesCount": 890,
+      "timestamp": "2026-07-28T18:40:00.000Z",
+      "ownerFullName": "Даша | обзоры бытовых мелочей",
+      "ownerUsername": "dasha_obzory_wb",
+      "ownerId": "1000000002",
+      "taggedUsers": [
+        {
+          "full_name": "Закрытый аккаунт",
+          "id": "1000000004",
+          "is_verified": false,
+          "username": "zakrytyi_akkaunt_ig"
+        }
+      ]
+    }
+  ]
+}

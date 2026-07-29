@@ -274,16 +274,54 @@ class InstagramCollector:
     # --- Внутренняя механика -------------------------------------------------
 
     def _fetch_raw(self, handle: str) -> dict:
-        """Получить сырой ответ web_profile_info для нормализованного ника, с кэшем.
+        """Получить сырой ответ для нормализованного ника, с кэшем.
 
         Формат словаря: {"status_code": int|None, "json": dict|None,
         "is_html": bool, "network_error": str|None} — именно в этом виде
-        значение уходит в cache.set()/читается из фикстур.
+        значение уходит в cache.set()/читается из фикстур. Источник данных —
+        либо прямой запрос к web_profile_info (_fetch_raw_direct), либо, если
+        задан settings.apify_token, Apify (_fetch_raw_via_apify) — см. её
+        докстринг о том, почему это ветка, а не отдельный Collector. Кэш и
+        решение о том, можно ли кэшировать ответ, общие для обоих источников.
         """
         cached = cache.get(_CACHE_NAMESPACE, handle, self.settings)
         if cached is not None:
             return cached
 
+        if self.settings.apify_token:
+            result = self._fetch_raw_via_apify(handle)
+        else:
+            result = self._fetch_raw_direct(handle)
+
+        # Сетевые сбои не кэшируем — не воспроизводимы детерминированно (тот же
+        # принцип для обоих источников: ошибка Apify так же случайна, как обрыв
+        # соединения с instagram.com). Троттлинг/стена авторизации (401/429 и
+        # прочие транзиентные статусы, см. cache.TRANSIENT_STATUS_CODES) — тоже
+        # не факт об аккаунте, а состояние канала связи в момент запроса:
+        # запоминать их на CACHE_TTL_DAYS нельзя, иначе один затроттленный
+        # прогон отравляет все следующие.
+        if result.get("network_error"):
+            logger.warning(
+                "Сетевая ошибка при запросе профиля @%s — не кэширую: %s",
+                handle,
+                result["network_error"],
+            )
+        elif cache.is_transient(result.get("status_code")):
+            logger.warning(
+                "Instagram ответил HTTP %s по @%s — временный отказ, в кэш не пишу",
+                result.get("status_code"),
+                handle,
+            )
+        else:
+            cache.set(_CACHE_NAMESPACE, handle, result, self.settings)
+        return result
+
+    def _fetch_raw_direct(self, handle: str) -> dict:
+        """Прямой запрос к web_profile_info — прежний путь, без изменений в логике.
+
+        Кэш здесь больше не пишет — решение о кэшировании централизовано в
+        _fetch_raw(), общее для прямого запроса и запроса через Apify.
+        """
         _throttle(self.settings)
 
         cookies = self._optional_session_cookies()
@@ -310,7 +348,6 @@ class InstagramCollector:
                 **request_kwargs,
             )
         except httpx.HTTPError as exc:
-            # Сетевые сбои не кэшируем — не воспроизводимы детерминированно.
             return {"status_code": None, "json": None, "is_html": False, "network_error": str(exc)}
 
         content_type = response.headers.get("content-type", "")
@@ -326,24 +363,50 @@ class InstagramCollector:
             except ValueError:
                 parsed_json = None
 
-        result = {
+        return {
             "status_code": response.status_code,
             "json": parsed_json,
             "is_html": is_html,
             "network_error": None,
         }
-        # Троттлинг Meta (429) и стена авторизации (401) — не факт об аккаунте,
-        # а состояние канала связи: запоминать их на CACHE_TTL_DAYS нельзя,
-        # иначе один затроттленный прогон отравляет все следующие.
-        if cache.is_transient(response.status_code):
-            logger.warning(
-                "Instagram ответил HTTP %s по @%s — временный отказ, в кэш не пишу",
-                response.status_code,
-                handle,
-            )
-        else:
-            cache.set(_CACHE_NAMESPACE, handle, result, self.settings)
-        return result
+
+    def _fetch_raw_via_apify(self, handle: str) -> dict:
+        """Тот же профиль, но через Apify (apify/instagram-profile-scraper) — без единого
+        запроса к instagram.com. Используется только когда задан
+        settings.apify_token (см. config.py) — иначе поведение не отличается
+        от прежнего ни на шаг (см. _fetch_raw).
+
+        Дергается по одному нику за раз, потому что интерфейс Collector
+        (sources/base.py) синхронный и поштучный — exists()/fetch() в
+        verify.py вызываются на каждого кандидата отдельно, батчевать здесь
+        нечем. Это самый частый путь для НОВЫХ кандидатов от LLM во время
+        discovery — их ники заранее не известны, поэтому batch-прогрев кэша
+        (scripts/warm_ig_cache_apify.py) для них не подходит: тот скрипт
+        экономит бюджет именно там, где список ников известен заранее
+        (эталоны из seed-таблицы для шага портрета).
+
+        Throttle (_throttle) здесь намеренно не вызывается: пауза в
+        instagram.py защищает НАШ IP от WAF Meta, а Apify ходит через свои
+        резидентные прокси — придерживать локальные запросы к api.apify.com
+        незачем.
+        """
+        from .apify_instagram import ApifyBatchError, fetch_profiles_batch, normalize_item
+
+        try:
+            items = fetch_profiles_batch([handle], self.settings.apify_token)
+        except ApifyBatchError as exc:
+            return {"status_code": None, "json": None, "is_html": False, "network_error": str(exc)}
+
+        item = next(
+            (
+                candidate
+                for candidate in items
+                if isinstance(candidate, dict)
+                and str(candidate.get("username", "")).strip().lower() == handle
+            ),
+            None,
+        )
+        return normalize_item(item)
 
     @staticmethod
     def _classify(raw: dict) -> FetchStatus:

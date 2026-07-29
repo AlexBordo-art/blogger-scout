@@ -1,0 +1,15 @@
+# Ежедневный запуск blogger-scout-replay.service.
+# Persistent=true — если сервер был выключен/перезагружен в момент, когда
+# должен был сработать таймер, systemd досрочно запустит пропущенный прогон
+# при следующем старте.
+
+[Unit]
+Description=Ежедневное обновление демо-реплея blogger-scout
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

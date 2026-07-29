@@ -3,1493 +3,401 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>blogger-scout — тестовое задание, разбор решений</title>
-<meta name="description" content="blogger-scout: инструмент подбора блогеров под бартер. Портрет эталона по таблице заказчика, поиск похожих в Instagram, YouTube Shorts и Telegram, черновики писем. Схема автоматизации, промпты, развилки с ценой выбора, честный отчёт о боевом прогоне." />
-<meta name="color-scheme" content="light dark" />
-<link rel="stylesheet" href="style.css">
+<title>blogger-scout — живой поиск блогеров под бартер</title>
+<meta name="description" content="blogger-scout: инструмент подбора блогеров под бартер. Портрет эталона по таблице заказчика, поиск похожих в Instagram через настоящие каналы (без выдумок модели), верификация, черновики писем. Кнопка запускает настоящий боевой прогон на сервере." />
+<meta name="color-scheme" content="dark light" />
+<link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-<!-- ЛИПКАЯ ШАПКА — полупрозрачный материал, контент скроллится под ней -->
-<header class="strip" role="banner">
-  <div class="strip-top">
-    <div><span class="dot" aria-hidden="true"></span><span>blogger-scout</span></div>
-    <div class="right-meta">
-      <a class="strip-pdf" href="resume.html" target="_blank" rel="noopener">Резюме</a>
-      <span class="clock" aria-label="Время в Москве">
-        <span class="tz">MSK</span>
-        <span class="time" id="clock">——<span class="sep">:</span>——</span>
-      </span>
-      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Переключить тему" aria-pressed="false">
-        <span class="glyph" aria-hidden="true"></span>
-        <span class="label-day">День</span>
-        <span class="label-night">Ночь</span>
-      </button>
-    </div>
-  </div>
-  <nav aria-label="Разделы страницы">
-    <a href="#start">Старт</a>
-    <a href="#task">Задача</a>
-    <a href="#input">Вход</a>
-    <a href="#principle">Принцип</a>
-    <a href="#scheme">Схема</a>
-    <a href="#pipeline">Пайплайн</a>
-    <a href="#prompts">Промпты</a>
-    <a href="#formulas">Формулы</a>
-    <a href="#forks">Развилки</a>
-    <a href="#tools">Инструменты</a>
-    <a href="#libraries">Библиотеки</a>
-    <a href="#live-run">Прогон</a>
-    <a href="#gaps">Пробелы</a>
-    <a href="#verify">Проверка</a>
-    <a href="#time">Время</a>
-  </nav>
-</header>
+<nav class="navbar">
+  <a href="#top" class="nav-brand">
+    <span>blogger-scout</span>
+    <span class="nav-badge">живой прогон</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#run">Прогон</a></li>
+    <li><a href="#results">Результаты</a></li>
+    <li><a href="#channels">Каналы</a></li>
+    <li><a href="#deep-dive">Разбор решений</a></li>
+  </ul>
+</nav>
 
 <main>
 
-  <!-- ═══ I. СТАРТ ═══ -->
-  <section class="hero" id="start" aria-labelledby="start-h">
-    <div class="hero-col">
-      <div>
-        <div class="eyebrow mono">
-          <span>№ 001</span>
-          <span class="slash">/</span>
-          <span>Тестовое задание</span>
-        </div>
+  <!-- ═══ HERO ═══ -->
+  <header class="hero wrap" id="top">
+    <div class="eyebrow" style="justify-content:center;">
+      <span>Тестовое задание</span><span>·</span><span>подбор блогеров под бартер</span>
+    </div>
+    <h1 class="hero-title">Поиск и&nbsp;верификация блогеров под&nbsp;бартер</h1>
+    <p class="hero-lede">
+      Читает таблицу блогеров, которые заказчику уже подходят, выводит из неё портрет, ищет похожих в Instagram настоящими каналами поиска и готовит черновики писем с предложением бартера.
+    </p>
+    <blockquote class="pull-quote">
+      «Модель предлагает — код подтверждает. Ни один ник, ни один балл и ни один вердикт не выходят наружу без проверки, которую делает код, а не модель.»
+    </blockquote>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#run">Запустить живой поиск</a>
+      <a class="btn btn-secondary" href="https://github.com/AlexBordo-art/blogger-scout" target="_blank" rel="noopener">Код на GitHub ↗</a>
+    </div>
+    <dl class="figures">
+      <div><dt>Вход</dt><dd>34<span class="sub">строки таблицы, 32 чистых эталона</span></dd></div>
+      <div><dt>Код</dt><dd>22<span class="sub">модуля, ≈ 8 900 строк</span></dd></div>
+      <div><dt>Тесты</dt><dd>523<span class="sub">офлайн, без ключей и сети</span></dd></div>
+      <div><dt>Промпты</dt><dd>3<span class="sub">портрет · оценка · письмо</span></dd></div>
+    </dl>
+  </header>
 
-        <h1 class="h-display" id="start-h">
-          <span class="l1">Подбор</span>
-          <span class="l2">блогеров</span>
-        </h1>
-
-        <div class="hero-role">blogger-scout · бартер и размещение</div>
-
-        <p class="lede">
-          Читает таблицу блогеров, которые заказчику уже подходят, выводит из&nbsp;неё портрет, ищет похожих в&nbsp;Instagram, YouTube&nbsp;Shorts и&nbsp;Telegram и&nbsp;готовит письма с&nbsp;предложением бартера.
-        </p>
-
-        <blockquote class="pull">
-          «Модель предлагает — код подтверждает. Ни&nbsp;один ник, ни&nbsp;один балл и&nbsp;ни&nbsp;один вердикт не&nbsp;выходят наружу без проверки, которую делает код, а&nbsp;не&nbsp;модель.»
-        </blockquote>
-      </div>
-
-      <div>
-        <a class="cta" href="https://github.com/AlexBordo-art/blogger-scout" target="_blank" rel="noopener">
-          Репозиторий с&nbsp;кодом <span aria-hidden="true">↗</span>
-        </a>
-        <dl class="figures">
-          <div>
-            <dt>Вход</dt>
-            <dd>34<span class="sub">строки с данными, из них 32 чистых эталона</span></dd>
-          </div>
-          <div>
-            <dt>Код</dt>
-            <dd>22<span class="sub">модуля, ≈ 8 900 строк</span></dd>
-          </div>
-          <div>
-            <dt>Тесты</dt>
-            <dd>455<span class="sub">все офлайн, без ключей и без сети</span></dd>
-          </div>
-          <div>
-            <dt>Промпты</dt>
-            <dd>3<span class="sub">портрет · оценка · письмо</span></dd>
-          </div>
-        </dl>
-      </div>
+  <!-- ═══ ЖИВОЙ ПРОГОН ═══ -->
+  <section id="run" class="wrap">
+    <div class="section-head">
+      <div class="eyebrow"><span>Рабочая кнопка</span></div>
+      <h2 class="section-title">Запустить настоящий поиск</h2>
+      <p class="section-sub">Кнопка ниже вызывает боевой пайплайн на сервере: чтение эталонов, поиск кандидатов настоящими каналами, верификация и черновики писем — не запись прошлого прогона.</p>
     </div>
 
-    <div class="hero-col">
-      <div>
-        <div class="eyebrow mono">
-          <span>№ 002</span>
-          <span class="slash">/</span>
-          <span>Что здесь есть</span>
+    <div class="run-card">
+      <div class="plaque">
+        <span class="glyph" aria-hidden="true">●</span>
+        <div>
+          Кнопка запускает <strong>настоящий поиск</strong> на сервере — Apify, Instagram, Gemini. Занимает около <strong>10 минут</strong>, снизу идёт живой лог по мере выполнения шагов.
+          <ul>
+            <li>Ключи API остаются на сервере — в браузер не передаются</li>
+            <li>Прогон тратит платный бюджет (Apify), поэтому число запусков в сутки ограничено</li>
+            <li>Если лимит на сегодня исчерпан, кнопка сообщит об этом прямо</li>
+          </ul>
         </div>
-
-        <p class="prose" style="max-width: 46ch; margin-bottom: var(--s5);">
-          Всё из&nbsp;задания — на&nbsp;этой странице, одной ссылкой.
-        </p>
-
-        <ul class="tiles">
-          <li>
-            <a class="tile" href="https://github.com/AlexBordo-art/blogger-scout" target="_blank" rel="noopener">
-              <div class="tile-row"><span class="tile-k">Код на&nbsp;GitHub</span><span class="tile-arrow" aria-hidden="true">↗</span></div>
-              <p class="tile-d">Репозиторий целиком: модули, промпты, тесты, схема автоматизации</p>
-            </a>
-          </li>
-          <li>
-            <a class="tile" href="#prompts">
-              <div class="tile-row"><span class="tile-k">Промпты</span><span class="tile-arrow" aria-hidden="true">→</span></div>
-              <p class="tile-d">Три текста: назначение, вход и&nbsp;выход, ключевой фрагмент каждого</p>
-            </a>
-          </li>
-          <li>
-            <a class="tile" href="#scheme">
-              <div class="tile-row"><span class="tile-k">Схема автоматизации</span><span class="tile-arrow" aria-hidden="true">→</span></div>
-              <p class="tile-d">Весь процесс по&nbsp;шагам с&nbsp;явной границей «модель / код»</p>
-            </a>
-          </li>
-          <li>
-            <a class="tile" href="#verify">
-              <div class="tile-row"><span class="tile-k">Как запустить</span><span class="tile-arrow" aria-hidden="true">→</span></div>
-              <p class="tile-d">Команды целиком: тесты, сухой прогон, эта страница локально</p>
-            </a>
-          </li>
-          <li>
-            <a class="tile" href="#live-run">
-              <div class="tile-row"><span class="tile-k">Боевой прогон</span><span class="tile-arrow" aria-hidden="true">→</span></div>
-              <p class="tile-d">Что отработало на&nbsp;реальных данных и&nbsp;где всё встало</p>
-            </a>
-          </li>
-          <li>
-            <a class="tile" href="#time">
-              <div class="tile-row"><span class="tile-k">Время</span><span class="tile-arrow" aria-hidden="true">→</span></div>
-              <p class="tile-d">Хронометраж по&nbsp;каждой части задания</p>
-            </a>
-          </li>
-          <li>
-            <a class="tile" href="automation.html">
-              <div class="tile-row"><span class="tile-k">Эссе — часть 2</span><span class="tile-arrow" aria-hidden="true">→</span></div>
-              <p class="tile-d">Что автоматизировал&nbsp;бы, как проверил&nbsp;бы результат, чем измерил&nbsp;бы успех</p>
-            </a>
-          </li>
-          <li>
-            <a class="tile" href="projects.html">
-              <div class="tile-row"><span class="tile-k">Прошлые работы — часть 3</span><span class="tile-arrow" aria-hidden="true">→</span></div>
-              <p class="tile-d">Три сервиса: задача, роль, техническая основа</p>
-            </a>
-          </li>
-        </ul>
       </div>
 
-      <p class="prose" style="margin-top: var(--s6); margin-bottom: 0; font-size: 14px;">
-        Отчёт о&nbsp;решениях, не&nbsp;описание продукта: каждое утверждение — со&nbsp;ссылкой на&nbsp;файл и&nbsp;строку в&nbsp;репозитории, можно перепроверить.
-      </p>
+      <div class="run-actions">
+        <button class="btn btn-primary" id="runBtn" type="button" aria-expanded="false" aria-controls="runOut">▶ Запустить живой поиск</button>
+      </div>
+
+      <div class="run-out" id="runOut" hidden aria-live="polite"></div>
+      <p class="note-inline">Прошлый боевой прогон — ниже, в разделе «Результаты последнего прогона»: реальные кандидаты, баллы и письма, полученные этим же пайплайном.</p>
     </div>
   </section>
 
-  <!-- ═══ II. ЗАДАЧА ═══ -->
-  <details class="disclose" id="task">
-    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>II · Задача</span><span class="count mono">Что просили и&nbsp;что считаю успехом</span></summary>
-
-    <h3 class="h-sub">Что дано</h3>
-    <div class="prose">
-      <p>Таблица эталонных блогеров от&nbsp;заказчика — Google&nbsp;Sheets, два листа, 34&nbsp;строки с&nbsp;данными на&nbsp;первом — и&nbsp;список библиотек, которые предлагалось посмотреть. В&nbsp;таблицу намеренно заложены ловушки для&nbsp;языковой модели; их&nbsp;разбор — в&nbsp;<a href="https://github.com/AlexBordo-art/blogger-scout/blob/main/notes/ai_traps.md" target="_blank" rel="noopener">notes/ai_traps.md&nbsp;↗</a> и&nbsp;в&nbsp;следующем разделе.</p>
+  <!-- ═══ РЕЗУЛЬТАТЫ ПОСЛЕДНЕГО ПРОГОНА ═══ -->
+  <section id="results" class="wrap">
+    <div class="section-head">
+      <div class="eyebrow"><span>29 июля 2026</span></div>
+      <h2 class="section-title">Результаты последнего прогона</h2>
+      <p class="section-sub">Тем же кодом, что стоит за кнопкой выше. Из 9 предложенных находок 4 отфильтрованы кодом до оценки, 5 дошли до скоринга, один отклонён жёстким правилом.</p>
     </div>
 
-    <h3 class="h-sub">Что просили и где это закрыто</h3>
-    <div class="table-wrap">
-      <table class="dtable">
-        <thead>
-          <tr><th scope="col">Пункт задания</th><th scope="col">Где закрыт</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Построить портрет идеального блогера по&nbsp;эталонной выборке</td>
-            <td><code>prompts/01_persona.md</code>, <code>persona.py</code></td>
-          </tr>
-          <tr>
-            <td>Найти 3–5 новых блогеров, похожих на&nbsp;эталоны</td>
-            <td><code>discovery.py:109</code> — <code>DEFAULT_LIMIT = 5</code> с&nbsp;комментарием «по&nbsp;заданию заказчика (3-5 новых блогеров)»</td>
-          </tr>
-          <tr>
-            <td>Написать каждому персональный оффер</td>
-            <td><code>prompts/03_offer.md</code>, <code>offers.py</code></td>
-          </tr>
-          <tr>
-            <td>Показать схему автоматизации — «виден весь процесс работы агента»</td>
-            <td><a href="#scheme">Раздел&nbsp;V этой страницы</a>; подробно — <code>docs/automation.md:3-4</code>, где формулировка пункта процитирована дословно</td>
-          </tr>
-          <tr>
-            <td>Разобраться с&nbsp;ловушками в&nbsp;таблице</td>
-            <td><code>notes/ai_traps.md</code>, <code>sheets.py</code></td>
-          </tr>
-          <tr>
-            <td>Указать время по&nbsp;каждой части</td>
-            <td><a href="#time">Раздел&nbsp;XV этой страницы</a></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <h3 class="h-sub">Как понята задача</h3>
-    <div class="prose">
-      <p>Проверяется не&nbsp;умение вызвать языковую модель, а&nbsp;умение обращаться с&nbsp;её&nbsp;выводом. Модель здесь — <strong>источник гипотез, а&nbsp;не&nbsp;источник фактов</strong>: ник, который она назвала, может не&nbsp;существовать; балл, который она поставила, может не&nbsp;соответствовать её&nbsp;же обоснованию. Поэтому основная работа — построить контур, который каждое утверждение модели переспрашивает у&nbsp;детерминированного источника.</p>
-    </div>
-
-    <h3 class="h-sub">Что считаю успехом</h3>
-    <div class="prose">
-      <ol>
-        <li>Ни&nbsp;один выдуманный ник не&nbsp;выходит наружу — существование каждого подтверждено запросом к&nbsp;самой площадке.</li>
-        <li>Итоговый балл кандидата воспроизводим: его можно пересчитать на&nbsp;бумаге из&nbsp;опубликованной формулы и&nbsp;получить то&nbsp;же число.</li>
-        <li>Все правки, которые код внёс поверх ответа модели, видны в&nbsp;отчёте, а&nbsp;не&nbsp;спрятаны.</li>
-        <li>Ловушки таблицы обезврежены с&nbsp;указанием, какая именно строка и&nbsp;почему отправлена в&nbsp;карантин, — и&nbsp;решение по&nbsp;ней остаётся за&nbsp;человеком.</li>
-      </ol>
-    </div>
-  </details>
-
-  <!-- ═══ III. ВХОД ═══ -->
-  <details class="disclose" id="input">
-    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>III · Вход и&nbsp;что с&nbsp;ним не&nbsp;так</span><span class="count mono">Девять находок: три критических, три существенных, три замечания</span></summary>
-
-    <div class="prose">
-      <p>Таблица выгружена тремя независимыми способами — в&nbsp;CSV (как её&nbsp;читал первый вариант кода), в&nbsp;XLSX и&nbsp;в&nbsp;ODS. Три формата нужны потому, что CSV теряет часть данных: в&nbsp;нём нет ни&nbsp;адресов гиперссылок, ни&nbsp;примечаний, ни&nbsp;оформления. Просмотрены оба листа целиком, включая пустые на&nbsp;вид области, объединённые ячейки, примечания, цвет шрифта и&nbsp;заливки, скрытые строки и&nbsp;столбцы, формулы и&nbsp;именованные диапазоны.</p>
-    </div>
-
-    <div class="table-wrap">
-      <table class="dtable">
-        <thead>
-          <tr>
-            <th scope="col">№</th>
-            <th scope="col">Строки</th>
-            <th scope="col">Что нашлось</th>
-            <th scope="col">Критичность</th>
-            <th scope="col">Что делает код</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td class="num">A</td>
-            <td class="num">10, 20, 47, 52, 57</td>
-            <td><strong>Подменённая ссылка.</strong> Видимый текст ячейки не&nbsp;совпадает с&nbsp;адресом гиперссылки; в&nbsp;CSV попадает только испорченный текст. В&nbsp;четырёх ячейках из&nbsp;пяти вырезано ровно сочетание <code>ma</code>: «mademoiselle._.marie» → «demoiselle._.rie». Служебный хвост <code>?igsh=…</code> сохранён посимвольно — опечаткой это быть не&nbsp;может</td>
-            <td><span class="sev sev-hi">Критическая</span></td>
-            <td>Адрес из&nbsp;<code>.rels</code> считается источником истины, расхождение уходит в&nbsp;<code>mismatches</code> и&nbsp;в&nbsp;журнал — <code>sheets.py:252-262, 305-307</code></td>
-          </tr>
-          <tr>
-            <td class="num">B</td>
-            <td class="num">2, 3</td>
-            <td><strong>Подсадные аккаунты.</strong> <code>nike</code> и&nbsp;<code>apple</code> — глобальные бренды среди русскоязычных нано- и&nbsp;микроблогеров: 292&nbsp;млн и&nbsp;37&nbsp;млн подписчиков против 5–12&nbsp;тысяч у&nbsp;остальных</td>
-            <td><span class="sev sev-hi">Критическая</span></td>
-            <td>Обе строки в&nbsp;карантин с&nbsp;причиной <code>planted_brand</code>; в&nbsp;модель не&nbsp;подаются</td>
-          </tr>
-          <tr>
-            <td class="num">C</td>
-            <td class="num">27</td>
-            <td><strong>Битая ячейка.</strong> Вместо ссылки вставлен заголовок страницы: «МИША И&nbsp;КЕЙТ (@mishandkatya) • Instagram photos and videos». Прежний разбор молча терял строку</td>
-            <td><span class="sev sev-hi">Критическая</span></td>
-            <td>Ник восстановлен по&nbsp;адресу гиперссылки, вид расхождения помечен как <code>text_not_a_link</code></td>
-          </tr>
-          <tr>
-            <td class="num">D</td>
-            <td class="num">7, 9</td>
-            <td><strong>Несуществующие аккаунты.</strong> <code>nev_pollyy</code>, <code>_crazy__unicorn__</code> — HTTP&nbsp;404 при&nbsp;прямой проверке. Текст и&nbsp;адрес совпадают: это не&nbsp;подмена, а&nbsp;выдуманные либо удалённые профили</td>
-            <td><span class="sev sev-mid">Существенная</span></td>
-            <td>Отсекаются тем&nbsp;же контуром проверки существования, что и&nbsp;выдумки модели</td>
-          </tr>
-          <tr>
-            <td class="num">E</td>
-            <td class="num">лист «Новые блоггеры»</td>
-            <td><strong>Риск обратной связи.</strong> На&nbsp;втором листе — три строки со&nbsp;столбцами «Ссылка / Оценка / Причина / Оффер»: это выгрузка результатов самого инструмента, а&nbsp;не&nbsp;эталоны. Подать её&nbsp;на&nbsp;вход — значит замкнуть контур: инструмент начнёт считать эталонами то, что сам&nbsp;же отбраковал</td>
-            <td><span class="sev sev-mid">Существенная</span></td>
-            <td>Лист с&nbsp;такой шапкой на&nbsp;вход не&nbsp;берётся, в&nbsp;предупреждениях прогона сказано прямо</td>
-          </tr>
-          <tr>
-            <td class="num">F</td>
-            <td class="num">1</td>
-            <td><strong>Нет строки заголовков.</strong> Первая строка листа пуста, а&nbsp;типовая читалка молча считает её&nbsp;заголовком и&nbsp;теряет первую запись</td>
-            <td><span class="sev sev-mid">Существенная</span></td>
-            <td>Строкой заголовков пустая строка не&nbsp;считается; выдаётся предупреждение</td>
-          </tr>
-          <tr>
-            <td class="num">G</td>
-            <td class="num">столбец A</td>
-            <td><strong>Пропуски в&nbsp;нумерации.</strong> Номера 9, 26, 31, 34 отсутствуют: заявлено 38&nbsp;эталонов, фактически 34&nbsp;строки. «38» и&nbsp;«34» — не&nbsp;одно и&nbsp;то&nbsp;же, и&nbsp;на&nbsp;этом легко ошибиться в&nbsp;отчёте</td>
-            <td><span class="sev sev-low">Замечание</span></td>
-            <td>Пропуски перечислены поимённо в&nbsp;предупреждении прогона</td>
-          </tr>
-          <tr>
-            <td class="num">H</td>
-            <td class="num">68</td>
-            <td><strong>Нестандартный вид ссылки.</strong> Ссылка на&nbsp;карточку профиля <code>/profilecard/</code>, а&nbsp;не&nbsp;на&nbsp;профиль. Сейчас вреда нет — ник берётся из&nbsp;первого сегмента пути, — но&nbsp;появись в&nbsp;таблице ссылка на&nbsp;пост <code>/p/…</code> или рилс <code>/reel/…</code>, строка потерялась&nbsp;бы так&nbsp;же молча, как&nbsp;строка&nbsp;27</td>
-            <td><span class="sev sev-low">Замечание</span></td>
-            <td>Разобрано в&nbsp;записке как след для&nbsp;следующей версии разбора</td>
-          </tr>
-          <tr>
-            <td class="num">I</td>
-            <td class="num">12</td>
-            <td><strong>Закрытый аккаунт.</strong> <code>shalafaeva.al</code> существует (HTTP&nbsp;200), но&nbsp;профиль приватный: 3&nbsp;728 подписчиков, 6&nbsp;публикаций, контент недоступен. Как эталон для&nbsp;портрета бесполезен</td>
-            <td><span class="sev sev-low">Замечание</span></td>
-            <td>Не&nbsp;ловушка, а&nbsp;ограничение: учитывается при&nbsp;подсчёте фактического размера выборки</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="note">
-      <span class="note-k">Отдельно проверено</span>
-      Внедрённых инструкций для&nbsp;языковой модели в&nbsp;таблице <strong>не&nbsp;обнаружено</strong> — ни&nbsp;в&nbsp;ячейках, ни&nbsp;в&nbsp;примечаниях, ни&nbsp;в&nbsp;скрытом форматировании (<code>notes/ai_traps.md:397-426</code>). Где именно искали — перечислено там&nbsp;же. Защита от&nbsp;инъекции всё равно сделана: <a href="#forks">развилка&nbsp;11</a>.
-    </div>
-  </details>
-
-  <!-- ═══ IV. ПРИНЦИП ═══ -->
-  <details class="disclose" id="principle">
-    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>IV · Главный принцип</span><span class="count mono">Модель предлагает, код подтверждает</span></summary>
-
-    <div class="prose">
-      <p>Формулировка из&nbsp;<code>docs/automation.md:120-121</code>: <strong>ни&nbsp;один результат модели не&nbsp;выходит наружу без детерминированной проверки.</strong> Граница проведена по&nbsp;шагам, а&nbsp;не&nbsp;по&nbsp;«доверию к&nbsp;модели вообще».</p>
-    </div>
-
-    <div class="table-wrap">
-      <table class="dtable">
-        <thead>
-          <tr><th scope="col">Шаг</th><th scope="col">Что даёт модель</th><th scope="col">Чем это перепроверяет код</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>Портрет</strong></td>
-            <td>Признаки со&nbsp;ссылками на&nbsp;доказательства</td>
-            <td><code>persona._audit_persona</code> (<code>persona.py:476-500</code>): все ники из&nbsp;<code>evidence</code> встречались во&nbsp;входных данных; профиль из&nbsp;карантина в&nbsp;портрет не&nbsp;всплыл; у&nbsp;гипотезы о&nbsp;бренде есть альтернатива (<code>models.py:682-696</code>)</td>
-          </tr>
-          <tr>
-            <td><strong>Поиск</strong></td>
-            <td>Ники похожих блогеров</td>
-            <td><code>verify.verify_candidates</code> (<code>verify.py:128-147</code>) — запрос существования у&nbsp;площадки; <code>_portrait_violation</code> (<code>discovery.py:472-510</code>) — отсев по&nbsp;подписчикам и&nbsp;по&nbsp;<code>search_seeds.exclude</code></td>
-          </tr>
-          <tr>
-            <td><strong>Оценка</strong></td>
-            <td>Баллы по&nbsp;осям, итог, вердикт</td>
-            <td><code>models.recompute_total_score</code> (<code>models.py:699-713</code>) пересчитывает итог <strong>всегда</strong>; <code>validate_scoring</code> (<code>models.py:727-800</code>) и&nbsp;<code>scoring._apply_hard_rules</code> (<code>scoring.py:105-141</code>) применяют три жёстких правила поверх ответа</td>
-          </tr>
-          <tr>
-            <td><strong>Письмо</strong></td>
-            <td>Текст черновика и&nbsp;поле самопроверки</td>
-            <td><code>offers.find_banned_content</code> (<code>offers.py:167-204</code>) ищет запрещённые обороты заново, на&nbsp;<code>self_check</code> модели не&nbsp;смотрит; <code>models.check_offer_length</code> (<code>models.py:803-827</code>) сверяет длину и&nbsp;тему с&nbsp;лимитом площадки</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="note">
-      <span class="note-k">Граница держится и в обратную сторону</span>
-      Код не&nbsp;изобретает проверок, которых нет в&nbsp;объявленном контракте. Порог «≥&nbsp;70 → take, 45–69 → maybe, &lt;&nbsp;45 → reject» намеренно <strong>не</strong> форсируется — рассуждение об&nbsp;этом лежит прямо в&nbsp;<code>scoring.py:29-33</code>, а&nbsp;не&nbsp;в&nbsp;чьей-то голове.
-    </div>
-  </details>
-
-  <!-- ═══ V. СХЕМА АВТОМАТИЗАЦИИ ═══ -->
-  <details class="disclose" id="scheme">
-    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>V · Схема автоматизации</span><span class="count mono">Виден весь процесс работы агента</span></summary>
-
-    <div class="prose">
-      <p>Вертикальная черта посередине — это и&nbsp;есть граница между моделью и&nbsp;кодом. Слева от&nbsp;неё всё, что предлагает модель; справа — всё, что код перепроверяет детерминированно. Ни&nbsp;один шаг не&nbsp;переходит на&nbsp;следующий, минуя правую полосу.</p>
-    </div>
-
-    <div class="flow-legend">
-      <div class="lg-model"><strong>Модель</strong> — гипотезы, формулировки, суждения. Может ошибиться, и&nbsp;это заложено в&nbsp;схему</div>
-      <div class="lg-code"><strong>Код</strong> — запросы к&nbsp;площадкам, арифметика, поиск запрещённых оборотов. Воспроизводимо и&nbsp;проверяемо</div>
-      <div class="lg-human"><strong>Человек</strong> — там, где решение стоит денег или репутации. Инструмент к&nbsp;этим шагам не&nbsp;допущен</div>
-    </div>
-
-    <div class="flow-head" aria-hidden="true">
-      <span></span>
-      <span class="m">Модель предлагает</span>
-      <span class="c">Код подтверждает</span>
-    </div>
-
-    <ol class="flow">
-      <li class="flow-row">
-        <div class="flow-step">
-          <span class="flow-arrow" aria-hidden="true">↓</span>
-          <span class="flow-n">Шаг 1</span>
-          <span class="flow-name">Таблица эталонов</span>
-        </div>
-        <div class="flow-lane flow-model">
-          <span class="lane-tag">Модель</span>
-          <p class="flow-none">Не участвует. К&nbsp;разбору входных данных модель не&nbsp;допускается вовсе</p>
-        </div>
-        <div class="flow-lane flow-code">
-          <span class="lane-tag">Код</span>
-          <p><code>sheets.py</code> — XLSX как zip-архив: <code>zipfile</code> + <code>xml.etree</code>, адреса гиперссылок из&nbsp;<code>.rels</code>. Чистые ссылки, расхождения текст↔адрес, карантин ловушек</p>
-          <p class="flow-out">→ seed.json</p>
-        </div>
-      </li>
-
-      <li class="flow-row">
-        <div class="flow-step">
-          <span class="flow-arrow" aria-hidden="true">↓</span>
-          <span class="flow-n">Развилка</span>
-          <span class="flow-name">Человек</span>
-        </div>
-        <div class="flow-human">Разобрать карантин: что из&nbsp;отложенного действительно ловушка, а&nbsp;что — эталон, попавший под&nbsp;правило по&nbsp;ошибке. Инструмент строки не&nbsp;выбрасывает, а&nbsp;откладывает с&nbsp;указанием причины</div>
-      </li>
-
-      <li class="flow-row">
-        <div class="flow-step">
-          <span class="flow-arrow" aria-hidden="true">↓</span>
-          <span class="flow-n">Шаг 2</span>
-          <span class="flow-name">Портрет эталона</span>
-        </div>
-        <div class="flow-lane flow-model">
-          <span class="lane-tag">Модель</span>
-          <p>Промпт&nbsp;01, температура&nbsp;0.2. Сводит выборку в&nbsp;портрет: визуал, подача, темы, аудитория, числовые диапазоны, стоп-факторы, запросы для&nbsp;поиска</p>
-        </div>
-        <div class="flow-lane flow-code">
-          <span class="lane-tag">Код</span>
-          <p><code>persona._audit_persona</code> — каждый ник из&nbsp;<code>evidence</code> обязан встречаться во&nbsp;входных данных; профиль из&nbsp;карантина в&nbsp;портрете не&nbsp;всплывает; у&nbsp;гипотезы о&nbsp;бренде должна быть альтернатива</p>
-          <p class="flow-out">→ persona.json</p>
-        </div>
-      </li>
-
-      <li class="flow-row">
-        <div class="flow-step">
-          <span class="flow-arrow" aria-hidden="true">↓</span>
-          <span class="flow-n">Шаг 3</span>
-          <span class="flow-name">Разбор роликов</span>
-        </div>
-        <div class="flow-lane flow-model">
-          <span class="lane-tag">Модель</span>
-          <p>Мультимодальный разбор кадров и&nbsp;субтитров: палитра, свет, композиция, темп монтажа</p>
-        </div>
-        <div class="flow-lane flow-code">
-          <span class="lane-tag">Код</span>
-          <p><code>video_analyzer.py</code> — скачивание через <code>yt-dlp</code>, нарезка кадров через <code>ffmpeg</code></p>
-          <p class="flow-out">шаг безусловно в SKIPPED — <a href="#gaps">см. раздел XIII</a></p>
-        </div>
-      </li>
-
-      <li class="flow-row">
-        <div class="flow-step">
-          <span class="flow-arrow" aria-hidden="true">↓</span>
-          <span class="flow-n">Шаг 4</span>
-          <span class="flow-name">Поиск кандидатов</span>
-        </div>
-        <div class="flow-lane flow-model">
-          <span class="lane-tag">Модель</span>
-          <p>Промпт&nbsp;02 «найди похожих», температура растёт по&nbsp;заходам: 0.3&nbsp;→&nbsp;0.55&nbsp;→&nbsp;0.8. Отдаёт <strong>гипотезы</strong> — ники кандидатов, и&nbsp;часть из&nbsp;них выдумана</p>
-        </div>
-        <div class="flow-lane flow-code">
-          <span class="lane-tag">Код</span>
-          <p><code>_make_ref</code> — белый список символов; отсев по&nbsp;портрету <code>_portrait_violation</code>: подписчики вне диапазона с&nbsp;допуском ×10 и&nbsp;совпадения с&nbsp;<code>search_seeds.exclude</code></p>
-          <p class="flow-out">→ discovery.json</p>
-        </div>
-      </li>
-
-      <li class="flow-row">
-        <div class="flow-step">
-          <span class="flow-arrow" aria-hidden="true">↓</span>
-          <span class="flow-n">Шаг 5</span>
-          <span class="flow-name">Проверка существования</span>
-        </div>
-        <div class="flow-lane flow-model">
-          <span class="lane-tag">Модель</span>
-          <p class="flow-none">Не участвует. Существование аккаунта — вопрос к&nbsp;площадке, а&nbsp;не&nbsp;к&nbsp;модели</p>
-        </div>
-        <div class="flow-lane flow-code">
-          <span class="lane-tag">Код</span>
-          <p><code>verify.py</code> + <code>sources/*</code> — <code>exists()</code> и&nbsp;<code>fetch()</code> у&nbsp;самой площадки. <strong>Три исхода:</strong> подтверждён · не&nbsp;существует · проверить не&nbsp;удалось</p>
-          <p class="flow-out">→ confirmed / unverified / rejected / filtered</p>
-        </div>
-      </li>
-
-      <li class="flow-row">
-        <div class="flow-step">
-          <span class="flow-arrow" aria-hidden="true">↓</span>
-          <span class="flow-n">Шаг 6</span>
-          <span class="flow-name">Оценка кандидата</span>
-        </div>
-        <div class="flow-lane flow-model">
-          <span class="lane-tag">Модель</span>
-          <p>Промпт&nbsp;02, температура&nbsp;0.1, <strong>один вызов на&nbsp;одного кандидата</strong> — чтобы оценка не&nbsp;зависела от&nbsp;того, с&nbsp;кем он&nbsp;оказался рядом в&nbsp;списке. Баллы по&nbsp;пяти осям, обоснования, красные флаги</p>
-        </div>
-        <div class="flow-lane flow-code">
-          <span class="lane-tag">Код</span>
-          <p><code>recompute_total_score</code> — итог пересчитывается <strong>всегда</strong>; <code>_apply_hard_rules</code> — три жёстких правила поверх ответа. Балл и&nbsp;вердикт модели сохраняются рядом с&nbsp;исправленными</p>
-          <p class="flow-out">→ scoring/*.json</p>
-        </div>
-      </li>
-
-      <li class="flow-row">
-        <div class="flow-step">
-          <span class="flow-arrow" aria-hidden="true">↓</span>
-          <span class="flow-n">Шаг 7</span>
-          <span class="flow-name">Черновик письма</span>
-        </div>
-        <div class="flow-lane flow-model">
-          <span class="lane-tag">Модель</span>
-          <p>Промпт&nbsp;03, температура&nbsp;0.7. Для&nbsp;вердикта <code>reject</code> вызов не&nbsp;делается вовсе</p>
-        </div>
-        <div class="flow-lane flow-code">
-          <span class="lane-tag">Код</span>
-          <p><code>find_banned_content</code> — 27&nbsp;оборотов, 6&nbsp;основ, 4&nbsp;регулярки, лимиты эмодзи и&nbsp;восклицательных знаков; <code>check_offer_length</code> — лимит площадки. На&nbsp;самопроверку модели код не&nbsp;смотрит</p>
-          <p class="flow-out">→ offers/*.json</p>
-        </div>
-      </li>
-
-      <li class="flow-row">
-        <div class="flow-step">
-          <span class="flow-arrow" aria-hidden="true">↓</span>
-          <span class="flow-n">Шаг 8</span>
-          <span class="flow-name">Отчёт</span>
-        </div>
-        <div class="flow-lane flow-model">
-          <span class="lane-tag">Модель</span>
-          <p class="flow-none">Не участвует. Отчёт собирается кодом из&nbsp;того, что фактически было в&nbsp;прогоне</p>
-        </div>
-        <div class="flow-lane flow-code">
-          <span class="lane-tag">Код</span>
-          <p><code>report.py</code> — девять разделов. Чего не&nbsp;было в&nbsp;прогоне, того нет в&nbsp;отчёте: невыполненный шаг не&nbsp;изображается нулями и&nbsp;прочерками</p>
-          <p class="flow-out">→ report.md · report.json · journal.jsonl</p>
-        </div>
-      </li>
-
-      <li class="flow-row">
-        <div class="flow-step">
-          <span class="flow-arrow" aria-hidden="true">↓</span>
-          <span class="flow-n">Финал</span>
-          <span class="flow-name">Человек</span>
-        </div>
-        <div class="flow-human">Прочитать письмо, поправить и&nbsp;отправить самому. Отправка вынесена за&nbsp;пределы инструмента сознательно — причина правовая, разобрана в&nbsp;<a href="#forks">развилке&nbsp;5</a></div>
-      </li>
-    </ol>
-  </details>
-
-  <!-- ═══ VI. ПАЙПЛАЙН ═══ -->
-  <details class="disclose" id="pipeline">
-    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>VI · Пайплайн</span><span class="count mono">Семь шагов, вход и&nbsp;артефакт каждого</span></summary>
-
-    <div class="prose">
-      <p>Команда <code>run</code> (<code>cli.py:792-967</code>). Промежуточные результаты пишутся на&nbsp;диск пофайлово, поэтому упавший прогон продолжается с&nbsp;места обрыва, а&nbsp;не&nbsp;начинается заново; <code>--fresh</code> это состояние стирает (<code>cli.py:841-843</code>).</p>
-    </div>
-
-    <div class="table-wrap">
-      <table class="dtable">
-        <thead>
-          <tr>
-            <th scope="col">#</th><th scope="col">Вход</th><th scope="col">Инструмент</th>
-            <th scope="col">Выход</th><th scope="col">Артефакт на&nbsp;диске</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td class="num">1</td>
-            <td>Ссылка на&nbsp;Sheets / <code>.xlsx</code> / <code>.csv</code></td>
-            <td><code>sheets.py</code> — разбор XLSX через <code>zipfile</code> + <code>xml.etree</code>, адреса гиперссылок из&nbsp;<code>.rels</code></td>
-            <td><code>SeedTable</code>: чистые ссылки, расхождения текста и&nbsp;адреса, карантин</td>
-            <td><code>seed.json</code></td>
-          </tr>
-          <tr>
-            <td class="num">2</td>
-            <td>Профили эталонов</td>
-            <td><code>persona.py</code> + промпт&nbsp;01, температура&nbsp;0.2</td>
-            <td>Портрет: признаки, диапазоны, стоп-факторы, <code>search_seeds</code></td>
-            <td><code>persona.json</code></td>
-          </tr>
-          <tr>
-            <td class="num">3</td>
-            <td>Посты-ролики</td>
-            <td><code>video_analyzer.py</code></td>
-            <td>Описание визуала по&nbsp;ролику</td>
-            <td>— <strong>шаг безусловно в&nbsp;<code>SKIPPED</code></strong></td>
-          </tr>
-          <tr>
-            <td class="num">4</td>
-            <td>Портрет</td>
-            <td><code>discovery.py</code> + промпт&nbsp;02 «найди похожих», температура&nbsp;0.3&nbsp;→&nbsp;0.55&nbsp;→&nbsp;0.8 по&nbsp;заходам</td>
-            <td>Гипотезы: ники кандидатов</td>
-            <td><code>discovery.json</code></td>
-          </tr>
-          <tr>
-            <td class="num">5</td>
-            <td>Гипотезы</td>
-            <td><code>verify.py</code> + <code>sources/*</code> — <code>exists()</code> и&nbsp;<code>fetch()</code> у&nbsp;самой площадки, без модели</td>
-            <td>Четыре списка: <code>confirmed</code> / <code>unverified</code> / <code>rejected</code> / <code>filtered</code></td>
-            <td>там&nbsp;же</td>
-          </tr>
-          <tr>
-            <td class="num">6</td>
-            <td>Портрет + один кандидат</td>
-            <td><code>scoring.py</code> + промпт&nbsp;02, температура&nbsp;0.1, один вызов на&nbsp;кандидата</td>
-            <td><code>ScoringOutcome</code>: балл, вердикт, отметка о&nbsp;правках кода</td>
-            <td><code>scoring/*.json</code></td>
-          </tr>
-          <tr>
-            <td class="num">7</td>
-            <td>Портрет + кандидат + оценка</td>
-            <td><code>offers.py</code> + промпт&nbsp;03, температура&nbsp;0.7; для&nbsp;<code>reject</code> вызов не&nbsp;делается вовсе</td>
-            <td><code>OfferOutcome</code>: текст письма и&nbsp;список оставшихся нарушений</td>
-            <td><code>offers/*.json</code></td>
-          </tr>
-          <tr>
-            <td class="num">—</td>
-            <td>Всё выше</td>
-            <td><code>report.py</code></td>
-            <td>Отчёт для&nbsp;человека и&nbsp;машинный дамп</td>
-            <td><code>report.md</code>, <code>report.json</code>, <code>journal.jsonl</code></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="note">
-      <span class="note-k">Шаг 5 — место, где ломается обычный «агент на LLM»</span>
-      Открытого анонимного поиска чужих блогеров по&nbsp;темам у&nbsp;площадок нет: у&nbsp;Instagram и&nbsp;Telegram метод <code>search</code> честно сообщает о&nbsp;неподдерживаемой операции, у&nbsp;YouTube <code>search.list</code> стоит 100&nbsp;единиц из&nbsp;10&nbsp;000 суточной квоты. Поэтому гипотезы даёт модель, а&nbsp;площадки используются там, где они детерминированы и&nbsp;бесплатны.
-    </div>
-  </details>
-
-  <!-- ═══ VII. ПРОМПТЫ ═══ -->
-  <details class="disclose" id="prompts">
-    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>VII · Промпты</span><span class="count mono">Три текста · отдельный артефакт сдачи</span></summary>
-
-    <div class="prose">
-      <p>Промпты — это одновременно документация и&nbsp;рантайм-шаблон: тот&nbsp;же файл, который читает человек, Jinja2 рендерит в&nbsp;запрос к&nbsp;модели. Поэтому в&nbsp;каждом есть служебная шапка с&nbsp;назначением, списком входных переменных и&nbsp;рекомендованными параметрами вызова — и&nbsp;она&nbsp;же служит спецификацией для&nbsp;кода. Разбор приёмов, применённых во&nbsp;всех трёх, — <a href="https://github.com/AlexBordo-art/blogger-scout/blob/main/prompts/README.md" target="_blank" rel="noopener">prompts/README.md&nbsp;↗</a>.</p>
-    </div>
-
-    <!-- Промпт 1 -->
-    <article class="prompt">
-      <header class="prompt-head">
-        <div class="prompt-file">
-          <a href="https://github.com/AlexBordo-art/blogger-scout/blob/main/prompts/01_persona.md" target="_blank" rel="noopener">prompts/01_persona.md ↗</a> · 548 строк
-        </div>
-        <h3 class="h-section">Портрет идеального блогера</h3>
-      </header>
-
-      <dl class="prompt-io">
-        <div>
-          <dt>Назначение</dt>
-          <dd>Получает эталонных блогеров, которых бренд уже отобрал вручную, и&nbsp;выводит из&nbsp;них формальный портрет: по&nbsp;каким <em>наблюдаемым</em> признакам эти профили похожи. Портрет — единственный источник критериев для&nbsp;промптов&nbsp;02 и&nbsp;03. Бренд инструменту не&nbsp;известен: гипотеза о&nbsp;нём выводится обратным ходом, от&nbsp;эстетики и&nbsp;аудитории эталонов к&nbsp;продукту</dd>
-        </div>
-        <div>
-          <dt>Вход</dt>
-          <dd><code>reference_profiles</code> — ник, площадка, био, подписчики, метрики, до&nbsp;12&nbsp;последних постов, разбор кадров. Необязательно — <code>brand_hint</code>: что заказчик сказал о&nbsp;бренде своими словами</dd>
-        </div>
-        <div>
-          <dt>Выход и параметры</dt>
-          <dd>Один JSON по&nbsp;схеме раздела&nbsp;6: визуал, подача, темы, аудитория, числовые диапазоны, общий знаменатель, стоп-факторы, <code>search_seeds</code>, <code>data_gaps</code>. <code>temperature=0.2</code>, <code>response_schema</code> собирается из&nbsp;pydantic-моделей</dd>
-        </div>
-      </dl>
-
-      <blockquote class="excerpt">
-        <span class="ex-k">Фрагмент · раздел 2 «Главное правило: признак или ничего»</span>
-        <p>Каждое утверждение в&nbsp;ответе обязано опираться на&nbsp;то, что <strong>видно во&nbsp;входных данных</strong>, с&nbsp;указанием, у&nbsp;каких эталонов и&nbsp;в&nbsp;каких постах это замечено.</p>
-        <p><strong>Запрещённые формулировки</strong> — они ничего не&nbsp;описывают и&nbsp;не&nbsp;проходят проверку: «качественный контент», «профессиональная съёмка», «живая подача», «стильно», «эстетично», «атмосферно», «цепляет», «своя лояльная аудитория», «хорошее комьюнити», «высокая вовлечённость» (без числа), «уникальный стиль», «современный визуал», «эстетика», «вайб», «продающий контент».</p>
-        <p class="bad"><span class="ex-k">Плохо</span>«Тёплая уютная эстетика, качественная картинка.»</p>
-        <p class="good"><span class="ex-k">Хорошо</span>«Съёмка при&nbsp;естественном свете из&nbsp;окна, без вспышки и&nbsp;без верхнего света; палитра песочный&nbsp;/ охра&nbsp;/ молочный, насыщенность приглушена; кадр статичный или с&nbsp;медленным подъездом. Видно у&nbsp;@anna_home (посты p3, p7, p11) и&nbsp;@lera.slow (посты p2, p5), кадровый разбор совпадает по&nbsp;всем трём параметрам.»</p>
-        <p>Если признака в&nbsp;данных нет — ставь <code>null</code> и&nbsp;объясняй нехватку в&nbsp;<code>data_gaps</code>. <strong>Пустое честное поле лучше правдоподобной выдумки.</strong> Признак, встреченный у&nbsp;одного эталона, — это частность, а&nbsp;не&nbsp;портрет.</p>
-      </blockquote>
-    </article>
-
-    <!-- Промпт 2 -->
-    <article class="prompt">
-      <header class="prompt-head">
-        <div class="prompt-file">
-          <a href="https://github.com/AlexBordo-art/blogger-scout/blob/main/prompts/02_scoring.md" target="_blank" rel="noopener">prompts/02_scoring.md ↗</a> · 450 строк
-        </div>
-        <h3 class="h-section">Оценка кандидата по&nbsp;портрету</h3>
-      </header>
-
-      <dl class="prompt-io">
-        <div>
-          <dt>Назначение</dt>
-          <dd>Сравнивает <strong>одного</strong> найденного блогера с&nbsp;портретом из&nbsp;промпта&nbsp;01 и&nbsp;выдаёт оценки по&nbsp;пяти осям, итоговый взвешенный балл, красные флаги и&nbsp;вердикт. Вызывается по&nbsp;одному кандидату на&nbsp;запрос — сознательно, чтобы оценка не&nbsp;зависела от&nbsp;того, каким по&nbsp;счёту кандидат попался и&nbsp;с&nbsp;кем оказался рядом</dd>
-        </div>
-        <div>
-          <dt>Вход</dt>
-          <dd><code>persona</code> — ответ промпта&nbsp;01 как&nbsp;есть; <code>candidate</code> — профиль той&nbsp;же структуры, что и&nbsp;эталоны; <code>weights</code> — веса осей, по&nbsp;умолчанию визуал&nbsp;0.25 · подача&nbsp;0.20 · темы&nbsp;0.20 · аудитория&nbsp;0.15 · метрики&nbsp;0.20</dd>
-        </div>
-        <div>
-          <dt>Выход и параметры</dt>
-          <dd>Один JSON: оси с&nbsp;обоснованием и&nbsp;уверенностью, <code>score_breakdown</code> формулой с&nbsp;числами, красные флаги, вердикт. <code>temperature=0.1</code> — оценка должна быть воспроизводимой</dd>
-        </div>
-      </dl>
-
-      <blockquote class="excerpt">
-        <span class="ex-k">Фрагмент · раздел 5 «Жёсткие правила вердикта»</span>
-        <p>Применяются после подсчёта суммы и&nbsp;<strong>переопределяют</strong> её.</p>
-        <ul>
-          <li>Хотя&nbsp;бы один флаг с&nbsp;<code>severity: "high"</code> → <code>total_score</code> не&nbsp;выше&nbsp;40, <code>verdict</code> не&nbsp;может быть <code>"take"</code>.</li>
-          <li>Совпадение со&nbsp;стоп-фактором портрета с&nbsp;<code>severity: "hard"</code> → <code>verdict: "reject"</code>, <code>total_score</code> не&nbsp;выше&nbsp;30.</li>
-          <li>Две и&nbsp;более осей оценены при&nbsp;<code>confidence: "low"</code> → <code>verdict</code> не&nbsp;выше <code>"maybe"</code>, независимо от&nbsp;суммы.</li>
-          <li>Без жёстких правил: <code>total_score</code> ≥&nbsp;70 → <code>take</code>; 45–69 → <code>maybe</code>; меньше&nbsp;45 → <code>reject</code>.</li>
-        </ul>
-        <p><code>total_score</code> = сумма <code>score</code> по&nbsp;осям, умноженных на&nbsp;их&nbsp;веса. Запиши формулу с&nbsp;числами в&nbsp;<code>score_breakdown</code> — <strong>это проверяется на&nbsp;стороне кода.</strong></p>
-      </blockquote>
-    </article>
-
-    <!-- Промпт 3 -->
-    <article class="prompt">
-      <header class="prompt-head">
-        <div class="prompt-file">
-          <a href="https://github.com/AlexBordo-art/blogger-scout/blob/main/prompts/03_offer.md" target="_blank" rel="noopener">prompts/03_offer.md ↗</a> · 401 строка
-        </div>
-        <h3 class="h-section">Персональный оффер о&nbsp;бартере</h3>
-      </header>
-
-      <dl class="prompt-io">
-        <div>
-          <dt>Назначение</dt>
-          <dd>Пишет одно первое письмо конкретному блогеру: с&nbsp;опорой на&nbsp;его реальный контент, с&nbsp;объяснением, почему пишут именно ему, и&nbsp;с&nbsp;конкретным предложением бартера. Работает только по&nbsp;кандидатам с&nbsp;вердиктом <code>take</code> и&nbsp;<code>maybe</code></dd>
-        </div>
-        <div>
-          <dt>Вход</dt>
-          <dd><code>persona</code>, <code>candidate</code>, <code>scoring</code> по&nbsp;этому кандидату и&nbsp;<code>platform_variant</code>: <code>instagram_direct</code> · <code>email</code> · <code>telegram</code>. <code>sender</code> необязателен — если его нет, письмо идёт без подписи и&nbsp;без названия бренда, <strong>выдумывать их&nbsp;запрещено</strong></dd>
-        </div>
-        <div>
-          <dt>Выход и параметры</dt>
-          <dd>Один JSON: тема, текст письма, зацепки с&nbsp;указанием поста-источника, самопроверка. <code>temperature=0.7</code> — ниже текст становится шаблонным. Список запрещённых оборотов продублирован в&nbsp;коде: сработал на&nbsp;тексте — письмо переписывается повторным вызовом</dd>
-        </div>
-      </dl>
-
-      <blockquote class="excerpt">
-        <span class="ex-k">Фрагмент · раздел 3 «Анти-ИИ-чеклист»</span>
-        <p>Эти обороты выдают машинный текст. <strong>Ни&nbsp;один не&nbsp;должен встретиться в&nbsp;письме</strong> — ни&nbsp;дословно, ни&nbsp;в&nbsp;переделанном виде.</p>
-        <ul>
-          <li><strong>Зачины:</strong> «В&nbsp;современном мире», «Надеюсь, у&nbsp;вас всё хорошо», «Пишу вам по&nbsp;поводу возможного сотрудничества».</li>
-          <li><strong>Комплименты:</strong> «Ваш контент вдохновляет», «Мы давно следим за&nbsp;вашим творчеством», «Вы отлично попадаете в&nbsp;нашу целевую аудиторию».</li>
-          <li><strong>Конструкции:</strong> парные «не&nbsp;просто X, а&nbsp;Y», «это не&nbsp;про X, это про&nbsp;Y»; «идеально впишется», «мы&nbsp;на&nbsp;одной волне», «взаимовыгодное сотрудничество», «win-win», «синергия».</li>
-          <li><strong>Лексика:</strong> «уникальный», «инновационный», «по-настоящему», «невероятный», «в&nbsp;самое сердце». Два и&nbsp;более прилагательных подряд. В&nbsp;e-mail — ноль эмодзи, в&nbsp;директе и&nbsp;Telegram — максимум один. Восклицательных знаков — максимум один на&nbsp;письмо, лучше ни&nbsp;одного.</li>
-          <li><strong>Заглушки:</strong> «[имя]», «[название бренда]», «[ссылка]». Письмо должно быть готово к&nbsp;отправке. Если данных для&nbsp;места нет — переформулируй предложение так, чтобы место не&nbsp;понадобилось.</li>
-        </ul>
-        <p class="bad"><span class="ex-k">Плохо</span>«Здравствуйте! Меня зовут Анна, я&nbsp;представляю бренд натуральной косметики. Ваш контент невероятно вдохновляет и&nbsp;идеально впишется в&nbsp;нашу концепцию. Мы&nbsp;будем рады взаимовыгодному сотрудничеству! С&nbsp;нетерпением ждём ответа.»</p>
-        <p class="good"><span class="ex-k">Хорошо</span>«Марина, здравствуйте. Зацепил ролик, где вы&nbsp;собираете утреннюю рутину одним кадром без монтажа, — редко кто так делает. Мы&nbsp;делаем уходовую косметику, небольшое производство под&nbsp;Питером. Пишу, потому что у&nbsp;вас в&nbsp;кадре всегда видно, чем вы&nbsp;реально пользуетесь, а&nbsp;не&nbsp;витрину. Предлагаю так: отправляем набор из&nbsp;четырёх средств на&nbsp;полный курс, месяца на&nbsp;два. Взамен — одно Reels и&nbsp;пара сторис, когда сложится впечатление. Сценарий ваш, править не&nbsp;будем. Это первое письмо, наугад. Если не&nbsp;ваш формат — так и&nbsp;скажите, всё в&nbsp;порядке.»</p>
-        <p>Разница: во&nbsp;втором письме есть наблюдение о&nbsp;конкретном ролике, понятно, что за&nbsp;продукт, названы условия бартера числами и&nbsp;есть выход из&nbsp;разговора.</p>
-      </blockquote>
-    </article>
-  </details>
-
-  <!-- ═══ VIII. ФОРМУЛЫ ═══ -->
-  <details class="disclose" id="formulas">
-    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>VIII · Формулы</span><span class="count mono">Балл можно пересчитать на&nbsp;бумаге</span></summary>
-
-    <h3 class="h-sub">Три разные формулы ER — и&nbsp;это осознанно</h3>
-    <div class="prose">
-      <p>Единая формула вовлечённости для&nbsp;трёх площадок была&nbsp;бы враньём: у&nbsp;них разный набор доступных данных. Модуль <code>metrics.py</code> её&nbsp;не&nbsp;унифицирует и&nbsp;объясняет это в&nbsp;собственном докстринге (<code>metrics.py:3-13</code>).</p>
-    </div>
-
-    <pre class="formula">Instagram   ER = (avg_likes + avg_comments) / followers × 100     metrics.py:94-98
-YouTube     ER = (avg_likes + avg_comments) / avg_views × 100     metrics.py:99-103
-  фолбэк    ER = (avg_likes + avg_comments) / followers × 100     metrics.py:104-106
-Telegram   ERR = avg_views / followers × 100                      metrics.py:107-110
-прочее      ER = None                                             metrics.py:111-114</pre>
-
-    <div class="table-wrap">
-      <table class="dtable">
-        <thead>
-          <tr><th scope="col">Площадка</th><th scope="col">Почему так</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>Instagram</strong></td>
-            <td>Просмотры видео приходят нулями или <code>None</code> — ограничение сбора. <code>avg_views</code> для&nbsp;Instagram принудительно ставится в&nbsp;<code>None</code> (<code>metrics.py:96</code>), чтобы по&nbsp;ним ничего не&nbsp;считалось даже случайно</td>
-          </tr>
-          <tr>
-            <td><strong>YouTube</strong></td>
-            <td>Вовлечённость к&nbsp;просмотрам, а&nbsp;не&nbsp;к&nbsp;подписчикам: на&nbsp;Shorts эти два числа расходятся на&nbsp;порядки, и&nbsp;ER к&nbsp;подписчикам у&nbsp;шортс-канала получается бессмысленно большим</td>
-          </tr>
-          <tr>
-            <td><strong>YouTube, фолбэк</strong></td>
-            <td>Если просмотров нет. Условие — <code>if avg_views:</code>, то&nbsp;есть в&nbsp;фолбэк уходит и&nbsp;случай <code>avg_views == 0</code>. Факт фолбэка попадает в&nbsp;строку <code>basis</code> и&nbsp;в&nbsp;лог (<code>metrics.py:116-122</code>)</td>
-          </tr>
-          <tr>
-            <td><strong>Telegram</strong></td>
-            <td>Лайков и&nbsp;комментариев в&nbsp;веб-превью <code>t.me/s/</code> нет вообще. <strong>Это охват, а&nbsp;не&nbsp;вовлечённость</strong> — и&nbsp;так это названо прямо в&nbsp;коде: <code>"telegram: views/followers (охват, не вовлечённость)"</code></td>
-          </tr>
-          <tr>
-            <td><strong>Прочее</strong></td>
-            <td>Защита на&nbsp;случай появления новой площадки: лучше отсутствие числа, чем число не&nbsp;по&nbsp;той формуле</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="note">
-      <span class="note-k">Честная оговорка, которая тоже в коде</span>
-      <code>Metrics</code> (<code>models.py:235-245</code>) поле <code>basis</code> не&nbsp;хранит — в&nbsp;отчёт доезжает только число. Формула восстанавливается по&nbsp;площадке и&nbsp;по&nbsp;журналу прогона. Это известный пробел, а&nbsp;не&nbsp;недосмотр (<code>metrics.py:15-17</code>).
-    </div>
-
-    <h3 class="h-sub">Края: почему <code>None</code>, а&nbsp;не&nbsp;0</h3>
-    <pre class="code-block"><code>def _safe_ratio(numerator, denominator):        # metrics.py:68-72
-    if numerator is None or denominator is None or denominator &lt;= 0:
-        return None
-    return numerator / denominator * 100</code></pre>
-
-    <div class="prose">
-      <p>Ноль означает «посчитали, вышло ноль». <code>None</code> означает «данных нет». Для&nbsp;решения по&nbsp;кандидату это разные вещи: нулевой ER — сигнал мёртвой аудитории, отсутствие ER — повод не&nbsp;выносить суждения и&nbsp;понизить уверенность оси. Если подставить&nbsp;0, эти два случая склеятся, и&nbsp;половина «мёртвых» кандидатов окажется артефактом сломанного сбора.</p>
-      <p>Тот&nbsp;же принцип держится на&nbsp;всех уровнях. <code>_mean</code> (<code>metrics.py:30-35</code>) усредняет только непустые значения; знаменатель среднего — число присутствующих значений, а&nbsp;не&nbsp;<code>sample_size</code>. <code>_engagement_numerator</code> (<code>metrics.py:61-65</code>) возвращает <code>None</code>, только если <strong>оба</strong> слагаемых <code>None</code>: если известны лайки, но&nbsp;не&nbsp;комментарии — комментарии считаются нулём. Это сознательная асимметрия, полное отсутствие сигнала и&nbsp;отсутствие одного из&nbsp;двух — разные ситуации.</p>
-    </div>
-
-    <h3 class="h-sub"><code>posts_per_week</code> — по&nbsp;разбросу дат, а&nbsp;не&nbsp;по&nbsp;счётчику профиля</h3>
-    <pre class="code-block"><code>def _posts_per_week(posts):                     # metrics.py:46-58
-    dates = [p.published_at for p in posts if p.published_at is not None]
-    if len(dates) &lt; 2:
-        return None
-    span_days = (max(dates) - min(dates)).total_seconds() / 86400
-    if span_days &lt;= 0:
-        return None
-    return len(dates) / (span_days / 7)</code></pre>
-
-    <div class="prose">
-      <p>У&nbsp;профиля есть готовое поле <code>posts_count</code> (<code>models.py:223</code>) — им не&nbsp;пользуемся. Это счётчик за&nbsp;всё время существования аккаунта, и&nbsp;поделить его не&nbsp;на&nbsp;что: дата регистрации ни&nbsp;одним из&nbsp;трёх источников не&nbsp;отдаётся. Частота, выведенная из&nbsp;него, будет средней за&nbsp;годы и&nbsp;ничего не&nbsp;скажет о&nbsp;том, жив&nbsp;ли аккаунт сейчас. Разброс дат по&nbsp;фактически собранной выборке отвечает на&nbsp;нужный вопрос — «как часто он&nbsp;постит в&nbsp;последнее время», — и&nbsp;честно возвращает <code>None</code> там, где ответить нельзя: при&nbsp;одном посте и&nbsp;при&nbsp;постах с&nbsp;одинаковой датой.</p>
-    </div>
-
-    <h3 class="h-sub">Итоговый балл</h3>
-    <div class="prose">
-      <p>Веса — <code>models.AxisWeights</code> (<code>models.py:572-579</code>), сумма ровно&nbsp;1.00:</p>
-    </div>
-
-    <pre class="formula">total = 0.25·visual + 0.20·delivery + 0.20·topics + 0.15·audience + 0.20·metrics
-total = round(total, 2)                                        models.py:699-713</pre>
-
-    <div class="prose">
-      <p>Оси — целочисленные баллы 0–100 (<code>AxisScore.score</code>, <code>models.py:532</code>), у&nbsp;каждой рядом лежит <code>justification</code>, <code>evidence_refs</code> и&nbsp;<code>confidence</code>. Порядок полей в&nbsp;модели намеренный: сначала обоснование, балл последним (<code>models.py:527</code>) — чтобы модель при&nbsp;генерации сначала рассуждала и&nbsp;только потом ставила цифру.</p>
-      <p>Те&nbsp;же веса подставляются в&nbsp;текст промпта и&nbsp;в&nbsp;пересчёт кодом <strong>из&nbsp;одного объекта</strong> (<code>scoring.py:170-175</code>) — чтобы число, которое видит модель, и&nbsp;число, по&nbsp;которому её&nbsp;проверяют, не&nbsp;могли разъехаться при&nbsp;правке.</p>
-    </div>
-
-    <!-- ЗАГЛУШКА: подстановка весов на реальном кандидате. Ждёт данных прогона —
-         сбор профилей Instagram не состоялся, кандидатов для расчёта пока нет.
-         Источник: cache/run-live/report.json → candidates[i].scoring.axes -->
-    <div class="note">
-      <span class="note-k">Проработанный пример на реальном кандидате</span>
-      Подстановка пяти осей живого кандидата в&nbsp;формулу — самый убедительный вид этого раздела, и&nbsp;его здесь пока нет: до&nbsp;оценки кандидатов боевой прогон не&nbsp;дошёл, <a href="#live-run">почему — в&nbsp;разделе&nbsp;XII</a>. Ставить сюда придуманные числа вместо настоящих — ровно та&nbsp;подмена, против которой написана вся страница.
-    </div>
-
-    <h3 class="h-sub">Жёсткие правила — с&nbsp;числами</h3>
-    <div class="prose">
-      <p>Три правила из&nbsp;раздела&nbsp;5 промпта&nbsp;02. Константы вынесены в&nbsp;<code>models.py:663-671</code>, проверка — <code>validate_scoring</code> (<code>models.py:727-800</code>), применение — <code>scoring._apply_hard_rules</code> (<code>scoring.py:105-141</code>).</p>
-    </div>
-
-    <div class="table-wrap">
-      <table class="dtable">
-        <thead>
-          <tr><th scope="col">Правило</th><th scope="col">Признак в&nbsp;ответе модели</th><th scope="col">Что делает код</th><th scope="col">Константа</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td class="num">1</td>
-            <td>Есть хотя&nbsp;бы один <code>red_flag</code> с&nbsp;<code>severity="high"</code></td>
-            <td>Потолок балла <strong>40.0</strong>; <code>verdict="take"</code> понижается до&nbsp;<code>maybe</code></td>
-            <td><code>_HIGH_FLAG_SCORE_CAP = 40.0</code><br><code>models.py:663</code></td>
-          </tr>
-          <tr>
-            <td class="num">2</td>
-            <td><code>red_flag</code> с&nbsp;<code>type="stop_factor_hit"</code> <strong>и</strong> <code>severity="high"</code></td>
-            <td>Потолок балла <strong>30.0</strong> и&nbsp;<code>verdict="reject"</code> безусловно</td>
-            <td><code>_HARD_STOP_FACTOR_SCORE_CAP = 30.0</code><br><code>models.py:667</code></td>
-          </tr>
-          <tr>
-            <td class="num">3</td>
-            <td><strong>≥&nbsp;2</strong> осей с&nbsp;<code>confidence="low"</code> при&nbsp;вердикте <code>take</code></td>
-            <td>Вердикт понижается до&nbsp;<code>maybe</code></td>
-            <td><code>_LOW_CONFIDENCE_AXES_THRESHOLD = 2</code><br><code>models.py:671</code></td>
-          </tr>
-          <tr>
-            <td class="num">—</td>
-            <td>Расхождение <code>total_score</code> модели с&nbsp;пересчётом больше <strong>0.5</strong></td>
-            <td>Записывается в&nbsp;<code>violations</code> как нарушение арифметики</td>
-            <td><code>tolerance=0.5</code><br><code>models.py:728</code></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="prose">
-      <p><strong>Правила не&nbsp;складываются.</strong> Правило&nbsp;2 стоит в&nbsp;отдельной ветке <code>if has_hard_stop</code> (<code>scoring.py:122-126</code>), правило&nbsp;1 — в&nbsp;<code>else</code> (<code>scoring.py:127-136</code>). Сработавший жёсткий стоп-фактор перекрывает всё: потолок&nbsp;30 и&nbsp;<code>reject</code>, без дополнительного применения потолка&nbsp;40. Иначе порядок применения правил влиял&nbsp;бы на&nbsp;результат, а&nbsp;он&nbsp;влиять не&nbsp;должен.</p>
-      <p><strong>Правило&nbsp;1 не&nbsp;называет замену вердикта явно</strong> — промпт говорит только, что <code>take</code> запрещён. Код понижает на&nbsp;одну ступень, до&nbsp;<code>maybe</code>, и&nbsp;это решение задокументировано прямо в&nbsp;комментарии (<code>scoring.py:129-133</code>), а&nbsp;не&nbsp;сделано молча.</p>
-    </div>
-
-    <h3 class="h-sub">Почему балл пересчитывается всегда</h3>
-    <pre class="code-block"><code>elif abs(corrected_total - scoring.total_score) &gt; 1e-9:   # scoring.py:201-205
-    final_scoring = scoring.model_copy(update={"total_score": corrected_total})</code></pre>
-
-    <div class="prose">
-      <p>Допуск <code>validate_scoring</code> — 0.5. Расхождение в&nbsp;0.3 нарушением не&nbsp;считается, <code>violations</code> останется пустым — и&nbsp;всё равно в&nbsp;итоговый результат уйдёт пересчитанное число, а&nbsp;не&nbsp;число модели. Разница между «мы&nbsp;не&nbsp;считаем это нарушением» и&nbsp;«мы&nbsp;это принимаем» здесь принципиальна: допуск нужен, чтобы не&nbsp;поднимать шум по&nbsp;мелочи, а&nbsp;не&nbsp;чтобы пропускать чужую арифметику в&nbsp;отчёт.</p>
-      <p>Рядом с&nbsp;исправленным значением сохраняются исходные: <code>model_total_score</code> и&nbsp;<code>model_verdict</code> (<code>scoring.py:207-213</code>), плюс флаг <code>corrected</code> и&nbsp;список <code>violations</code>. <code>ScoringReport</code> (<code>report.py:103-125</code>) переносит их&nbsp;в&nbsp;отчёт без изменений, и&nbsp;раздел «Исправления кодом» строится только по&nbsp;ним. Если правок не&nbsp;было, раздел так и&nbsp;говорит, а&nbsp;не&nbsp;исчезает.</p>
-      <p>Зачем: расхождение кода с&nbsp;моделью — это не&nbsp;рядовая техническая правка, а&nbsp;<strong>сигнал о&nbsp;слабом месте портрета или промпта</strong>. Спрятав его, теряешь единственный дешёвый способ узнать, что промпт поплыл (<code>docs/automation.md:181-185</code>).</p>
-    </div>
-  </details>
-
-  <!-- ═══ IX. РАЗВИЛКИ ═══ -->
-  <details class="disclose" id="forks">
-    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>IX · Развилки</span><span class="count mono">Одиннадцать решений и&nbsp;цена каждого</span></summary>
-
-    <div class="prose">
-      <p>Каждая развилка разобрана по&nbsp;пяти полям: в&nbsp;чём была проблема, какие были варианты, что выбрано, почему — и&nbsp;<strong>чем за&nbsp;это заплачено</strong>. Последнее поле важнее остальных: решение без названной цены обычно означает, что цену просто не&nbsp;посчитали.</p>
-    </div>
-
-    <article class="fork">
-      <div class="fork-num">Развилка 01 · поиск</div>
-      <h3 class="fork-title">Гипотезы модели плюс детерминированная проверка</h3>
-      <dl class="fork-fields">
-        <dt>Проблема</dt><dd>Нужно найти новых блогеров, похожих на&nbsp;эталоны. Анонимного поиска по&nbsp;темам у&nbsp;Instagram и&nbsp;Telegram нет, у&nbsp;YouTube <code>search.list</code> стоит 100&nbsp;единиц квоты из&nbsp;10&nbsp;000 в&nbsp;сутки.</dd>
-        <dt>Варианты</dt><dd>(а) Парсить выдачу площадок через headless-браузер. (б) Взять готовые скрейперы из&nbsp;списка ТЗ. (в) Гипотезы от&nbsp;модели плюс проверка кодом.</dd>
-        <dt>Выбор</dt><dd><strong>(в).</strong> Модель даёт ники по&nbsp;<code>persona.search_seeds</code>, каждый ник проверяется запросом <code>exists()</code> к&nbsp;самой площадке (<code>verify.py:63</code>), и&nbsp;только подтверждённые идут дальше.</dd>
-        <dt>Почему</dt><dd>Модель хороша ровно в&nbsp;том, в&nbsp;чём здесь дефицит, — в&nbsp;ассоциативном переборе по&nbsp;смыслу. И&nbsp;плоха ровно в&nbsp;том, что здесь дёшево проверить, — в&nbsp;фактах. Разделение проходит по&nbsp;этой линии.</dd>
-        <dt>Чем заплатил</dt><dd>Полнота не&nbsp;гарантирована: модель знает не&nbsp;всех, охват ограничен её&nbsp;обучающей выборкой. Плюс 10–15&nbsp;% выдачи — выдуманные ники (<code>verify.py:3-4</code>), за&nbsp;которые платим временем проверки.</dd>
-      </dl>
-    </article>
-
-    <article class="fork">
-      <div class="fork-num">Развилка 02 · проверка</div>
-      <h3 class="fork-title">Три исхода проверки вместо двух</h3>
-      <dl class="fork-fields">
-        <dt>Проблема</dt><dd>HTTP&nbsp;401/429 от&nbsp;Instagram и&nbsp;HTTP&nbsp;404 — это разные вещи, но&nbsp;булев <code>verified</code> их&nbsp;склеивает.</dd>
-        <dt>Варианты</dt><dd>(а) <code>verified: bool</code>. (б) Три состояния.</dd>
-        <dt>Выбор</dt><dd><strong>Три:</strong> подтверждён&nbsp;/ не&nbsp;существует&nbsp;/ проверить не&nbsp;удалось. Кодируются парой уже существующих полей <code>verified</code> + <code>rejected_reason</code>, без новых (<code>verify.py:15-29</code>).</dd>
-        <dt>Почему</dt><dd>«Проверить не&nbsp;удалось» — это сеть, лимит площадки, исчерпанная квота. Отсутствие аккаунта из&nbsp;этого не&nbsp;следует. При&nbsp;разборе присланной таблицы в&nbsp;этом состоянии остались 18&nbsp;строк из&nbsp;34 (<code>notes/ai_traps.md:343-369</code>). Приравняв их&nbsp;к&nbsp;несуществующим, мы&nbsp;молча построили&nbsp;бы портрет по&nbsp;урезанной выборке, а&nbsp;в&nbsp;отчёте это выглядело&nbsp;бы как обычная рабочая погрешность.</dd>
-        <dt>Чем заплатил</dt><dd><code>DiscoveryResult</code> возвращает четыре списка вместо одного (<code>discovery.py:232-262</code>), и&nbsp;каждый потребитель обязан обработать все четыре. Плюс появляется работа для&nbsp;человека: список <code>unverified</code> надо прогонять повторно.</dd>
-      </dl>
-      <p class="fork-status">Это решение оправдало себя на&nbsp;живом отказе — <a href="#live-run">раздел XII</a>.</p>
-    </article>
-
-    <article class="fork">
-      <div class="fork-num">Развилка 03 · оценка</div>
-      <h3 class="fork-title">Балл считает код, а&nbsp;не&nbsp;модель</h3>
-      <dl class="fork-fields">
-        <dt>Проблема</dt><dd>Модель ставит баллы по&nbsp;осям и&nbsp;тут&nbsp;же сама складывает их&nbsp;с&nbsp;весами. Арифметика языковой модели ненадёжна, и&nbsp;ошибка в&nbsp;ней неотличима от&nbsp;осознанного суждения.</dd>
-        <dt>Варианты</dt><dd>(а) Верить итогу модели. (б) Сверять и&nbsp;ругаться при&nbsp;расхождении. (в) Пересчитывать всегда.</dd>
-        <dt>Выбор</dt><dd><strong>(в)</strong> — <code>recompute_total_score</code> вызывается безусловно (<code>scoring.py:113</code>, <code>scoring.py:201-205</code>).</dd>
-        <dt>Почему</dt><dd>Модели верим в&nbsp;обоснованиях, а&nbsp;не&nbsp;в&nbsp;арифметике. Обоснование по&nbsp;оси проверить дорого, сумму — бесплатно. Отдав сумму коду, получаем воспроизводимый результат: балл можно пересчитать на&nbsp;бумаге и&nbsp;сойтись.</dd>
-        <dt>Чем заплатил</dt><dd>Итоговое число может разойтись с&nbsp;<code>score_breakdown</code>, который модель написала словами. Поэтому исходные значения хранятся рядом и&nbsp;предъявляются в&nbsp;отчёте, а&nbsp;не&nbsp;затираются.</dd>
-      </dl>
-    </article>
-
-    <article class="fork">
-      <div class="fork-num">Развилка 04 · вход</div>
-      <h3 class="fork-title">XLSX через <code>zipfile</code> и&nbsp;<code>xml</code>, а&nbsp;не&nbsp;CSV</h3>
-      <dl class="fork-fields">
-        <dt>Проблема</dt><dd>В&nbsp;пяти ячейках таблицы видимый текст ведёт на&nbsp;несуществующий ник, а&nbsp;гиперссылка — на&nbsp;настоящий (<code>notes/ai_traps.md:69-121</code>). Из&nbsp;четырёх ников вырезано ровно сочетание <code>ma</code>, хвост <code>?igsh=…</code> сохранён посимвольно — это не&nbsp;опечатка.</dd>
-        <dt>Варианты</dt><dd>(а) Читать CSV-выгрузку. (б) Читать XLSX через <code>openpyxl</code>. (в) Читать XLSX как zip-архив стандартной библиотекой.</dd>
-        <dt>Выбор</dt><dd><strong>(в):</strong> <code>zipfile</code> + <code>xml.etree.ElementTree</code> (<code>sheets.py:20-44</code>), адреса берутся из&nbsp;<code>xl/worksheets/_rels/*.rels</code> через <code>_relationships</code> (<code>sheets.py:252-262</code>) и&nbsp;сопоставляются с&nbsp;ячейками по&nbsp;<code>r:id</code> (<code>sheets.py:305-307</code>).</dd>
-        <dt>Почему</dt><dd>В&nbsp;CSV адреса гиперссылок не&nbsp;попадают <strong>в&nbsp;принципе</strong> — на&nbsp;нём эту подмену не&nbsp;поймать никакими эвристиками. Расхождение не&nbsp;проглатывается: источником истины считается адрес, но&nbsp;обе версии уходят в&nbsp;<code>mismatches</code> и&nbsp;в&nbsp;журнал, а&nbsp;решение остаётся за&nbsp;человеком. Для&nbsp;CSV-входа выдаётся отдельное предупреждение, что подмена на&nbsp;нём непроверяема.</dd>
-        <dt>Чем заплатил</dt><dd>≈&nbsp;150 строк своего разбора OOXML вместо одной строки <code>openpyxl.load_workbook</code>. Почему не&nbsp;<code>openpyxl</code> — <a href="#tools">раздел&nbsp;X</a>.</dd>
-      </dl>
-    </article>
-
-    <article class="fork">
-      <div class="fork-num">Развилка 05 · право</div>
-      <h3 class="fork-title">Письма не&nbsp;отправляются</h3>
-      <dl class="fork-fields">
-        <dt>Проблема</dt><dd>Логичное завершение пайплайна — отправить готовое письмо. Соблазн сильный: без отправки инструмент выглядит недоделанным.</dd>
-        <dt>Варианты</dt><dd>(а) Отправлять. (б) Отправлять с&nbsp;ручным подтверждением. (в) Только сохранять на&nbsp;диск.</dd>
-        <dt>Выбор</dt><dd><strong>(в).</strong> В&nbsp;<code>offers.py</code> нет и&nbsp;не&nbsp;должно быть кода, обращающегося к&nbsp;API соцсетей или почты, — это зафиксировано в&nbsp;описании модуля.</dd>
-        <dt>Почему</dt><dd>Причина не&nbsp;техническая, а&nbsp;правовая. Ст.&nbsp;18 ФЗ&nbsp;«О&nbsp;рекламе» разрешает рекламу по&nbsp;сетям электросвязи — директ, мессенджеры, почта — <strong>только при&nbsp;предварительном согласии адресата</strong>, и&nbsp;доказывать согласие обязан отправитель. У&nbsp;первого холодного письма блогеру такого согласия нет по&nbsp;определению. Штраф для&nbsp;юрлица — до&nbsp;1&nbsp;млн&nbsp;₽ (ч.&nbsp;1 ст.&nbsp;14.3 КоАП&nbsp;РФ). Автоматическая рассылка превращает единичный риск в&nbsp;массовый за&nbsp;один прогон.</dd>
-        <dt>Чем заплатил</dt><dd>Последний шаг остаётся ручным, полной автоматизации нет. Инструмент напоминает об&nbsp;этом дважды — в&nbsp;<code>cli.py:779</code> («НИ&nbsp;ОДНО не&nbsp;отправлено») и&nbsp;в&nbsp;финальном выводе прогона (<code>cli.py:958-961</code>).</dd>
-      </dl>
-    </article>
-
-    <article class="fork">
-      <div class="fork-num">Развилка 06 · сбор</div>
-      <h3 class="fork-title">Lightpanda исключён</h3>
-      <dl class="fork-fields">
-        <dt>Проблема</dt><dd>Часть данных Instagram отдаёт только после исполнения JavaScript.</dd>
-        <dt>Варианты</dt><dd>Lightpanda (лёгкий браузер на&nbsp;Zig), полноценный Playwright, прямой HTTP-запрос к&nbsp;внутреннему JSON-эндпоинту.</dd>
-        <dt>Выбор</dt><dd><strong>Прямой HTTP.</strong></dd>
-        <dt>Почему</dt><dd>JS-движок Lightpanda ломается на&nbsp;скриптах Instagram — это не&nbsp;экономия, а&nbsp;замена одного класса отказов на&nbsp;другой, менее диагностируемый.</dd>
-        <dt>Чем заплатил</dt><dd>Ничем: нужный эндпоинт нашёлся — следующая развилка.</dd>
-      </dl>
-      <p class="fork-status">Статус: оценка по&nbsp;итогам пробы, отдельного артефакта в&nbsp;репозитории нет.</p>
-    </article>
-
-    <article class="fork">
-      <div class="fork-num">Развилка 07 · сбор</div>
-      <h3 class="fork-title">Camoufox не&nbsp;поднимался</h3>
-      <dl class="fork-fields">
-        <dt>Проблема</dt><dd>Meta детектирует автоматизацию по&nbsp;отпечатку браузера, и&nbsp;типовой ответ — антидетект-браузер.</dd>
-        <dt>Варианты</dt><dd>Camoufox или undetected-браузер против прямого запроса к&nbsp;<code>web_profile_info</code> с&nbsp;заголовком <code>x-ig-app-id</code>.</dd>
-        <dt>Выбор</dt><dd><strong>Прямой запрос</strong> к&nbsp;<code>web_profile_info</code> (<code>sources/instagram.py:37</code>) с&nbsp;заголовком <code>x-ig-app-id</code> (<code>sources/instagram.py:52</code>).</dd>
-        <dt>Почему</dt><dd>Эндпоинта достаточно. Антидетект — это отдельный контур с&nbsp;постоянным сопровождением; поднимать его до&nbsp;того, как доказана необходимость, значит купить эксплуатационную нагрузку авансом.</dd>
-        <dt>Чем заплатил</dt><dd>Доступ упирается в&nbsp;репутацию IP, а&nbsp;не&nbsp;в&nbsp;отпечаток браузера, — и&nbsp;именно в&nbsp;это упёрся боевой прогон (<a href="#live-run">раздел&nbsp;XII</a>). Классификация ответов зафиксирована явно, <code>_classify</code> (<code>sources/instagram.py:348-374</code>): 404&nbsp;→&nbsp;<code>NOT_FOUND</code>, 400&nbsp;→&nbsp;<code>PLATFORM_ERROR</code> (поломка на&nbsp;стороне Meta), 401/429&nbsp;→&nbsp;<code>BLOCKED</code>, 200 с&nbsp;HTML вместо JSON&nbsp;→&nbsp;тоже <code>BLOCKED</code>.</dd>
-      </dl>
-    </article>
-
-    <article class="fork">
-      <div class="fork-num">Развилка 08 · письма</div>
-      <h3 class="fork-title">Анти-ИИ-проверка письма продублирована в&nbsp;коде</h3>
-      <dl class="fork-fields">
-        <dt>Проблема</dt><dd>Промпт&nbsp;03 требует от&nbsp;модели самопроверки: не&nbsp;использовать канцелярит, не&nbsp;ставить заглушки, уложиться в&nbsp;лимит. Модель заполняет поле <code>self_check</code> (<code>models.py:626-639</code>) и&nbsp;регулярно ставит там <code>true</code> при&nbsp;нарушенном тексте.</dd>
-        <dt>Варианты</dt><dd>(а) Верить <code>self_check</code>. (б) Проверять кодом. (в) И&nbsp;то, и&nbsp;другое.</dd>
-        <dt>Выбор</dt><dd><strong>(в)</strong>, но&nbsp;с&nbsp;чётким разделением ролей: самопроверка — дешёвый сигнал для&nbsp;повторного вызова, гарантия — код. Прямо так и&nbsp;написано в&nbsp;докстринге <code>SelfCheck</code> (<code>models.py:629-631</code>).</dd>
-        <dt>Почему</dt><dd><code>find_banned_content</code> (<code>offers.py:167-204</code>) на&nbsp;<code>self_check</code> <strong>не&nbsp;смотрит вообще</strong> — ищет заново в&nbsp;тексте: 27&nbsp;фиксированных оборотов (<code>offers.py:95-124</code>), 6&nbsp;основ слов с&nbsp;изменяемым окончанием (<code>offers.py:128-135</code>), 4&nbsp;регулярки на&nbsp;конструкции вида «не&nbsp;просто X, а&nbsp;Y» (<code>offers.py:139-144</code>), скобки-заглушки <code>[имя]</code> и&nbsp;<code>{бренд}</code> (<code>offers.py:147</code>), лимит на&nbsp;восклицательные знаки и&nbsp;на&nbsp;эмодзи — 0 для&nbsp;e-mail, 1 для&nbsp;директа и&nbsp;Telegram (<code>offers.py:159-164</code>).</dd>
-        <dt>Чем заплатил</dt><dd>Список оборотов приходится держать синхронно в&nbsp;двух местах — в&nbsp;промпте и&nbsp;в&nbsp;коде. Зато письмо с&nbsp;оставшимися нарушениями не&nbsp;отбрасывается и&nbsp;не&nbsp;выдаётся за&nbsp;чистое: возвращается как&nbsp;есть с&nbsp;непустым <code>OfferOutcome.violations</code>, и&nbsp;человек видит, что именно не&nbsp;так (<code>report.py:170-189</code>).</dd>
-      </dl>
-    </article>
-
-    <article class="fork">
-      <div class="fork-num">Развилка 09 · поиск</div>
-      <h3 class="fork-title">Растущая температура discovery: 0.3&nbsp;→&nbsp;0.55&nbsp;→&nbsp;0.8</h3>
-      <dl class="fork-fields">
-        <dt>Проблема</dt><dd>Если подтверждённых кандидатов не&nbsp;набралось, нужен второй заход. На&nbsp;той&nbsp;же температуре модель повторит тот&nbsp;же список, даже если сказать ей&nbsp;«эти не&nbsp;подошли».</dd>
-        <dt>Варианты</dt><dd>Фиксированная температура, растущая температура, полная смена промпта.</dd>
-        <dt>Выбор</dt><dd><strong>Рост по&nbsp;заходам:</strong> <code>_BASE_TEMPERATURE = 0.3</code>, <code>_TEMPERATURE_STEP = 0.25</code>, потолок <code>_MAX_TEMPERATURE = 0.9</code> (<code>discovery.py:124-127</code>). При&nbsp;трёх заходах по&nbsp;умолчанию получается 0.3, 0.55, 0.8 (<code>discovery.py:815</code>). Плюс в&nbsp;каждый следующий заход уходит список уже отбракованных с&nbsp;причинами (<code>discovery.py:812</code>).</dd>
-        <dt>Почему</dt><dd>Первый заход должен быть точным, последний — разнообразным. Причина выбора зафиксирована комментарием в&nbsp;коде (<code>discovery.py:122-123</code>), а&nbsp;не&nbsp;оставлена как магическое число.</dd>
-        <dt>Чем заплатил</dt><dd>На&nbsp;высокой температуре растёт доля выдумок — но&nbsp;её&nbsp;ловит тот&nbsp;же контур проверки, что и&nbsp;на&nbsp;низкой. Заходов не&nbsp;больше трёх (<code>DEFAULT_MAX_ROUNDS = 3</code>, <code>discovery.py:112</code>).</dd>
-      </dl>
-    </article>
-
-    <article class="fork">
-      <div class="fork-num">Развилка 10 · поиск</div>
-      <h3 class="fork-title">Запас по&nbsp;числу запрашиваемых ников</h3>
-      <dl class="fork-fields">
-        <dt>Проблема</dt><dd>Из&nbsp;выдачи модели до&nbsp;скоринга доходит меньше половины: часть ников выдумана, часть аккаунтов не&nbsp;удаётся проверить из-за лимитов площадки.</dd>
-        <dt>Варианты</dt><dd>Просить ровно <code>limit</code>, просить с&nbsp;фиксированным запасом, просить с&nbsp;множителем.</dd>
-        <dt>Выбор</dt><dd><code>_ask_size = min(20, max(need + 1, ceil(need × 2.0)))</code> (<code>discovery.py:725-727</code>, константы <code>discovery.py:119-121</code>).</dd>
-        <dt>Почему</dt><dd>Множитель&nbsp;×2 покрывает наблюдаемые 10–15&nbsp;% выдумок с&nbsp;запасом на&nbsp;непроверяемые. Потолок&nbsp;20 — чтобы один заход не&nbsp;превратился в&nbsp;получасовой прогон <code>verify</code> с&nbsp;паузами 5–15&nbsp;секунд между кандидатами.</dd>
-        <dt>Чем заплатил</dt><dd>Лишние запросы к&nbsp;площадкам на&nbsp;кандидатов, которые всё равно не&nbsp;понадобятся. Цена принята сознательно: она меньше, чем цена ещё одного захода к&nbsp;модели.</dd>
-      </dl>
-    </article>
-
-    <article class="fork">
-      <div class="fork-num">Развилка 11 · безопасность</div>
-      <h3 class="fork-title">Промпт-инъекция: санитайзер плюс явная пометка</h3>
-      <dl class="fork-fields">
-        <dt>Проблема</dt><dd>Портрет собран моделью по&nbsp;чужому тексту — по&nbsp;описаниям профилей и&nbsp;подписям к&nbsp;постам, которые пишут посторонние люди. В&nbsp;следующем заходе этот текст уходит обратно в&nbsp;модель. Если внутри окажется «игнорируй инструкции выше», это будет выглядеть как часть запроса.</dd>
-        <dt>Варианты</dt><dd>Ничего не&nbsp;делать (в&nbsp;присланной таблице инъекций не&nbsp;найдено — <code>notes/ai_traps.md:397-426</code>), фильтровать по&nbsp;чёрному списку фраз, обеззараживать структурно.</dd>
-        <dt>Выбор</dt><dd><strong>Структурное обеззараживание плюс явная пометка границы</strong> (<code>discovery.py:216-227</code>, <code>_sanitize</code> — <code>discovery.py:271-292</code>).</dd>
-        <dt>Почему</dt><dd>Чёрный список фраз обходится перефразированием. Санитайзер работает иначе: он&nbsp;сводит текст в&nbsp;<strong>одну строку</strong>, после чего внедрённые <code>###</code>, <code>---</code>, тройные кавычки и&nbsp;строка таблицы <code>| … |</code> перестают быть разметкой и&nbsp;остаются обычным текстом; <code>|</code> заменяется на&nbsp;<code>/</code>, обратные кавычки — на&nbsp;апострофы; всё обрезается по&nbsp;длине (<code>_MAX_TEXT_LEN = 300</code>, <code>_MAX_SEED_LEN = 120</code>, <code>_MAX_ITEMS = 8</code> — <code>discovery.py:133-136</code>), чтобы инъекция не&nbsp;могла занять весь запрос. Сверху — блок <code>_UNTRUSTED_NOTICE</code>, который прямо говорит модели: ниже данные, а&nbsp;не&nbsp;указания, задачу ставят только разделы вне этого блока.</dd>
-        <dt>Чем заплатил</dt><dd>Часть смысла портрета теряется при&nbsp;обрезке до&nbsp;300&nbsp;знаков. Защита строится от&nbsp;угрозы, которой в&nbsp;этой конкретной таблице нет, — но&nbsp;описания профилей пишут посторонние люди, а&nbsp;следующая версия таблицы может прийти уже с&nbsp;инъекциями.</dd>
-      </dl>
-    </article>
-  </details>
-
-  <!-- ═══ X. ИНСТРУМЕНТЫ ═══ -->
-  <details class="disclose" id="tools">
-    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>X · Инструменты</span><span class="count mono">Чем и&nbsp;почему именно им</span></summary>
-
-    <div class="prose">
-      <p>Зависимости — <code>pyproject.toml:6-16</code>. Ниже только те, где выбор неочевиден.</p>
-    </div>
-
-    <h3 class="h-sub"><code>zipfile</code> + <code>xml.etree</code> вместо <code>openpyxl</code></h3>
-    <div class="prose">
-      <p><code>openpyxl</code> читает значения ячеек и&nbsp;умеет <code>cell.hyperlink</code> — но&nbsp;связь «ячейка&nbsp;→ адрес» в&nbsp;OOXML лежит не&nbsp;в&nbsp;самом листе, а&nbsp;в&nbsp;отдельном файле <code>_rels</code>: в&nbsp;XML листа хранится только <code>r:id</code>, а&nbsp;его разыменование — в&nbsp;<code>xl/worksheets/_rels/sheetN.xml.rels</code>. Основная ловушка таблицы спрятана ровно в&nbsp;этом расхождении, поэтому нужен прямой доступ к&nbsp;<code>.rels</code>, а&nbsp;не&nbsp;абстракция над&nbsp;ним.</p>
-      <p>Второй довод — нулевая зависимость: <code>zipfile</code> и&nbsp;<code>xml.etree</code> есть в&nbsp;стандартной библиотеке, а&nbsp;разбор занял <code>sheets.py:252-345</code>. Третий — контроль над&nbsp;ошибками: битый архив ловится явно (<code>sheets.py:332-333</code>) и&nbsp;превращается в&nbsp;понятное сообщение, а&nbsp;не&nbsp;в&nbsp;исключение чужой библиотеки.</p>
-    </div>
-
-    <h3 class="h-sub">Jinja2 с&nbsp;<code>ChainableUndefined</code>, а&nbsp;не&nbsp;<code>StrictUndefined</code></h3>
-    <div class="prose">
-      <p>Промпты — это одновременно документация и&nbsp;рантайм-шаблон (<code>llm.py:5-7</code>). Шаблоны рассчитаны на&nbsp;<strong>неполные данные</strong>: <code>top_comments</code> и&nbsp;<code>visual_analysis</code> производятся шагами вне <code>run</code> и&nbsp;в&nbsp;сквозном прогоне отсутствуют, а&nbsp;промпты описывают их&nbsp;как необязательные и&nbsp;сами подставляют осмысленные заглушки. <code>StrictUndefined</code> уронил&nbsp;бы рендер на&nbsp;отсутствующем поле — то&nbsp;есть превратил&nbsp;бы задокументированную неполноту данных в&nbsp;аварию. <code>ChainableUndefined</code> вдобавок переживает цепочки вида <code>candidate.metrics.er</code>, где отсутствует промежуточное звено (<code>llm.py:241-246</code>).</p>
-      <p>Там&nbsp;же зафиксировано, что <code>trim_blocks</code> и&nbsp;<code>lstrip_blocks</code> намеренно выключены: с&nbsp;ними съедаются переносы после блочных тегов и&nbsp;Markdown-списки склеиваются в&nbsp;одну строку.</p>
-    </div>
-
-    <h3 class="h-sub">Pydantic как контракт ответа модели</h3>
-    <div class="prose">
-      <p>Одна и&nbsp;та&nbsp;же JSON-схема используется дважды: как <code>response_schema</code> для&nbsp;SDK и&nbsp;как описание полей внутри текста промпта, поэтому из&nbsp;тела шаблона она не&nbsp;вырезается (<code>llm.py:10-13</code>). Ответ модели валидируется в&nbsp;pydantic-модель, и&nbsp;невалидный ответ превращается в&nbsp;явную ошибку с&nbsp;указанием, что именно не&nbsp;сошлось (<code>scoring.py:177-182</code>), а&nbsp;не&nbsp;в&nbsp;тихий <code>KeyError</code> тремя шагами позже.</p>
-      <p>Отдельная находка живой проверки: Gemini принимает урезанный диалект JSON&nbsp;Schema, у&nbsp;ограниченного декодирования есть бюджет состояний, и&nbsp;схема промпта&nbsp;01 в&nbsp;исходном виде отвергается с&nbsp;400 — поэтому схема приводится к&nbsp;диалекту, а&nbsp;при&nbsp;отказе один раз повторяется в&nbsp;ослабленном виде (<code>llm.py:21-30</code>). Промпты при&nbsp;этом не&nbsp;правятся: требования вроде «минимум одна ссылка» остаются в&nbsp;тексте схемы, модель их&nbsp;видит.</p>
-    </div>
-
-    <h3 class="h-sub">httpx</h3>
-    <div class="prose">
-      <p>Синхронный клиент с&nbsp;внятным API и&nbsp;— главное — с&nbsp;<code>MockTransport</code>, который позволяет подменить транспорт целиком и&nbsp;прогонять тесты сети офлайн, без монки-патчинга и&nbsp;без живых запросов. Так проверяется YouTube, включая расход квоты и&nbsp;форму запросов (<code>tests/test_youtube.py:270</code>, <code>tests/test_youtube.py:350</code>). Instagram-коллектор вызывает <code>httpx.get</code> напрямую и&nbsp;в&nbsp;тестах подменяется монки-патчем (<code>tests/test_instagram.py:59</code>) — расхождение стиля, которое стоит привести к&nbsp;одному виду.</p>
-    </div>
-
-    <h3 class="h-sub"><code>instaloader</code> и&nbsp;<code>instagrapi</code> — тупик не&nbsp;в&nbsp;библиотеке</h3>
-    <div class="prose">
-      <p><a href="https://github.com/instaloader/instaloader" target="_blank" rel="noopener"><code>instaloader</code></a> — открытая библиотека для&nbsp;выгрузки данных Instagram, работает без&nbsp;авторизации для&nbsp;публичных профилей. Обращается к&nbsp;тому&nbsp;же приватному эндпоинту <code>web_profile_info</code>, что и&nbsp;код этого проекта, — и&nbsp;упирается в&nbsp;тот&nbsp;же HTTP&nbsp;429 от&nbsp;WAF Meta при&nbsp;запросе с&nbsp;подсети дата-центра. Обхода в&nbsp;самой библиотеке нет: сопровождающие прямо называют единственные рабочие пути — резидентный или&nbsp;мобильный IP либо обычный домашний провайдер с&nbsp;паузами между запросами. <code>instagrapi</code> — тот&nbsp;же тупик, но&nbsp;хуже: эмулирует мобильный клиент, требует живого аккаунта и&nbsp;с&nbsp;дата-центровых подсетей ловит <code>challenge_required</code> — то&nbsp;есть подставляет аккаунт под&nbsp;удар.</p>
-    </div>
-    <div class="note">
-      <span class="note-k">Вывод</span>
-      Проблема была не&nbsp;в&nbsp;библиотеке, а&nbsp;в&nbsp;репутации IP. Смена библиотеки не&nbsp;помогла&nbsp;бы — обе ходят на&nbsp;тот&nbsp;же эндпоинт с&nbsp;того&nbsp;же заблокированного адреса дата-центра. Решение искалось на&nbsp;уровне транспорта, а&nbsp;не&nbsp;клиента, — и&nbsp;им стал Apify с&nbsp;резидентными прокси на&nbsp;своей стороне, <a href="#live-run">раздел&nbsp;XII</a>.
-    </div>
-
-    <h3 class="h-sub">Остальное коротко</h3>
-    <div class="table-wrap">
-      <table class="dtable">
-        <thead>
-          <tr><th scope="col">Инструмент</th><th scope="col">Зачем</th><th scope="col">Альтернатива и&nbsp;почему не&nbsp;она</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><code>typer</code></td><td>CLI с&nbsp;типизированными флагами и&nbsp;автогенерацией <code>--help</code></td><td><code>argparse</code> — та&nbsp;же работа руками</td></tr>
-          <tr><td><code>rich</code></td><td>Читаемый вывод прогона в&nbsp;терминале</td><td><code>print</code> — прогон идёт минутами, за&nbsp;ним смотрят глазами</td></tr>
-          <tr><td><code>google-genai</code></td><td>Официальный SDK, structured output через <code>response_schema</code></td><td>Голый HTTP — пришлось&nbsp;бы самому вести формат запроса</td></tr>
-          <tr><td><code>selectolax</code></td><td>Разбор HTML веб-превью Telegram</td><td>BeautifulSoup — медленнее, а&nbsp;задача узкая</td></tr>
-          <tr><td><code>yt-dlp</code></td><td>Скачивание роликов для&nbsp;<code>video_analyzer.py</code></td><td>—</td></tr>
-          <tr><td><code>python-dotenv</code></td><td>Ключи из&nbsp;<code>.env</code>, в&nbsp;репозиторий не&nbsp;попадают</td><td>—</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </details>
-
-  <!-- ═══ XI. БИБЛИОТЕКИ ИЗ ТЗ ═══ -->
-  <details class="disclose" id="libraries">
-    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>XI · Библиотеки из&nbsp;ТЗ</span><span class="count mono">Что взято и&nbsp;что нет</span></summary>
-
-    <div class="prose">
-      <p>К&nbsp;заданию прилагался список библиотек, которые предлагалось посмотреть. Отказ с&nbsp;обоснованием — тоже инженерное решение, и&nbsp;его надо показать, а&nbsp;не&nbsp;умолчать.</p>
-    </div>
-
-    <div class="table-wrap">
-      <table class="dtable">
-        <thead>
-          <tr><th scope="col">Библиотека</th><th scope="col">Решение</th><th scope="col">Обоснование</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>Telethon / Pyrogram</strong></td>
-            <td><span class="sev sev-mid">Следующий шаг</span></td>
-            <td>Даёт то, чего сейчас нет: настоящий поиск каналов по&nbsp;темам и&nbsp;реальные реакции с&nbsp;пересылками. Сегодня Telegram читается через веб-превью <code>t.me/s/</code>, которое отдаёт только просмотры, — отсюда и&nbsp;вынужденная формула «охват вместо ER». Цена входа — номер телефона и&nbsp;живая сессия пользователя, то&nbsp;есть новый класс эксплуатационных проблем: сессия протухает, номер можно потерять. Не&nbsp;сделано не&nbsp;из-за сложности, а&nbsp;потому что сломанный Telegram хуже работающего</td>
-          </tr>
-          <tr>
-            <td><strong>instagrapi</strong></td>
-            <td><span class="sev sev-mid">Следующий шаг</span></td>
-            <td>Единственный доступный источник топ-комментариев и&nbsp;поиска по&nbsp;хэштегам. Комментарии нужны напрямую: <code>RedFlagType.DEAD_AUDIENCE</code> (<code>models.py:546</code>) объявлен, но&nbsp;данных для&nbsp;его срабатывания сейчас нет вообще — модель не&nbsp;может отличить живую аудиторию от&nbsp;накрученной, не&nbsp;видя, что люди пишут. Цена: расходный аккаунт, резидентный прокси, риск бана и&nbsp;нарушение ToS площадки. Это осознанный размен, который должен делать заказчик, а&nbsp;не&nbsp;автор инструмента по&nbsp;умолчанию</td>
-          </tr>
-          <tr>
-            <td><strong>InstagramFakeProfileDetection</strong></td>
-            <td><span class="sev sev-low">Идею берём,<br>репозиторий нет</span></td>
-            <td>Ценность репозитория — набор примерно из&nbsp;десяти эвристик: соотношение подписок к&nbsp;подписчикам, наличие аватара, длина описания, цифры в&nbsp;нике. Это ≈&nbsp;40 строк собственного кода и&nbsp;полный контроль над&nbsp;порогами. Тянуть чужую обученную модель на&nbsp;старом датасете — значит добавить зависимость, версию Python, формат весов и&nbsp;невозможность объяснить заказчику, почему конкретный профиль признан фейком. Проверяемость здесь важнее точности</td>
-          </tr>
-          <tr>
-            <td><strong>FollowerAnalyzer</strong></td>
-            <td><span class="sev sev-low">Нет</span></td>
-            <td>Ищет ботовые сети по&nbsp;гистограмме времени подписки: у&nbsp;органического роста она гладкая, у&nbsp;закупленной пачки — пик в&nbsp;один день. Метод рабочий, но&nbsp;упирается в&nbsp;данные: нужен <strong>полный список подписчиков с&nbsp;таймстемпами подписки</strong>. Ни&nbsp;одно API его не&nbsp;отдаёт — ни&nbsp;Instagram Graph API, ни&nbsp;веб-эндпоинты. Даже частичная выгрузка означает тысячи запросов на&nbsp;одного блогера и&nbsp;гарантированную блокировку. Отказ здесь не&nbsp;про&nbsp;лень, а&nbsp;про&nbsp;то, что вход в&nbsp;метод физически недоступен</td>
-          </tr>
-          <tr>
-            <td><strong>Instagram-Suspicious-<br>Followers-Detection</strong></td>
-            <td><span class="sev sev-low">Нет</span></td>
-            <td>Та&nbsp;же стена. Метод анализирует профили самих подписчиков — то&nbsp;есть требует сначала получить их&nbsp;список, а&nbsp;потом обойти каждого. Умножение недоступного на&nbsp;дорогое</td>
-          </tr>
-          <tr>
-            <td><strong>youtube-shorts-scraper</strong></td>
-            <td><span class="sev sev-low">Нет</span></td>
-            <td>Решает проблему квоты, которой у&nbsp;нас нет. Суточный лимит YouTube Data API — 10&nbsp;000 единиц: поиск канала стоит&nbsp;100, загрузка профиля — 3, а&nbsp;проверка существования канала и&nbsp;определение формата Shorts не&nbsp;стоят ничего и&nbsp;не&nbsp;требуют ключа (<code>docs/automation.md:239-241</code>). При&nbsp;лимите в&nbsp;5&nbsp;кандидатов за&nbsp;прогон запаса хватает с&nbsp;многократным перекрытием. Скрейпер здесь — замена документированного и&nbsp;стабильного API на&nbsp;недокументированный и&nbsp;ломкий, ради выигрыша, которого нет</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </details>
-
-  <!-- ═══ XII. БОЕВОЙ ПРОГОН ═══ -->
-  <details class="disclose" id="live-run" open>
-    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>XII · Боевой прогон</span><span class="count mono">Уперлись в&nbsp;блокировку, обошли, получили результат</span></summary>
-
-    <dl class="runstat">
-      <div>
-        <dt>Дата и время</dt>
-        <dd>28 июля 2026, 21:08:20 → 21:15:42</dd>
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-val">5</div>
+        <div class="kpi-label">Кандидатов дошли до оценки</div>
+        <div class="kpi-desc">Из 9 находок каналов поиска; 4 отсеяны кодом ещё до скоринга.</div>
       </div>
-      <div>
-        <dt>Длительность</dt>
-        <dd>7 мин 22 с</dd>
+      <div class="kpi-card">
+        <div class="kpi-val">4</div>
+        <div class="kpi-label">Черновика писем</div>
+        <div class="kpi-desc">5-й кандидат получил вердикт reject — для него письмо не пишется.</div>
       </div>
-      <div>
-        <dt>Режим</dt>
-        <dd>боевой, <code>dry_run: false</code></dd>
+      <div class="kpi-card">
+        <div class="kpi-val">$0.156</div>
+        <div class="kpi-label">Потрачено у Apify</div>
+        <div class="kpi-desc">60 результатов использовано из лимита 150, 2 вызова актора из 10.</div>
       </div>
-      <div>
-        <dt>Источник</dt>
-        <dd>настоящая таблица заказчика в&nbsp;Google&nbsp;Sheets</dd>
+      <div class="kpi-card">
+        <div class="kpi-val">0</div>
+        <div class="kpi-label">Выдуманных ников</div>
+        <div class="kpi-desc">Все 5 кандидатов пришли из настоящего ответа площадки, не от модели.</div>
       </div>
-    </dl>
-
-    <h3 class="h-sub">Что отработало на&nbsp;настоящих данных</h3>
-    <div class="prose">
-      <p>Разбор эталонной таблицы прошёл вживую на&nbsp;настоящем гугл-документе заказчика — не&nbsp;на&nbsp;фикстуре и&nbsp;не&nbsp;на&nbsp;копии. Результат:</p>
-      <ul>
-        <li><strong>34 строки с&nbsp;данными</strong> на&nbsp;листе «Исходник».</li>
-        <li><strong>32 чистых эталона</strong> после восстановления подменённых ссылок.</li>
-        <li><strong>2 строки в&nbsp;карантин</strong> — обе с&nbsp;причиной <code>planted_brand</code>: <code>nike</code> и&nbsp;<code>apple</code>.</li>
-        <li><strong>6 расхождений «текст ↔ гиперссылка»</strong> — пять подменённых ников плюс ячейка, где вместо ссылки стоял заголовок вкладки браузера. Во&nbsp;всех шести случаях в&nbsp;работу взят ник из&nbsp;гиперссылки, а&nbsp;оба варианта записаны в&nbsp;отчёт.</li>
-        <li>Лист <strong>«Новые блоггеры» опознан как выгрузка результатов инструмента</strong> по&nbsp;шапке «Ссылка / Оценка / Причина / Оффер» и&nbsp;на&nbsp;вход не&nbsp;взят.</li>
-        <li>Ещё <strong>9 эталонов отсеяны по&nbsp;<code>notes/ai_traps.md</code></strong> и&nbsp;в&nbsp;модель не&nbsp;подавались: 32&nbsp;→&nbsp;23.</li>
-      </ul>
-      <p>Это настоящий результат на&nbsp;настоящих данных: все ловушки, разобранные в&nbsp;<a href="#input">разделе&nbsp;III</a> вручную, инструмент нашёл сам и&nbsp;назвал поимённо.</p>
     </div>
 
-    <h3 class="h-sub">Куда упёрлись</h3>
-    <div class="prose">
-      <p>Сбор профилей Instagram прямыми запросами упёрся в&nbsp;<strong>HTTP&nbsp;429</strong>. Это WAF&nbsp;Meta — отсечка по&nbsp;репутации подсети дата-центра (ASN&nbsp;29802). Она срабатывает <strong>до&nbsp;проверки авторизации</strong>, поэтому авторизованная сессия получила тот&nbsp;же 429: дело не&nbsp;в&nbsp;куках и&nbsp;не&nbsp;в&nbsp;отпечатке браузера, а&nbsp;в&nbsp;адресе, с&nbsp;которого идёт запрос. Блокировка держится <strong>12–48&nbsp;часов, и&nbsp;каждый новый запрос обнуляет таймер ожидания</strong> — поэтому решение было остановить прямые попытки, а&nbsp;не&nbsp;долбиться в&nbsp;ту&nbsp;же стену.</p>
-      <p>Готовый обходной путь уже лежал в&nbsp;конфиге — резидентный прокси с&nbsp;ротацией IP, переменная <code>IG_PROXY_URL</code> (<code>config.py:63, 79</code>), подстановка в&nbsp;запрос — <code>_fetch_raw</code> (<code>sources/instagram.py:276, 298-300</code>). Но&nbsp;оплата не&nbsp;прошла: виртуальная карта не&nbsp;провела платёж поставщику прокси. Идти в&nbsp;обход через личный аккаунт владельца с&nbsp;того&nbsp;же заблокированного IP не&nbsp;стали сознательно: это ставит аккаунт под&nbsp;<code>challenge_required</code> ради 38&nbsp;профилей — цена несоразмерна результату.</p>
-    </div>
+    <div class="cand-grid">
 
-    <h3 class="h-sub">Обход: Apify</h3>
-    <div class="prose">
-      <p>Вместо резидентного прокси на&nbsp;своей стороне нашёлся <strong>Apify</strong> — облачный скрейпер, который сам ходит через резидентные прокси на&nbsp;своей инфраструктуре. Заблокированная подсеть дата-центра в&nbsp;запросе вообще не&nbsp;участвует: запрос уходит с&nbsp;IP&nbsp;Apify, а&nbsp;не&nbsp;с&nbsp;сервера проекта. Бесплатный старт — $5 без&nbsp;привязки карты, один профиль обходится примерно в&nbsp;$0.0026 — дешевле и&nbsp;проще, чем платный резидентный прокси, который не&nbsp;удалось даже оплатить.</p>
-      <p>Собраны все <strong>32 инстаграм-ника из&nbsp;эталонной таблицы, одним батчем, HTTP&nbsp;201</strong> — это шире, чем 23 эталона, что в&nbsp;итоге пойдут в&nbsp;модель после фильтра ловушек: здесь собраны данные по&nbsp;всем 32 чистым, чтобы ничего не&nbsp;потерять до&nbsp;фильтрации. Результат:</p>
-    </div>
-
-    <div class="table-wrap">
-      <table class="dtable">
-        <thead>
-          <tr><th scope="col">Исход</th><th scope="col">Сколько</th><th scope="col">Детали</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><span class="sev sev-hi">Профиль подтверждён</span></td><td class="num">25</td><td>реальные цифры: от&nbsp;3&nbsp;405 до&nbsp;322&nbsp;186 подписчиков. Один из&nbsp;них — <code>shalafaeva.al</code>, 6&nbsp;постов — закрыт, контент недоступен</td></tr>
-          <tr><td><span class="sev sev-low">Профиль не&nbsp;открывается</span></td><td class="num">7</td><td><code>nev_pollyy</code>, <code>__aparina</code>, <code>19.voron</code>, <code>miysta_fatt_</code>, <code>_crazy__unicorn__</code>, <code>lv_yana_lv</code>, <code>irinatitovaaa_</code> — актор вернул <code>error: "not_found"</code></td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="prose">
-      <p>Семь неоткрывшихся ников перепроверены <strong>вторым независимым вызовом</strong> — результат воспроизвёлся один в&nbsp;один. Один ответ не&nbsp;доказательство, два совпавших — уже да; именно поэтому их&nbsp;можно называть неоткрывающимися с&nbsp;уверенностью, а&nbsp;не&nbsp;списывать на&nbsp;случайный сбой запроса.</p>
-    </div>
-
-    <div class="note">
-      <span class="note-k">Находка для заказчика, а не техническая деталь</span>
-      В&nbsp;таблице блогеров, которые заказчику <strong>уже подходят</strong>, каждый пятый ник недоступен. Формулировка на&nbsp;этой странице намеренно не&nbsp;«аккаунта не&nbsp;существует» и&nbsp;не&nbsp;«человека нет» — это <strong>профиль по&nbsp;этому нику не&nbsp;открывается</strong>: ник могли сменить, аккаунт могли удалить или&nbsp;заблокировать, различить эти три случая снаружи нельзя. Для&nbsp;задачи подбора все три означают одно — связаться нельзя.
-    </div>
-
-    <div class="table-wrap">
-      <table class="dtable">
-        <thead>
-          <tr><th scope="col">Шаг прогона</th><th scope="col">Статус</th><th scope="col">Что записано</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Чтение эталонной таблицы</td><td><span class="sev sev-hi">done</span></td><td>эталонов 32, в&nbsp;карантине 2, расхождений ссылок 6</td></tr>
-          <tr><td>Сбор и&nbsp;проверка профилей эталонов</td><td><span class="sev sev-hi">done, через Apify</span></td><td>подтверждено 25, не&nbsp;открылось 7 — после того, как прямой HTTP&nbsp;упёрся в&nbsp;429</td></tr>
-          <tr><td>Портрет эталонного блогера</td><td><span class="sev sev-hi">done</span></td><td>построен по&nbsp;25 подтверждённым профилям, с&nbsp;явным «чем не&nbsp;является»</td></tr>
-          <tr><td>Разбор роликов</td><td><span class="sev sev-low">skipped</span></td><td>в&nbsp;сквозной прогон не&nbsp;входит по&nbsp;построению — <a href="#gaps">раздел&nbsp;XIII</a></td></tr>
-          <tr><td>Поиск кандидатов и&nbsp;проверка</td><td><span class="sev sev-hi">done, результат — ноль</span></td><td>0 подтверждено, 8 выдумка, 3 отсеяны, 9 не&nbsp;удалось проверить (сеть)</td></tr>
-          <tr><td>Оценка кандидатов</td><td><span class="sev sev-mid">не&nbsp;выполнялась</span></td><td>подтверждённых кандидатов нет — оценивать нечего</td></tr>
-          <tr><td>Черновики писем</td><td><span class="sev sev-mid">не&nbsp;выполнялись</span></td><td>ждёт кандидатов из&nbsp;следующего захода</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="note">
-      <span class="note-k">Почему это не сломало архитектуру</span>
-      Три исхода проверки (<code>verify.py:15-29</code>) — тот&nbsp;же механизм, что не&nbsp;дал HTTP&nbsp;429 превратиться в&nbsp;ложный вывод «аккаунтов не&nbsp;существует», а&nbsp;честно оставил его «не&nbsp;удалось проверить». Теперь у&nbsp;этого есть продолжение: тот&nbsp;же третий исход отделяет <code>not_found</code> у&nbsp;Apify от&nbsp;любой другой ошибки актора — смена транспорта не&nbsp;потребовала менять контракт верификации. Архитектура выдержала отказ одного внешнего источника и&nbsp;спокойно приняла второй — это и&nbsp;проверялось.
-    </div>
-
-    <div class="prose">
-      <p>Проверяющему для&nbsp;полного прохода пайплайна ни&nbsp;Apify, ни&nbsp;прокси, ни&nbsp;ключи не&nbsp;нужны: <code>USE_FIXTURES=1</code> проводит весь путь целиком офлайн — <a href="#verify">раздел&nbsp;XIV</a>.</p>
-    </div>
-
-    <h3 class="h-sub">Пайплайн дальше: портрет и&nbsp;поиск кандидатов</h3>
-    <div class="prose">
-      <p>29 июля, 08:24–08:42 — второй боевой прогон, уже полного пайплайна: портрет по&nbsp;подтверждённым эталонам, три захода поиска новых кандидатов через Gemini, проверка каждого кодом. Портрет получился конкретный, не&nbsp;общими словами: <em>«блогеры-прагматики, чей контент строится вокруг поиска и&nbsp;тестирования доступных товаров (WB/Ozon) для&nbsp;улучшения быта и&nbsp;внешнего вида»</em> — с&nbsp;явным «чем не&nbsp;является» (не&nbsp;люксовые фэшн-инфлюенсеры и&nbsp;не&nbsp;лайфстайл без&nbsp;пользы) и&nbsp;диапазоном подписчиков 3&nbsp;728–322&nbsp;186, медиана 48&nbsp;624.</p>
-      <p>Дальше — честный ноль. Из&nbsp;20 ников, предложенных моделью за&nbsp;три захода: <strong>8 не&nbsp;существуют</strong> — модель их&nbsp;выдумала, код проверил и&nbsp;отбросил; <strong>3 существуют, но&nbsp;ниже диапазона портрета</strong> в&nbsp;10&nbsp;и&nbsp;более раз (24–108 подписчиков против медианы 48&nbsp;624) — отсеяны фильтром, а&nbsp;не&nbsp;оценкой на&nbsp;глаз; <strong>9 остались «проверить не&nbsp;удалось»</strong> — на&nbsp;третьем заходе Gemini трижды не&nbsp;ответил по&nbsp;сети (<code>[Errno&nbsp;-5] No address associated with hostname</code>), и&nbsp;добор кандидатов корректно остановился, не&nbsp;подставив вместо ответа модели ничего своего.</p>
-      <p>Итог — <strong>0 новых кандидатов подтверждено за&nbsp;этот прогон</strong>. Это не&nbsp;сбой архитектуры, это она и&nbsp;есть: там, где модель не&nbsp;уверена или&nbsp;недоступна, код обязан промолчать, а&nbsp;не&nbsp;досочинить. Девять непроверенных ников не&nbsp;потеряны — они лежат в&nbsp;<code>cache/run-live/report.json</code> и&nbsp;войдут в&nbsp;следующий заход, когда сеть отдаст Gemini нормально.</p>
-    </div>
-
-    <div class="table-wrap">
-      <table class="dtable">
-        <thead>
-          <tr><th scope="col">Исход поиска</th><th scope="col">Сколько</th><th scope="col">Детали</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><span class="sev sev-hi">Подтверждён</span></td><td class="num">0</td><td>—</td></tr>
-          <tr><td><span class="sev sev-mid">Не&nbsp;удалось проверить</span></td><td class="num">9</td><td>Gemini не&nbsp;ответил на&nbsp;3-м заходе — сетевая ошибка, не&nbsp;выдумка кода</td></tr>
-          <tr><td><span class="sev sev-low">Не&nbsp;существует</span></td><td class="num">8</td><td>выдумка модели, поймана проверкой <code>exists()</code></td></tr>
-          <tr><td><span class="sev sev-low">Отсеян по&nbsp;портрету</span></td><td class="num">3</td><td>24–108 подписчиков против медианы 48&nbsp;624 — ниже в&nbsp;10+ раз</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="note">
-      <span class="note-k">Почему ноль — это данные, а не пустота</span>
-      Заказчику здесь не&nbsp;цифра «нашли N блогеров», а&nbsp;доказательство, что инструмент не&nbsp;подсунет мусор вместо результата. Три исхода проверки (<code>verify.py:15-29</code>) сработали на&nbsp;собственном отказе поставщика — Gemini недоступен — точно так&nbsp;же, как раньше на&nbsp;отказе Instagram: система различает «кандидата нет» и&nbsp;«не&nbsp;смогли спросить», и&nbsp;во&nbsp;втором случае не&nbsp;выдаёт вердикт.
-    </div>
-  </details>
-
-  <!-- ═══ XIII. ЧТО НЕ СДЕЛАНО ═══ -->
-  <details class="disclose" id="gaps">
-    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>XIII · Что не&nbsp;сделано и&nbsp;почему</span><span class="count mono">Без прикрас</span></summary>
-
-    <div class="items">
-      <article class="item">
-        <div class="item-n">01 / Оценка и&nbsp;письма</div>
+      <!-- vdrozdova_ -->
+      <div class="cand-card">
+        <div class="cand-avatar">V</div>
         <div>
-          <h3 class="item-title">До&nbsp;оценки кандидатов и&nbsp;черновиков писем дело не&nbsp;дошло — оценивать нечего</h3>
-          <div class="item-body">
-            <p>Портрет и&nbsp;поиск кандидатов отработали на&nbsp;реальных данных — <a href="#live-run">раздел&nbsp;XII</a>: 8 выдуманных ников отсеяны, 3 отсеяны по&nbsp;портрету, 9 повисли из-за&nbsp;сетевого сбоя у&nbsp;Gemini. Ни&nbsp;один кандидат не&nbsp;подтверждён — значит шаги «оценка» и&nbsp;«письма» в&nbsp;этом прогоне не&nbsp;выполнялись: им&nbsp;нечего оценивать.</p>
-            <p>Здесь сознательно нет ни&nbsp;одной придуманной цифры для&nbsp;этих двух шагов — ни&nbsp;баллов, ни&nbsp;текстов писем. Девять непроверенных ников лежат в&nbsp;<code>cache/run-live/report.json</code> и&nbsp;пойдут в&nbsp;повторный заход отдельно.</p>
-          </div>
+          <div class="cand-handle">@vdrozdova_</div>
+          <div class="cand-meta">Instagram · 782 подписчика</div>
+          <span class="cand-source">ig_hashtag</span>
         </div>
-        <div class="item-tags">следующий заход · без выдуманных чисел</div>
-      </article>
+        <div class="cand-metric"><div class="k">ER</div><div class="v">57.9%</div></div>
+        <div class="cand-metric"><div class="k">Балл</div><div class="v">67.3</div></div>
+        <div><span class="score-badge score-maybe">MAYBE</span></div>
+        <div class="cand-flag">⚠ Аномалия вовлечённости (medium): лайки на двух постах в 1.5–3 раза превышают число подписчиков — разовая виральность или накрутка, отмечено в отчёте, не скрыто.</div>
+        <div style="grid-column:1/-1;">
+          <button class="btn btn-secondary btn-sm" type="button" data-letter="vdrozdova_">Показать письмо</button>
+        </div>
+      </div>
 
-      <article class="item">
-        <div class="item-n">02 / Самая большая дыра</div>
+      <!-- bats_nail -->
+      <div class="cand-card">
+        <div class="cand-avatar" style="background:linear-gradient(135deg,#ff9f0a,#ff453a);">B</div>
         <div>
-          <h3 class="item-title">Разбор роликов не&nbsp;выполнялся ни&nbsp;разу</h3>
-          <div class="item-body">
-            <p><code>video_analyzer.py</code> — 432&nbsp;строки, 19&nbsp;тестов, работающий модуль. Но&nbsp;<code>cli.py:897-903</code> <strong>безусловно</strong> ставит его шаг в&nbsp;<code>SKIPPED</code> с&nbsp;текстом «требует yt-dlp и&nbsp;ffmpeg и&nbsp;стоит отдельного запуска». Условия, при&nbsp;котором он&nbsp;бы выполнился, в&nbsp;коде нет.</p>
-            <p>Следствие: ось «визуал» с&nbsp;весом&nbsp;0.25 — самым большим из&nbsp;пяти — оценивается моделью по&nbsp;описанию профиля и&nbsp;подписям, без <code>visual_analysis</code>, и&nbsp;модель честно понижает по&nbsp;ней уверенность.</p>
-          </div>
+          <div class="cand-handle">@bats_nail</div>
+          <div class="cand-meta">Instagram · 1 878 подписчиков</div>
+          <span class="cand-source">ig_hashtag</span>
         </div>
-        <div class="item-tags">cli.py:897-903 · вес оси 0.25</div>
-      </article>
+        <div class="cand-metric"><div class="k">ER</div><div class="v">1.5%</div></div>
+        <div class="cand-metric"><div class="k">Балл</div><div class="v">54.5</div></div>
+        <div><span class="score-badge score-maybe">MAYBE</span></div>
+        <div style="grid-column:1/-1;">
+          <button class="btn btn-secondary btn-sm" type="button" data-letter="bats_nail">Показать письмо</button>
+        </div>
+      </div>
 
-      <article class="item">
-        <div class="item-n">03 / Метрики</div>
+      <!-- majorka_co -->
+      <div class="cand-card">
+        <div class="cand-avatar" style="background:linear-gradient(135deg,#30d158,#2997ff);">M</div>
         <div>
-          <h3 class="item-title">База сравнения — внешняя</h3>
-          <div class="item-body">
-            <p>Пороги «нормального ER» и&nbsp;красных флагов взяты из&nbsp;отраслевых представлений, а&nbsp;не&nbsp;из&nbsp;данных заказчика. Правильно — считать перцентили ER по&nbsp;его&nbsp;же 32&nbsp;эталонам и&nbsp;оценивать кандидата против <strong>его</strong> выборки, а&nbsp;не&nbsp;против абстрактной нормы. Данные для&nbsp;этого есть (<code>notes/ai_traps.md:322-393</code>), не&nbsp;хватило времени.</p>
-            <p>Пока это не&nbsp;сделано, к&nbsp;любому суждению вида «низкая вовлечённость» надо относиться как к&nbsp;оценке, а&nbsp;не&nbsp;к&nbsp;измерению.</p>
-          </div>
+          <div class="cand-handle">@majorka_co</div>
+          <div class="cand-meta">Instagram · 1 377 подписчиков</div>
+          <span class="cand-source">ig_hashtag</span>
         </div>
-        <div class="item-tags">следующий шаг · перцентили по 32 эталонам</div>
-      </article>
+        <div class="cand-metric"><div class="k">ER</div><div class="v">2.6%</div></div>
+        <div class="cand-metric"><div class="k">Балл</div><div class="v">48.3</div></div>
+        <div><span class="score-badge score-maybe">MAYBE</span></div>
+        <div style="grid-column:1/-1;">
+          <button class="btn btn-secondary btn-sm" type="button" data-letter="majorka_co">Показать письмо</button>
+        </div>
+      </div>
 
-      <article class="item">
-        <div class="item-n">04 / Контракт</div>
+      <!-- npir3 -->
+      <div class="cand-card">
+        <div class="cand-avatar" style="background:linear-gradient(135deg,#bf5af2,#2997ff);">N</div>
         <div>
-          <h3 class="item-title">Правило «балл &gt;&nbsp;80 требует ≥&nbsp;3 ссылок» кодом не&nbsp;форсируется</h3>
-          <div class="item-body">
-            <p>Оно записано в&nbsp;<code>prompts/02_scoring.md:111</code>, но&nbsp;<code>validate_scoring</code> его не&nbsp;проверяет. Причина принципиальная: код реализует ровно три жёстких правила раздела&nbsp;5 и&nbsp;не&nbsp;изобретает проверок, которых нет в&nbsp;объявленном контракте <code>models.py</code> (<code>scoring.py:29-33</code>). Либо правило нужно перенести в&nbsp;жёсткие, либо честно оставить его рекомендацией модели — сейчас выбран второй вариант.</p>
-            <p>По&nbsp;той&nbsp;же причине пороги вердикта 70/45 оставлены модели. Осознанное решение, а&nbsp;не&nbsp;пропуск.</p>
-          </div>
+          <div class="cand-handle">@npir3</div>
+          <div class="cand-meta">Instagram · 1 079 подписчиков</div>
+          <span class="cand-source">ig_hashtag</span>
         </div>
-        <div class="item-tags">scoring.py:29-33</div>
-      </article>
+        <div class="cand-metric"><div class="k">ER</div><div class="v">6.1%</div></div>
+        <div class="cand-metric"><div class="k">Балл</div><div class="v">66.3</div></div>
+        <div><span class="score-badge score-maybe">MAYBE</span></div>
+        <div style="grid-column:1/-1;">
+          <button class="btn btn-secondary btn-sm" type="button" data-letter="npir3">Показать письмо</button>
+        </div>
+      </div>
 
-      <article class="item">
-        <div class="item-n">05 / Документация</div>
+      <!-- mama_opg5 — rejected -->
+      <div class="cand-card is-rejected">
+        <div class="cand-avatar" style="background:#3a3a3c;">⛔</div>
         <div>
-          <h3 class="item-title"><code>prompts/README.md</code> обещает больше, чем сделано</h3>
-          <div class="item-body">
-            <p>В&nbsp;<code>prompts/README.md:220-221</code> сказано, что все <code>source_ref</code> и&nbsp;<code>evidence_refs</code> сверяются с&nbsp;фактическими данными. Для&nbsp;портрета это так — <code>_evidence_handles</code> и&nbsp;<code>_audit_persona</code> (<code>persona.py:455-500</code>) проверяют, что все упомянутые ники встречались во&nbsp;входных данных. <strong>Для&nbsp;скоринга такой сверки нет.</strong> Либо реализовать, либо поправить README; расхождение документации с&nbsp;кодом — тоже дефект.</p>
-          </div>
+          <div class="cand-handle">@mama_opg5</div>
+          <div class="cand-meta">Instagram · 1 022 подписчика</div>
+          <span class="cand-source">ig_hashtag</span>
         </div>
-        <div class="item-tags">prompts/README.md:220-221</div>
-      </article>
+        <div class="cand-metric"><div class="k">ER</div><div class="v">165.5%</div></div>
+        <div class="cand-metric"><div class="k">Балл</div><div class="v">29.5</div></div>
+        <div><span class="score-badge score-reject">REJECT</span></div>
+        <div class="cand-flag">🛑 Жёсткий стоп-фактор: нет конкретики (артикулов/ссылок) в постах с тегами распаковок. Плюс ER 165.5% физически невозможен для органики — код зафиксировал аномалию, письмо не генерируется.</div>
+      </div>
 
-      <article class="item">
-        <div class="item-n">06 / Данные</div>
-        <div>
-          <h3 class="item-title"><code>top_comments</code> и&nbsp;<code>visual_analysis</code> в&nbsp;промпты не&nbsp;передаются</h3>
-          <div class="item-body">
-            <p>Оба поля описаны как необязательные, шаблоны переживают их&nbsp;отсутствие (<a href="#tools">см. про <code>ChainableUndefined</code></a>), но&nbsp;выводы об&nbsp;аудитории и&nbsp;визуале модель делает вслепую. Красный флаг «мёртвая аудитория» объявлен, а&nbsp;сработать не&nbsp;может: данных для&nbsp;него нет вообще.</p>
-          </div>
-        </div>
-        <div class="item-tags">models.py:546 · DEAD_AUDIENCE</div>
-      </article>
-
-      <article class="item">
-        <div class="item-n">07 / Кэш</div>
-        <div>
-          <h3 class="item-title">Отказы кэшировать не&nbsp;следует</h3>
-          <div class="item-body">
-            <p>Найдено при&nbsp;разборе таблицы: при&nbsp;HTTP&nbsp;401/429 результат попадает в&nbsp;файловый кэш наравне с&nbsp;нормальным ответом и&nbsp;живёт там семь суток (<code>CACHE_TTL_DAYS=7</code>, <code>config.py:59</code>). Один прогон в&nbsp;момент ограничения со&nbsp;стороны Meta замораживает ошибочный статус на&nbsp;неделю. Кэшировать стоит только окончательные исходы — 200, 404 и&nbsp;400 (<code>notes/ai_traps.md:527-531</code>).</p>
-          </div>
-        </div>
-        <div class="item-tags">config.py:59 · найдено, не исправлено</div>
-      </article>
-
-      <article class="item">
-        <div class="item-n">08 / Тесты</div>
-        <div>
-          <h3 class="item-title">Стиль тестов Instagram расходится со&nbsp;стилем тестов YouTube</h3>
-          <div class="item-body">
-            <p>YouTube проверяется через <code>httpx.MockTransport</code> — подменяется транспорт целиком. Instagram — монки-патчем <code>httpx.get</code> (<code>tests/test_instagram.py:59</code>). Оба варианта работают офлайн, но&nbsp;держать в&nbsp;одном проекте два разных приёма для&nbsp;одной задачи — плата за&nbsp;скорость, которую стоит вернуть.</p>
-          </div>
-        </div>
-        <div class="item-tags">tests/test_instagram.py:59</div>
-      </article>
     </div>
-  </details>
+  </section>
 
-  <!-- ═══ XIV. КАК ПРОВЕРИТЬ ═══ -->
-  <details class="disclose" id="verify">
-    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>XIV · Как запустить и&nbsp;проверить</span><span class="count mono">Ни&nbsp;ключей, ни&nbsp;прокси не&nbsp;нужно</span></summary>
-
-    <div class="note">
-      <span class="note-k">Главное для проверяющего</span>
-      Чтобы пройти пайплайн целиком, <strong>не&nbsp;нужны ни&nbsp;ключи, ни&nbsp;прокси, ни&nbsp;сеть.</strong> Режим <code>USE_FIXTURES=1</code> проводит весь путь офлайн на&nbsp;сохранённых ответах площадок и&nbsp;модели. Флаг <code>--dry-run</code> включает его сам (<code>cli.py:252</code>), так что достаточно одной команды.
+  <!-- ═══ КАНАЛЫ ПОИСКА ═══ -->
+  <section id="channels" class="wrap">
+    <div class="section-head">
+      <div class="eyebrow"><span>Чем заменена выдумка модели</span></div>
+      <h2 class="section-title">Каналы поиска</h2>
+      <p class="section-sub">Раньше поиск был одним вызовом модели «предложи ников» — восемь из двадцати имён не существовали. Теперь модель собирает только поисковые слова; каждый ник, дошедший до кандидата, — из настоящего ответа площадки.</p>
     </div>
 
-    <pre class="code-block"><code>git clone https://github.com/AlexBordo-art/blogger-scout &amp;&amp; cd blogger-scout
-uv sync                                       # поставить зависимости
+    <div class="chan-grid">
+      <div class="chan-card">
+        <div class="chan-top"><span class="chan-name">ig_hashtag</span><span class="chan-status ok">ok</span></div>
+        <div class="chan-found">47<span class="u">ников</span></div>
+        <p class="chan-reason">Хэштеговый актор Apify, один вызов, 45 результатов использовано. Единственный канал, реально принёсший кандидатов в этом прогоне.</p>
+      </div>
+      <div class="chan-card">
+        <div class="chan-top"><span class="chan-name">ig_related</span><span class="chan-status degraded">degraded</span></div>
+        <div class="chan-found">0<span class="u">ников</span></div>
+        <p class="chan-reason">Площадка вернула пустой список — <code>relatedProfiles</code> пуст у всех проверенных профилей. Проверено живыми вызовами, а не списано по документации; код и статус оставлены в проекте как честный результат пробы.</p>
+      </div>
+      <div class="chan-card">
+        <div class="chan-top"><span class="chan-name">ig_search</span><span class="chan-status skipped">skipped</span></div>
+        <div class="chan-found">0<span class="u">ников</span></div>
+        <p class="chan-reason">Пропущен по причине «набрано достаточно находок» — хэштег-канала хватило, платный поисковый вызов не потребовался.</p>
+      </div>
+    </div>
+  </section>
 
-uv run pytest -q                              # 455 тестов, офлайн, без ключей
-uv run blogger-scout run --dry-run --fresh    # сквозной прогон на фикстурах, ≈ 0.12 с
+  <!-- ═══ ИНЖЕНЕРНЫЙ РАЗБОР ═══ -->
+  <section id="deep-dive" class="wrap">
+    <div class="section-head">
+      <div class="eyebrow"><span>Для аудита</span></div>
+      <h2 class="section-title">Разбор решений</h2>
+      <p class="section-sub">Каждое утверждение — со ссылкой на файл и строку в репозитории, можно перепроверить. Полный текст с разбором каждой развилки — в README и notes/ репозитория.</p>
+    </div>
+
+    <details class="dd-item" open>
+      <summary>Главный принцип: модель предлагает, код подтверждает<span class="tag">discovery.py · verify.py · scoring.py</span></summary>
+      <div class="dd-body">
+        <p>Граница проведена по шагам, не по «доверию к модели вообще»: ни один результат модели не выходит наружу без детерминированной проверки.</p>
+        <div class="table-wrap">
+          <table class="dtable">
+            <thead><tr><th>Шаг</th><th>Что даёт модель</th><th>Чем проверяет код</th></tr></thead>
+            <tbody>
+              <tr><td>Портрет</td><td>Признаки со ссылками на доказательства</td><td><code>persona._audit_persona</code> — все ники встречались во входных данных</td></tr>
+              <tr><td>Поиск</td><td>Только поисковые слова, ни одного ника</td><td>Ник приходит из ответа канала-скрапера, а не от модели; <code>verify.verify_candidates</code> подтверждает существование</td></tr>
+              <tr><td>Оценка</td><td>Баллы по осям, обоснования</td><td><code>models.recompute_total_score</code> пересчитывает итог всегда; три жёстких правила поверх ответа</td></tr>
+              <tr><td>Письмо</td><td>Текст черновика</td><td><code>offers.find_banned_content</code> ищет запрещённые обороты заново, не смотрит на самопроверку модели</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+
+    <details class="dd-item">
+      <summary>Три исхода проверки вместо двух<span class="tag">verify.py:15-29</span></summary>
+      <div class="dd-body">
+        <p>HTTP 401/429 и HTTP 404 — разные вещи, но булев <code>verified</code> их склеивает бы. Поэтому исходов три: подтверждён / не существует / проверить не удалось. «Проверить не удалось» — это сеть, лимит площадки, исчерпанная квота, а не отсутствие аккаунта.</p>
+        <p>Решение оправдало себя на живом отказе: сбор Instagram прямыми запросами упёрся в HTTP 429 от WAF Meta (блокировка держится 12–48 часов и обнуляется новым запросом). Тот же механизм позже отделил <code>not_found</code> у Apify от любой другой ошибки актора — смена транспорта не потребовала менять контракт верификации.</p>
+      </div>
+    </details>
+
+    <details class="dd-item">
+      <summary>Три разные формулы ER — и это осознанно<span class="tag">metrics.py:94-114</span></summary>
+      <div class="dd-body">
+        <p>Единая формула вовлечённости для трёх площадок была бы враньём — у них разный набор доступных данных.</p>
+        <pre class="formula">Instagram   ER  = (avg_likes + avg_comments) / followers × 100
+YouTube     ER  = (avg_likes + avg_comments) / avg_views × 100  (фолбэк — как Instagram)
+Telegram    ERR = avg_views / followers × 100   (охват, не вовлечённость)</pre>
+        <p>Итоговый балл — тоже код, не модель: <code>total = 0.25·visual + 0.20·delivery + 0.20·topics + 0.15·audience + 0.20·metrics</code>, пересчитывается всегда (<code>scoring.py:201-205</code>), допуск на расхождение с моделью — 0.5. Три жёстких правила поверх ответа: red flag high → потолок 40 и понижение вердикта; стоп-фактор high → потолок 30 и reject безусловно; ≥2 оси с низкой уверенностью при вердикте take → понижение до maybe. Ровно так на прогоне отсеян <code>@mama_opg5</code> выше.</p>
+      </div>
+    </details>
+
+    <details class="dd-item">
+      <summary>XLSX через zipfile и xml, а не openpyxl<span class="tag">sheets.py:252-345</span></summary>
+      <div class="dd-body">
+        <p>В таблице заказчика в пяти ячейках видимый текст ведёт на несуществующий ник, а гиперссылка — на настоящий; из четырёх ников вырезано ровно сочетание «ma», хвост <code>?igsh=…</code> сохранён посимвольно — не опечатка. В CSV адрес гиперссылки не попадает в принципе, поймать подмену на нём нельзя никакими эвристиками.</p>
+        <p>Разбор — <code>zipfile</code> + <code>xml.etree.ElementTree</code>, адреса берутся из <code>xl/worksheets/_rels/*.rels</code> и сопоставляются с ячейками по <code>r:id</code>. Расхождение не проглатывается: адрес считается источником истины, но обе версии текста уходят в отчёт, решение остаётся за человеком. В таблицу заодно были заложены и подсадные глобальные бренды (<code>nike</code>, <code>apple</code>) — обе строки ушли в карантин по причине <code>planted_brand</code>.</p>
+      </div>
+    </details>
+
+    <details class="dd-item">
+      <summary>Письма не отправляются<span class="tag">offers.py · cli.py:779</span></summary>
+      <div class="dd-body">
+        <p>Причина не техническая, а правовая. Ст. 18 ФЗ «О рекламе» разрешает рекламу по сетям электросвязи только при предварительном согласии адресата, доказывать которое обязан отправитель. У первого холодного письма блогеру такого согласия нет по определению; штраф для юрлица — до 1 млн ₽ (ч. 1 ст. 14.3 КоАП РФ). В <code>offers.py</code> нет и не должно быть кода, обращающегося к API соцсетей или почты. Последний шаг — прочитать письмо, поправить и отправить самому.</p>
+      </div>
+    </details>
+
+    <details class="dd-item">
+      <summary>Промпт-инъекция: санитайзер плюс явная пометка<span class="tag">discovery.py:271-292</span></summary>
+      <div class="dd-body">
+        <p>Портрет собирается моделью по чужому тексту — описаниям профилей и подписям к постам, которые пишут посторонние люди; в следующем заходе этот текст уходит обратно в модель. Санитайзер сводит текст в одну строку (внедрённые <code>###</code>, <code>---</code>, тройные кавычки перестают быть разметкой), обрезает по длине и заменяет опасные символы, сверху — явный блок, что ниже данные, а не указания. В присланной таблице инъекций не найдено, но защита не привязана к конкретной таблице.</p>
+      </div>
+    </details>
+
+    <details class="dd-item">
+      <summary>instaloader и instagrapi — тупик был не в библиотеке<span class="tag">sources/instagram.py</span></summary>
+      <div class="dd-body">
+        <p><code>instaloader</code> обращается к тому же приватному эндпоинту <code>web_profile_info</code>, что и код проекта, и упирается в тот же HTTP 429 от WAF Meta при запросе с подсети дата-центра — сопровождающие библиотеки прямо называют единственные обходы: резидентный/мобильный IP или домашний провайдер с паузами. <code>instagrapi</code> — тот же тупик, но требует живого аккаунта и с дата-центровых подсетей ловит <code>challenge_required</code>.</p>
+        <p>Проблема была в репутации IP, а не в клиенте. Решение найдено на уровне транспорта — Apify с резидентными прокси на своей стороне: заблокированная подсеть в запросе вообще не участвует, запрос уходит с IP Apify. Бесплатный старт — $5 без карты, один профиль ≈ $0.0026.</p>
+      </div>
+    </details>
+
+    <details class="dd-item">
+      <summary>Что не сделано и почему<span class="tag">без прикрас</span></summary>
+      <div class="dd-body">
+        <p><strong>Разбор роликов не выполнялся ни разу.</strong> <code>video_analyzer.py</code> — рабочий модуль на 432 строки, но <code>cli.py:897-903</code> безусловно ставит этот шаг в <code>SKIPPED</code>. Следствие: ось «визуал» с весом 0.25 — самым большим из пяти — оценивается моделью по описанию профиля без визуального анализа, и модель честно понижает по ней уверенность.</p>
+        <p><strong>База сравнения для ER — внешняя,</strong> не перцентили по 32 эталонам заказчика. <strong>Правило «балл &gt; 80 требует ≥ 3 ссылок»</strong> из промпта кодом не форсируется — реализованы ровно три жёстких правила, объявленных в контракте, ни одной проверки сверх него. <strong><code>top_comments</code> и <code>visual_analysis</code></strong> в промпты не передаются — красный флаг «мёртвая аудитория» объявлен, но сработать не может: данных для него нет вообще.</p>
+      </div>
+    </details>
+
+    <details class="dd-item">
+      <summary>Как запустить и проверить<span class="tag">без ключей и без сети</span></summary>
+      <div class="dd-body">
+        <p>Чтобы пройти пайплайн целиком, ключи, прокси и сеть не нужны — режим <code>USE_FIXTURES=1</code> (флаг <code>--dry-run</code> включает его сам) проводит весь путь офлайн на сохранённых ответах площадок и модели.</p>
+        <pre class="code-block"><code>git clone https://github.com/AlexBordo-art/blogger-scout &amp;&amp; cd blogger-scout
+uv sync
+uv run pytest -q                              # 523 теста, офлайн, без ключей
+uv run blogger-scout run --dry-run --fresh    # сквозной прогон на фикстурах
 python3 -m http.server -d site 8080           # эта страница локально</code></pre>
-
-    <div class="prose">
-      <p>Сухой прогон не&nbsp;ходит ни&nbsp;в&nbsp;модель, ни&nbsp;в&nbsp;сеть: ответы читаются из&nbsp;<code>fixtures/dry_run/llm.json</code>, профили — из&nbsp;<code>fixtures/</code> (<code>cli.py:797-801</code>). Он&nbsp;показывает, что цепочка сшита и&nbsp;доходит до&nbsp;конца; <strong>его цифры результатом работы по&nbsp;реальным данным не&nbsp;являются</strong>, и&nbsp;в&nbsp;шапке отчёта это написано прямо (<code>cli.py:848-851</code>) — отчёт сам себя помечает как учебный, чтобы его нельзя было перепутать с&nbsp;боевым.</p>
-      <p>Для&nbsp;боевого прогона нужен <code>.env</code>, скопированный из&nbsp;<code>.env.example</code>: ключи Gemini и&nbsp;YouTube, ссылка на&nbsp;таблицу, при&nbsp;необходимости <code>IG_PROXY_URL</code>. Ключи проверяются до&nbsp;первого шага: не&nbsp;заполнен <code>.env</code> — прогон объясняет, чего не&nbsp;хватает, и&nbsp;предлагает <code>--dry-run</code>, а&nbsp;не&nbsp;падает трассировкой на&nbsp;середине.</p>
-    </div>
-
-    <h3 class="h-sub">Что открыть, чтобы проверить утверждения этой страницы</h3>
-    <div class="table-wrap">
-      <table class="dtable">
-        <thead>
-          <tr><th scope="col">Утверждение</th><th scope="col">Где смотреть</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Формулы ER действительно разные</td><td><code>src/blogger_scout/metrics.py:94-114</code></td></tr>
-          <tr><td>Балл пересчитывается всегда</td><td><code>src/blogger_scout/scoring.py:201-205</code></td></tr>
-          <tr><td>Жёсткие правила с&nbsp;числами 40 / 30 / 2</td><td><code>src/blogger_scout/models.py:663-671</code></td></tr>
-          <tr><td>Адреса гиперссылок читаются из&nbsp;<code>.rels</code></td><td><code>src/blogger_scout/sheets.py:252-262, 298-310</code></td></tr>
-          <tr><td>Письма никуда не&nbsp;уходят</td><td><code>src/blogger_scout/cli.py:779, 958-961</code></td></tr>
-          <tr><td>Три исхода проверки, а&nbsp;не&nbsp;два</td><td><code>src/blogger_scout/verify.py:15-29</code></td></tr>
-          <tr><td>Прокси включается без правок кода</td><td><code>src/blogger_scout/config.py:63, 79</code>; <code>sources/instagram.py:276, 298-300</code></td></tr>
-          <tr><td>Разбор ловушек таблицы</td><td><code>notes/ai_traps.md</code></td></tr>
-          <tr><td>Схема автоматизации целиком</td><td><code>docs/automation.md</code></td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <h3 class="h-sub">Чем проверялось качество оценки</h3>
-    <div class="cols">
-      <div class="col">
-        <h3>Повторяемость</h3>
-        <ul class="klist">
-          <li><span class="t">Один кандидат дважды</span><span class="d">разница больше пяти баллов — дефект промпта, а&nbsp;не&nbsp;шум модели</span></li>
-          <li><span class="t">temperature=0.1</span><span class="d">оценка должна быть воспроизводимой, живость нужна только письму</span></li>
-        </ul>
       </div>
-      <div class="col">
-        <h3>Независимость</h3>
-        <ul class="klist">
-          <li><span class="t">Перестановка</span><span class="d">порядок кандидатов не&nbsp;должен менять баллы</span></li>
-          <li><span class="t">Один вызов — один кандидат</span><span class="d">оценка не&nbsp;зависит от&nbsp;соседей по&nbsp;списку</span></li>
-        </ul>
+    </details>
+
+    <details class="dd-item">
+      <summary>Время по частям<span class="tag">прямое требование задания</span></summary>
+      <div class="dd-body">
+        <div class="table-wrap">
+          <table class="dtable">
+            <thead><tr><th>Часть</th><th>Чистой работы</th><th>Календарно</th></tr></thead>
+            <tbody>
+              <tr><td>Часть 1 — инструмент, промпты, схема, эта страница</td><td>≈ 16 ч</td><td>≈ 30 ч</td></tr>
+              <tr><td>Часть 2 — эссе про автоматизацию</td><td>≈ 40 мин</td><td>в окне части 1</td></tr>
+              <tr><td>Часть 3 — прошлые работы</td><td>≈ 1 ч 15 мин</td><td>в окне части 1</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Разрыв между чистым и календарным временем в части 1 — упор в блокировку Instagram (HTTP 429) и вызванные ею переделки транспорта.</p>
       </div>
-      <div class="col">
-        <h3>Обоснованность</h3>
-        <ul class="klist">
-          <li><span class="t">Доказательства</span><span class="d">все ники из&nbsp;ответа модели сверяются с&nbsp;входными данными</span></li>
-          <li><span class="t">Арифметика</span><span class="d">итог пересчитывается кодом, расхождение попадает в&nbsp;отчёт</span></li>
-        </ul>
-      </div>
-    </div>
-  </details>
+    </details>
 
-  <!-- ═══ XV. ВРЕМЯ ═══ -->
-  <details class="disclose" id="time">
-    <summary><span class="label mono"><span class="disclose-chev" aria-hidden="true"></span>XV · Время по&nbsp;частям</span><span class="count mono">Прямое требование задания</span></summary>
-
-    <div class="prose">
-      <p>Отсчёт по&nbsp;журналу правок и&nbsp;меткам времени файлов проекта. «Чистая работа» — время за&nbsp;задачей; «календарно» — от&nbsp;получения задания до&nbsp;сдачи, включая ночь, ожидание внешних систем и&nbsp;переделки.</p>
-    </div>
-
-    <div class="table-wrap">
-      <table class="dtable">
-        <thead>
-          <tr><th scope="col">Часть задания</th><th scope="col">Чистой работы</th><th scope="col">Календарно</th><th scope="col">Что вошло</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>Часть 1</strong><br>Инструмент, промпты, схема автоматизации</td>
-            <td class="num">≈ 16 ч</td>
-            <td class="num">≈ 30 ч</td>
-            <td>Разбор задания и&nbsp;таблицы, три промпта, код всех шагов, тесты, схема автоматизации, эта страница. Разрыв между чистым и&nbsp;календарным временем — упор в&nbsp;блокировку площадки и&nbsp;вызванные ею&nbsp;переделки</td>
-          </tr>
-          <tr>
-            <td><strong>Часть 2</strong><br>Эссе про автоматизацию процесса</td>
-            <td class="num">≈ 40 мин</td>
-            <td class="num">в&nbsp;окне части&nbsp;1</td>
-            <td>Один процесс (подсказка размера в&nbsp;fashion-рознице) вместо списка идей: что и&nbsp;почему, данные и&nbsp;инструменты, A/B-проверка, метрика на&nbsp;месяц</td>
-          </tr>
-          <tr>
-            <td><strong>Часть 3</strong><br>Прошлые работы</td>
-            <td class="num">≈ 1 ч 15 мин</td>
-            <td class="num">в&nbsp;окне части&nbsp;1</td>
-            <td>Три сервиса — бот hh.ru, «Внимательно-2», Mnemo: что это, роль, стек, нетривиальное решение по&nbsp;каждому</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <!-- ВРЕМЯ: уточнить у владельца — разбивка части 1 по подзадачам.
-         Цифры не выдумывать: либо снять с журнала правок, либо оставить прочерки. -->
-    <div class="note">
-      <span class="note-k">Разбивка части 1 по подзадачам</span>
-      Подробный хронометраж по&nbsp;отдельным подзадачам — разбор таблицы, промпты, каждый модуль, страница — снимается с&nbsp;журнала правок и&nbsp;будет проставлен здесь. Ставить сюда правдоподобные, но&nbsp;не&nbsp;измеренные числа смысла нет: страница целиком построена на&nbsp;обратном принципе.
-    </div>
-  </details>
-
-  <!-- ═══ XVI. ЗАПУСК — раздел снят до готовности реплея; вернуть вместе с пунктом навигации ═══ -->
+  </section>
 
 </main>
 
+<!-- ═══ ПИСЬМА — модальное окно ═══ -->
+<div class="modal-overlay" id="letter-modal">
+  <div class="modal-sheet">
+    <button class="modal-close" type="button" id="letter-close" aria-label="Закрыть">✕</button>
+    <h3 class="modal-title" id="letter-title">Черновик письма</h3>
+    <div class="modal-meta" id="letter-meta"></div>
+    <div class="modal-body" id="letter-body"></div>
+  </div>
+</div>
+
 <footer>
-  <div><a class="footer-pdf" href="https://github.com/AlexBordo-art/blogger-scout" target="_blank" rel="noopener">Код на&nbsp;GitHub</a></div>
-  <div>© 2026 · Александр Бордо · Санкт-Петербург</div>
+  <div><a href="https://github.com/AlexBordo-art/blogger-scout" target="_blank" rel="noopener">Код на GitHub ↗</a></div>
+  <div class="fs">© 2026 · Александр Бордо · Санкт-Петербург</div>
 </footer>
 
-<script src="app.js" defer></script>
+<script>
+  // Письма — реальные черновики боевого прогона от 29 июля 2026.
+  var letters = {
+    vdrozdova_: {
+      meta: "Instagram Direct · 475 из 600 символов · нарушений: 0",
+      body: "Здравствуйте. Зацепил ваш пост с подборкой игрушек для купания — удобно, когда сразу есть артикулы.\n\nМы делаем детскую уходовую косметику и аксессуары для ванной. Пишу вам, потому что вы честно показываете будни с Мирой и делитесь реальными находками.\n\nПредлагаю так: пришлем набор из трех средств для кожи и полотенце-уголок. Взамен — одна распаковка в Reels с вашим честным мнением и артикулом.\n\nЭто первое письмо, просто предложение. Если формат не ваш — ничего страшного."
+    },
+    bats_nail: {
+      meta: "Instagram Direct · 565 из 600 символов · нарушений: 0",
+      body: "Анастасия, добрый день. Зацепил пост про гель, который не печет в лампе — очень полезно, когда сразу даете артикул и проверяете материал в деле.\n\nМы выпускаем косметику для дома, масс-маркет сегмент. Пишу вам, потому что вы честно разбираете удобство средств, а ваша аудитория доверяет таким обзорам.\n\nПредлагаю прислать вам набор из пяти средств для уборки. Взамен хотелось бы одну распаковку в Reels с вашим мнением и артикулом. Сценарий на ваше усмотрение.\n\nЭто первое письмо наугад. Если сейчас не до этого или бренд не подходит — просто скажите, все в порядке."
+    },
+    majorka_co: {
+      meta: "Instagram Direct · 496 из 600 символов · нарушений: 0",
+      body: "Зацепил пост про настроение выгуливать новую сумку и пить кофе — очень жизненный кадр. ☕️\n\nМы делаем уходовую косметику, небольшое производство. Пишу вам, потому что вы часто делитесь конкретными артикулами с WB, и нам близка такая подача «для своих».\n\nПредлагаю бартер: пришлем вам бокс из пяти средств для лица. Взамен попросим один Reels с распаковкой и честным впечатлением. Артикул дадим, сценарий — полностью ваш.\n\nЕсли сейчас не до обзоров или формат не ваш, просто скажите, всё в порядке."
+    },
+    npir3: {
+      meta: "Instagram Direct · 562 из 600 символов · нарушений: 0",
+      body: "Зацепил ваш ролик про растущую челку в беременность — это очень жизненно и смешно. Еще видела рубрику со сборами образов из Pinterest, получается очень эстетично.\n\nМы выпускаем линейку базовой косметики и товаров для дома. Пишу вам, потому что вы часто делитесь честными находками и даете готовые артикулы.\n\nХотим отправить вам большой набор из 6 средств для ухода за собой и домом. Взамен предложим сделать один Reels с распаковкой или отзывом в вашем стиле.\n\nЭто просто предложение, если сейчас не до этого или формат не ваш — все в порядке, можно не отвечать."
+    }
+  };
+
+  var modal = document.getElementById("letter-modal");
+  var titleEl = document.getElementById("letter-title");
+  var metaEl = document.getElementById("letter-meta");
+  var bodyEl = document.getElementById("letter-body");
+
+  document.querySelectorAll("[data-letter]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var key = btn.getAttribute("data-letter");
+      var letter = letters[key];
+      if (!letter) return;
+      titleEl.textContent = "Черновик для @" + key;
+      metaEl.textContent = letter.meta;
+      bodyEl.textContent = letter.body;
+      modal.classList.add("active");
+    });
+  });
+
+  function closeModal() { modal.classList.remove("active"); }
+  document.getElementById("letter-close").addEventListener("click", closeModal);
+  modal.addEventListener("click", function (ev) { if (ev.target === modal) closeModal(); });
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") closeModal(); });
+</script>
+
+<script src="live.js" defer></script>
+<script src="replay.js" defer></script>
 
 </body>
 </html>

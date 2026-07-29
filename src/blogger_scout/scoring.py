@@ -26,11 +26,13 @@ prompts/02_scoring.md, раздел 5): арифметике и вердикту
   модели — но не молча: `ScoringOutcome.corrected` и `.violations` явно
   говорят вызывающему коду и отчёту, что и почему было исправлено.
 
-Правило "total_score >= 70 -> take; 45-69 -> maybe; <45 -> reject" (тоже
-раздел 5, но без явного нарушения confidence/red-flag) здесь намеренно не
-форсируется отдельно: `validate_scoring` его не проверяет (это базовая
-рекомендация модели, а не жёсткое ограничение из трёх выше), и модуль не
-изобретает проверку, которой нет в объявленном контракте `models.py`.
+* Правило 4 того же раздела ("total_score >= 70 -> take; 45-69 -> maybe;
+  <45 -> reject") тоже применяется кодом — `_verdict_from_score`. Раньше оно
+  намеренно не форсировалось, и вердикт брался у модели как есть; на живых
+  прогонах это давало отчёт, где балл пересчитан кодом, а вердикт рядом —
+  от модельной арифметики, которая с этим баллом разошлась. Порог тут ничего
+  не ослабляет: границы взяты из промпта и применяются к тому же числу,
+  которое показано в отчёте, а потолки правил 1-3 остаются сверху.
 """
 
 from __future__ import annotations
@@ -53,6 +55,8 @@ from .models import (
     _HARD_STOP_FACTOR_SCORE_CAP,
     _HIGH_FLAG_SCORE_CAP,
     _LOW_CONFIDENCE_AXES_THRESHOLD,
+    _MAYBE_SCORE_THRESHOLD,
+    _TAKE_SCORE_THRESHOLD,
     recompute_total_score,
     validate_scoring,
 )
@@ -102,6 +106,23 @@ def _low_confidence_axis_count(scoring: ScoringResult) -> int:
     )
 
 
+def _verdict_from_score(total: float) -> Verdict:
+    """Правило 4 раздела 5: вердикт по ПЕРЕСЧИТАННОЙ кодом сумме.
+
+    Раньше это правило намеренно не форсировалось, и вердикт брался у модели
+    как есть. На живых прогонах это давало прямое противоречие в отчёте:
+    total_score в карточке — пересчитанный кодом, а вердикт рядом — от
+    модельной арифметики, которая с ним разошлась. Порог здесь ничего не
+    ослабляет: границы 70/45 взяты из самого промпта, применяются к тому же
+    числу, что показано в отчёте, и остаются под потолками правил 1-3 ниже.
+    """
+    if total >= _TAKE_SCORE_THRESHOLD:
+        return Verdict.TAKE
+    if total >= _MAYBE_SCORE_THRESHOLD:
+        return Verdict.MAYBE
+    return Verdict.REJECT
+
+
 def _apply_hard_rules(scoring: ScoringResult, weights: AxisWeights) -> tuple[float, Verdict]:
     """Пересчитать total_score и привести verdict к жёстким правилам раздела 5.
 
@@ -125,7 +146,7 @@ def _apply_hard_rules(scoring: ScoringResult, weights: AxisWeights) -> tuple[flo
         total = min(total, _HARD_STOP_FACTOR_SCORE_CAP)
         verdict = Verdict.REJECT
     else:
-        verdict = scoring.verdict
+        verdict = _verdict_from_score(total)
         if has_high_flag:
             # Правило 1: потолок 40, verdict не может быть "take". Конкретной
             # замены правило не называет — снижаем на одну ступень до "maybe";
@@ -184,25 +205,29 @@ def score_candidate(
     validation: ScoringValidation = validate_scoring(scoring, resolved_weights)
     corrected_total, corrected_verdict = _apply_hard_rules(scoring, resolved_weights)
 
-    corrected = not validation.is_valid
-    final_scoring = scoring
+    # `corrected` = код изменил то, что вернула модель. Считается по факту
+    # расхождения, а не по наличию нарушений: теперь вердикт выводится из
+    # пересчитанной суммы (правило 4), поэтому он может разойтись с ответом
+    # модели и при чистом `validate_scoring` — и молчать об этом нельзя.
+    # Порог в сотую — чтобы разница округления не выдавалась за правку.
+    corrected = (
+        abs(corrected_total - scoring.total_score) > 0.01 or corrected_verdict != scoring.verdict
+    )
+
+    # Балл и вердикт в результате — ВСЕГДА из пересчёта, независимо от того,
+    # считаем ли расхождение достойным упоминания. Приписку к обоснованию
+    # добавляем только когда правка материальная (`corrected`).
+    update: dict[str, Any] = {"total_score": corrected_total, "verdict": corrected_verdict}
     if corrected:
-        note = "; ".join(validation.violations)
-        final_scoring = scoring.model_copy(
-            update={
-                "total_score": corrected_total,
-                "verdict": corrected_verdict,
-                "verdict_reason": (
-                    f"{scoring.verdict_reason} "
-                    f"[исправлено кодом по жёстким правилам раздела 5: {note}]"
-                ),
-            }
+        note = "; ".join(validation.violations) if validation.violations else (
+            f"вердикт выведен из пересчитанной суммы {corrected_total} "
+            f"по правилу 4 раздела 5 (>= {_TAKE_SCORE_THRESHOLD:g} take, "
+            f">= {_MAYBE_SCORE_THRESHOLD:g} maybe, ниже — reject)"
         )
-    elif abs(corrected_total - scoring.total_score) > 1e-9:
-        # Нарушения жёстких правил нет, но total_score всё равно ВСЕГДА берём
-        # из пересчёта — арифметике модели не доверяют безусловно, даже когда
-        # расхождение укладывается в допуск validate_scoring.
-        final_scoring = scoring.model_copy(update={"total_score": corrected_total})
+        update["verdict_reason"] = (
+            f"{scoring.verdict_reason} [исправлено кодом по правилам раздела 5: {note}]"
+        )
+    final_scoring = scoring.model_copy(update=update)
 
     return ScoringOutcome(
         scoring=final_scoring,

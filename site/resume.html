@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<title>Александр Бордо — резюме</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F2EFE7;
+    --ink: #161513;
+    --ink-mute: #6B665D;
+    --rule: #C9C3B4;
+    --rule-soft: #D9D3C4;
+    --f-serif: "Cormorant Garamond", Georgia, serif;
+    --f-sans: "Inter", -apple-system, system-ui, sans-serif;
+    --f-mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); font-family: var(--f-sans); font-size: 9.5pt; line-height: 1.45; }
+
+  .page {
+    max-width: 190mm;
+    margin: 0 auto;
+    padding: 16mm 14mm;
+  }
+
+  /* ——— Top strip ——— */
+  .strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: var(--f-mono);
+    font-size: 8pt;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 8px;
+  }
+  .strip .dot {
+    display: inline-block; width: 5px; height: 5px; background: var(--ink);
+    border-radius: 50%; margin-right: 8px; vertical-align: middle;
+  }
+
+  /* ——— Hero ——— */
+  .hero { margin-top: 7mm; display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; align-items: end; }
+
+  .eyebrow {
+    font-family: var(--f-mono);
+    font-size: 8pt;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    display: flex; gap: 10px; align-items: center;
+    margin-bottom: 6mm;
+  }
+  .eyebrow .slash { color: var(--rule); }
+
+  h1 {
+    font-family: var(--f-serif);
+    font-weight: 500;
+    font-size: 42pt;
+    line-height: 0.95;
+    margin: 0 0 3mm 0;
+    letter-spacing: -0.015em;
+  }
+  h1 .family { font-style: italic; display: block; }
+
+  .role {
+    font-family: var(--f-mono);
+    font-size: 9pt;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .lede {
+    font-family: var(--f-serif);
+    font-size: 14pt;
+    line-height: 1.4;
+    margin: 4mm 0 0 0;
+    font-style: italic;
+    color: var(--ink);
+  }
+
+  dl.contact {
+    margin: 0;
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 3mm 6mm;
+    font-size: 9.5pt;
+  }
+  dl.contact dt {
+    font-family: var(--f-mono);
+    font-size: 8pt;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    align-self: center;
+  }
+  dl.contact dd {
+    margin: 0;
+    font-family: var(--f-sans);
+    font-size: 9.5pt;
+    color: var(--ink);
+  }
+  dl.contact a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--rule); }
+
+  /* ——— Section ——— */
+  .section { margin-top: 5mm; }
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: var(--f-mono);
+    font-size: 8pt;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 4px;
+    margin-bottom: 6mm;
+  }
+  .section-head .count { color: var(--ink-mute); }
+
+  /* ——— Experience ——— */
+  .job {
+    display: grid;
+    grid-template-columns: 50mm 1fr;
+    gap: 6mm;
+    padding: 3mm 0;
+    border-bottom: 1px solid var(--rule-soft);
+    break-inside: avoid;
+  }
+  .job-body li { margin-bottom: 1.2mm; }
+  .job:last-child { border-bottom: none; }
+  .job-meta {
+    font-family: var(--f-mono);
+    font-size: 8.5pt;
+    letter-spacing: 0.06em;
+    color: var(--ink-mute);
+    line-height: 1.5;
+  }
+  .job-meta .period { text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink); }
+  .job-meta .company { display: block; margin-top: 2mm; font-size: 10pt; font-family: var(--f-sans); letter-spacing: 0; color: var(--ink); }
+  .job-meta .dur { display: block; margin-top: 1mm; font-size: 8pt; }
+
+  .job-body h3 {
+    font-family: var(--f-serif);
+    font-weight: 500;
+    font-size: 15pt;
+    line-height: 1.15;
+    margin: 0 0 2mm 0;
+    letter-spacing: -0.01em;
+  }
+  .job-body .intro {
+    font-size: 9.5pt;
+    color: var(--ink);
+    margin: 0 0 3mm 0;
+  }
+  .job-body ul {
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+  }
+  .job-body li {
+    position: relative;
+    padding-left: 5mm;
+    margin-bottom: 2mm;
+    font-size: 9.5pt;
+    line-height: 1.45;
+  }
+  .job-body li::before {
+    content: "—";
+    position: absolute;
+    left: 0;
+    color: var(--ink-mute);
+  }
+
+  /* ——— Skills grid ——— */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1.5mm 5mm;
+  }
+  .skills-grid .skill {
+    font-family: var(--f-mono);
+    font-size: 9pt;
+    letter-spacing: 0.04em;
+    padding: 1.5mm 0;
+    border-bottom: 1px dotted var(--rule);
+  }
+
+  /* ——— Two-col block ——— */
+  .two-col {
+    display: grid;
+    grid-template-columns: 50mm 1fr;
+    gap: 6mm;
+  }
+  .two-col .col-label {
+    font-family: var(--f-mono);
+    font-size: 8.5pt;
+    letter-spacing: 0.06em;
+    color: var(--ink-mute);
+  }
+  .two-col .col-label .period { text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink); }
+
+  .about {
+    font-family: var(--f-serif);
+    font-size: 12pt;
+    line-height: 1.45;
+    color: var(--ink);
+    margin: 0;
+  }
+
+  /* ——— Footer ——— */
+  footer {
+    margin-top: 5mm;
+    border-top: 1px solid var(--ink);
+    padding-top: 8px;
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--f-mono);
+    font-size: 8pt;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+  }
+
+  /* ——— Print ——— */
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  @media print {
+    html, body { background: var(--paper); }
+    .page { padding: 10mm 14mm; max-width: none; }
+    a { color: inherit; }
+    .job { break-inside: avoid; }
+    .section-head { break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <header class="strip">
+    <div><span class="dot"></span><span>А. Бордо · Резюме · 2026</span></div>
+    <div>Санкт-Петербург</div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <div class="eyebrow"><span>№ 001</span><span class="slash">/</span><span>Личное дело</span></div>
+      <h1>
+        <span class="given">Александр</span>
+        <span class="family">Бордо</span>
+      </h1>
+      <div class="role">Программист-оператор ЧПУ · AI-инженер / Prompt Engineer</div>
+      <p class="lede">Совмещаю две работы: программист-оператор станков с&nbsp;ЧПУ на&nbsp;промышленном производстве и&nbsp;3+ года проектирую LLM-системы в&nbsp;своих проектах и&nbsp;на&nbsp;фрилансе.</p>
+    </div>
+
+    <dl class="contact">
+      <dt>Телефон</dt>
+      <dd>+7 999 025-12-87</dd>
+      <dt>Почта</dt>
+      <dd><a href="mailto:bordyak.a@gmail.com">bordyak.a@gmail.com</a></dd>
+      <dt>Telegram</dt>
+      <dd><a href="https://t.me/bordow">@bordow</a></dd>
+      <dt>Локация</dt>
+      <dd>Санкт-Петербург</dd>
+      <dt>Формат</dt>
+      <dd>Удалённо · Гибрид · На&nbsp;месте</dd>
+      <dt>Занятость</dt>
+      <dd>Постоянная · Подработка · Стажировка</dd>
+    </dl>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <span>I · Опыт работы</span>
+      <span class="count">6 лет 10 месяцев · Четыре позиции</span>
+    </div>
+
+    <article class="job">
+      <div class="job-meta">
+        <span class="period">Апрель 2024 — сейчас</span>
+        <span class="dur">2 года</span>
+        <span class="company">Промышленное производство</span>
+      </div>
+      <div class="job-body">
+        <h3>Программист-оператор станков с&nbsp;ЧПУ</h3>
+        <p class="intro">Основная занятость. Листогибочный, лазерный и&nbsp;координатно-пробивной станки.</p>
+        <ul>
+          <li>Пишу управляющие программы (G-code) под&nbsp;раскрой листового металла и&nbsp;гибку.</li>
+          <li>Работаю в&nbsp;CAD-системах: подготовка чертежей деталей, раскладка на&nbsp;лист, формирование траекторий.</li>
+          <li>Эксплуатация станков: наладка инструмента, контроль качества реза и&nbsp;гиба, устранение простоев.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="job">
+      <div class="job-meta">
+        <span class="period">Ноябрь 2022 — сейчас</span>
+        <span class="dur">3 года 6 месяцев · параллельно</span>
+        <span class="company">Фриланс · Свои проекты</span>
+      </div>
+      <div class="job-body">
+        <h3>AI-инженер / Prompt Engineer</h3>
+        <p class="intro">Проектирование и&nbsp;разработка LLM-решений для&nbsp;бизнес-клиентов.</p>
+        <ul>
+          <li>Production-промпты для&nbsp;задач классификации, суммаризации, генерации и&nbsp;анализа текстов на&nbsp;базе GPT, Claude, Gemini, open-source моделей (Qwen, DeepSeek).</li>
+          <li>RAG-пайплайны: индексация корпоративных баз знаний, retrieval-логика, генерация ответов с&nbsp;контролем галлюцинаций.</li>
+          <li>Multi-agent системы с&nbsp;оркестрацией нескольких моделей под&nbsp;разные этапы обработки.</li>
+          <li>Автоматизация бизнес-процессов через Python: парсинг данных, интеграции с&nbsp;API, обработка webhook-ов, асинхронные пайплайны.</li>
+          <li>Внедрение AI-решений в&nbsp;инфраструктуру клиентов: CRM-интеграции, чат-боты, аналитические дашборды.</li>
+          <li>A/B-тестирование промптов, оценка качества по&nbsp;метрикам accuracy, полноты и&nbsp;стабильности ответов.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="job">
+      <div class="job-meta">
+        <span class="period">Январь 2022 — Декабрь 2024</span>
+        <span class="dur">3 года</span>
+        <span class="company">Beget</span>
+      </div>
+      <div class="job-body">
+        <h3>Инженер технической поддержки</h3>
+        <p class="intro">Инженерная поддержка production-инфраструктуры хостинг-провайдера (B2B, тысячи клиентских серверов).</p>
+        <ul>
+          <li>Диагностика и&nbsp;устранение инцидентов на&nbsp;Linux-серверах под&nbsp;нагрузкой: Nginx, Apache, PHP-FPM, базы данных.</li>
+          <li>Анализ логов, трейсинг ошибок в&nbsp;стеке веб-приложений (PHP, JavaScript, Python).</li>
+          <li>Автоматизация рутинных операций на&nbsp;Python и&nbsp;Bash: мониторинг, алертинг, массовые операции на&nbsp;серверах.</li>
+          <li>Работа с&nbsp;Docker-контейнерами, настройка CI/CD для&nbsp;клиентских проектов.</li>
+          <li>Взаимодействие с&nbsp;enterprise-клиентами: SLA, приоритизация инцидентов, эскалация.</li>
+          <li>Участие в&nbsp;разработке внутренних инструментов автоматизации поддержки.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="job">
+      <div class="job-meta">
+        <span class="period">Май 2019 — Октябрь 2021</span>
+        <span class="dur">2 года 6 месяцев</span>
+        <span class="company">Геозис</span>
+      </div>
+      <div class="job-body">
+        <h3>Геолог</h3>
+        <p class="intro">Инженерно-геологические изыскания для&nbsp;строительства.</p>
+        <ul>
+          <li>Анализ данных полевых исследований, составление технических отчётов, координация подрядчиков.</li>
+          <li>Работа с&nbsp;большими массивами структурированных данных — читал их&nbsp;и&nbsp;делал выводы для&nbsp;отчёта.</li>
+        </ul>
+      </div>
+    </article>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <span>II · Навыки</span>
+      <span class="count">Средний уровень и&nbsp;выше</span>
+    </div>
+    <div class="skills-grid">
+      <div class="skill">Промпт-инжиниринг</div>
+      <div class="skill">LLM / GPT / Claude</div>
+      <div class="skill">RAG</div>
+      <div class="skill">Multi-agent</div>
+      <div class="skill">Python</div>
+      <div class="skill">JavaScript</div>
+      <div class="skill">API</div>
+      <div class="skill">Git</div>
+      <div class="skill">Docker</div>
+      <div class="skill">Linux</div>
+      <div class="skill">Bash</div>
+      <div class="skill">Backend</div>
+      <div class="skill">SQL / PostgreSQL</div>
+      <div class="skill">Redis</div>
+      <div class="skill">Автоматизация процессов</div>
+      <div class="skill">Генеративные модели</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <span>III · Образование</span>
+      <span class="count">Среднее специальное · 2008</span>
+    </div>
+    <div class="two-col">
+      <div class="col-label">
+        <span class="period">2008</span><br />
+        Среднее специальное
+      </div>
+      <div>
+        <strong style="font-family: var(--f-serif); font-weight: 500; font-size: 14pt;">Благовещенский политехнический техникум</strong><br />
+        <span style="color: var(--ink-mute); font-size: 10pt;">Разведка и&nbsp;добыча полезных ископаемых</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <span>IV · О&nbsp;себе</span>
+      <span class="count">Коротко</span>
+    </div>
+    <p class="about">3+ года проектирую и&nbsp;отлаживаю LLM-системы: multi-step пайплайны, structured output, tool use, RAG, контекстное управление, агентные воркфлоу. Основная часть работы — не&nbsp;написать промпт, а&nbsp;понять, почему AI ведёт себя не&nbsp;так при масштабировании: деградация контекста, конфликты подсистем, поведение расходится с&nbsp;ожидаемым. Python, API-интеграции, быстрое прототипирование.</p>
+  </section>
+
+
+</div>
+
+</body>
+</html>

@@ -525,7 +525,9 @@ def test_hard_stop_factor_correction_is_visible() -> None:
 
 def test_corrections_section_stays_when_nothing_was_corrected() -> None:
     """Раздел «Исправления кодом» не исчезает: пустой результат тоже проговаривается."""
-    client = _FakeLLMClient(run_prompt_responses=[_scoring_payload(verdict="maybe")])
+    # Оси по 70 -> пересчёт даёт ровно 70.0, а это по правилу 4 раздела 5 и
+    # есть "take": вердикт модели совпадает с выведенным из суммы, правки нет.
+    client = _FakeLLMClient(run_prompt_responses=[_scoring_payload(verdict="take")])
     outcome = score_candidate({"handle": "blogger1"}, {}, client=client)
 
     row = CandidateReport.from_candidate(_candidate("blogger1"), CandidateStatus.CONFIRMED)

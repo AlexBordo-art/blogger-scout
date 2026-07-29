@@ -204,6 +204,146 @@ def test_exists_200_ok(monkeypatch: pytest.MonkeyPatch, stub_cache) -> None:
     assert status is FetchStatus.OK
 
 
+# --- Транспорт через Apify (settings.apify_token) ----------------------------
+#
+# Ветка "если задан APIFY_TOKEN — идём через Apify, иначе напрямую" в
+# _fetch_raw(). Нормализация ответа Apify протестирована отдельно и подробно
+# в tests/test_apify_instagram.py — здесь только форма интеграции с
+# InstagramCollector: какой транспорт выбирается, что httpx.get (прямой
+# запрос к instagram.com) в этой ветке не дёргается вообще, и что кэш
+# получает тот же формат, что и раньше.
+
+
+def _apify_settings() -> Settings:
+    return Settings(
+        use_fixtures=False, ig_min_delay_sec=0.0, ig_max_delay_sec=0.0, request_timeout=5, apify_token="TESTTOKEN"
+    )
+
+
+def _forbid_direct_httpx_get(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Уронить тест, если InstagramCollector всё же попробует дёрнуть instagram.com напрямую."""
+
+    def _boom(*args, **kwargs):
+        raise AssertionError("прямой httpx.get к instagram.com не должен вызываться при apify_token")
+
+    monkeypatch.setattr(instagram_module.httpx, "get", _boom)
+
+
+def test_apify_token_set_uses_apify_not_direct_request(
+    monkeypatch: pytest.MonkeyPatch, recording_cache: list[tuple]
+) -> None:
+    _forbid_direct_httpx_get(monkeypatch)
+
+    def fake_fetch_profiles_batch(usernames, token, **kwargs):
+        assert usernames == ["someone"]
+        assert token == "TESTTOKEN"
+        return [{"username": "someone", "followersCount": 42, "postsCount": 0}]
+
+    monkeypatch.setattr(
+        "blogger_scout.sources.apify_instagram.fetch_profiles_batch", fake_fetch_profiles_batch
+    )
+    collector = InstagramCollector(_apify_settings())
+
+    found, status = collector.exists("someone")
+
+    assert found is True
+    assert status is FetchStatus.OK
+    assert len(recording_cache) == 1
+    assert recording_cache[0][2]["status_code"] == 200
+
+
+def test_apify_not_found_marker_is_not_found_and_no_direct_request(
+    monkeypatch: pytest.MonkeyPatch, recording_cache: list[tuple]
+) -> None:
+    _forbid_direct_httpx_get(monkeypatch)
+
+    def fake_fetch_profiles_batch(usernames, token, **kwargs):
+        return [{"username": "someone", "error": "not_found", "errorDescription": "Post does not exist"}]
+
+    monkeypatch.setattr(
+        "blogger_scout.sources.apify_instagram.fetch_profiles_batch", fake_fetch_profiles_batch
+    )
+    collector = InstagramCollector(_apify_settings())
+
+    found, status = collector.exists("someone")
+
+    assert found is False
+    assert status is FetchStatus.NOT_FOUND
+    assert recording_cache[0][2]["status_code"] == 404
+
+
+def test_apify_unrecognized_response_is_blocked_not_not_found(
+    monkeypatch: pytest.MonkeyPatch, recording_cache: list[tuple]
+) -> None:
+    """Ник вообще отсутствует в ответе Apify — "не удалось проверить", а не "не существует"."""
+    _forbid_direct_httpx_get(monkeypatch)
+
+    def fake_fetch_profiles_batch(usernames, token, **kwargs):
+        return []
+
+    monkeypatch.setattr(
+        "blogger_scout.sources.apify_instagram.fetch_profiles_batch", fake_fetch_profiles_batch
+    )
+    collector = InstagramCollector(_apify_settings())
+
+    found, status = collector.exists("someone")
+
+    assert found is False
+    assert status is FetchStatus.BLOCKED
+    # 200-с-пустым-user — тот же "определённый" факт, что и у прямого транспорта, кэшируется.
+    assert len(recording_cache) == 1
+
+
+def test_apify_batch_error_is_treated_as_network_error_and_not_cached(
+    monkeypatch: pytest.MonkeyPatch, recording_cache: list[tuple]
+) -> None:
+    _forbid_direct_httpx_get(monkeypatch)
+
+    def fake_fetch_profiles_batch(usernames, token, **kwargs):
+        from blogger_scout.sources.apify_instagram import ApifyBatchError
+
+        raise ApifyBatchError("Apify вернул HTTP 402: insufficient funds")
+
+    monkeypatch.setattr(
+        "blogger_scout.sources.apify_instagram.fetch_profiles_batch", fake_fetch_profiles_batch
+    )
+    collector = InstagramCollector(_apify_settings())
+
+    found, status = collector.exists("someone")
+
+    assert found is False
+    assert status is FetchStatus.ERROR
+    # Сетевые/платформенные сбои самого Apify-вызова не кэшируются — как и обрыв соединения
+    # у прямого транспорта: один сбойный батч не должен "залипать" в кэше на CACHE_TTL_DAYS.
+    assert recording_cache == []
+
+
+def test_without_apify_token_direct_transport_is_unchanged(
+    monkeypatch: pytest.MonkeyPatch, stub_cache
+) -> None:
+    """settings.apify_token не задан (по умолчанию None) — поведение как до появления Apify."""
+    called = {"apify": False}
+
+    def fake_fetch_profiles_batch(*args, **kwargs):
+        called["apify"] = True
+        return []
+
+    monkeypatch.setattr(
+        "blogger_scout.sources.apify_instagram.fetch_profiles_batch", fake_fetch_profiles_batch
+    )
+    body = {"data": {"user": {"id": "1", "edge_followed_by": {"count": 1}}}}
+    _patch_httpx_get(monkeypatch, _FakeResponse(200, body))
+    settings = _no_cache_settings()
+    assert settings.apify_token is None
+    collector = InstagramCollector(settings)
+
+    found, status = collector.exists("someone")
+
+    assert found is True
+    assert status is FetchStatus.OK
+    assert called["apify"] is False
+
+
 # --- Разбор постов: правило "нулевые просмотры -> None" ---------------------
 
 

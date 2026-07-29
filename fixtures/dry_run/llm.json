@@ -5,7 +5,11 @@
       "palette": {
         "statement": "Тёплый дневной свет, минимум цветокоррекции, съёмка дома",
         "evidence": [
-          {"handle": "goodblogger", "source": "post Cgb0001", "detail": "распаковка на кухонном столе при окне"}
+          {
+            "handle": "goodblogger",
+            "source": "post Cgb0001",
+            "detail": "распаковка на кухонном столе при окне"
+          }
         ],
         "prevalence": "most",
         "confidence": "medium"
@@ -15,7 +19,11 @@
       "editing_pace": {
         "statement": "Короткие ролики 35-60 секунд, склейки без эффектов",
         "evidence": [
-          {"handle": "goodblogger", "source": "post Cgb0002", "detail": "45 секунд, две склейки"}
+          {
+            "handle": "goodblogger",
+            "source": "post Cgb0002",
+            "detail": "45 секунд, две склейки"
+          }
         ],
         "prevalence": "most",
         "confidence": "medium"
@@ -26,7 +34,11 @@
       "tone": {
         "statement": "Разговорная интонация, автор говорит от себя и допускает критику товара",
         "evidence": [
-          {"handle": "goodblogger", "source": "post Cgb0001", "detail": "две вещи вернула"}
+          {
+            "handle": "goodblogger",
+            "source": "post Cgb0001",
+            "detail": "две вещи вернула"
+          }
         ],
         "prevalence": "all",
         "confidence": "high"
@@ -41,7 +53,11 @@
         {
           "statement": "Обзоры товаров с маркетплейсов с итогом «оставила / вернула»",
           "evidence": [
-            {"handle": "goodblogger", "source": "post Cgb0003", "detail": "косметичка на месяц"}
+            {
+              "handle": "goodblogger",
+              "source": "post Cgb0003",
+              "detail": "косметичка на месяц"
+            }
           ],
           "prevalence": "all",
           "confidence": "high"
@@ -51,7 +67,11 @@
         {
           "statement": "Вертикальный ролик с распаковкой и разбором по пунктам",
           "evidence": [
-            {"handle": "goodblogger", "source": "post Cgb0001", "detail": "распаковка коробки"}
+            {
+              "handle": "goodblogger",
+              "source": "post Cgb0001",
+              "detail": "распаковка коробки"
+            }
           ],
           "prevalence": "most",
           "confidence": "medium"
@@ -63,28 +83,57 @@
       "who_watches": {
         "statement": "Женщины 25-40, которые заказывают на маркетплейсах и боятся промахнуться с размером",
         "evidence": [
-          {"handle": "goodblogger", "source": "комментарии", "detail": "вопросы про размер и стирку"}
+          {
+            "handle": "goodblogger",
+            "source": "комментарии",
+            "detail": "вопросы про размер и стирку"
+          }
         ],
         "prevalence": "most",
         "confidence": "low"
       },
       "signals_from_comments": null,
       "inferred_demographics": null,
-      "not_derivable": ["точный возраст", "география"]
+      "not_derivable": [
+        "точный возраст",
+        "география"
+      ]
     },
     "quant_ranges": {
       "er_basis": "(лайки + комментарии) / подписчики",
-      "followers": {"min": 3000, "max": 150000, "median": 20000, "sample_handles": ["goodblogger"], "note": "выборка мала"},
-      "engagement_percent": {"min": 2.1, "max": 7.4, "median": 4.2, "sample_handles": ["goodblogger"], "note": null},
+      "followers": {
+        "min": 3000,
+        "max": 150000,
+        "median": 20000,
+        "sample_handles": [
+          "goodblogger"
+        ],
+        "note": "выборка мала"
+      },
+      "engagement_percent": {
+        "min": 2.1,
+        "max": 7.4,
+        "median": 4.2,
+        "sample_handles": [
+          "goodblogger"
+        ],
+        "note": null
+      },
       "posts_per_week": null,
       "per_platform": []
     },
     "common_denominator": {
       "statement": "Нано- и микроблогеры, которые показывают реальную покупку и не боятся сказать, что товар не подошёл",
       "why_it_matters": "Доверие аудитории держится на возможности отказа, а не на восторге",
-      "holds_for": ["goodblogger"],
+      "holds_for": [
+        "goodblogger"
+      ],
       "evidence": [
-        {"handle": "goodblogger", "source": "post Cgb0001", "detail": "две вещи из пяти вернула"}
+        {
+          "handle": "goodblogger",
+          "source": "post Cgb0001",
+          "detail": "две вещи из пяти вернула"
+        }
       ],
       "counterexamples": [],
       "what_it_is_not": "Не витрины брендов и не аккаунты, где каждый товар хвалят"
@@ -108,37 +157,107 @@
       "product_category": "уходовая косметика небольшого производства",
       "positioning": "честный состав, небольшой цех, без обещаний чуда",
       "target_audience": "женщины 25-40, покупают на маркетплейсах",
-      "price_segment": {"guess": "средний", "reasoning": "эталоны обсуждают товары от 900 до 2500 рублей"},
+      "price_segment": {
+        "guess": "средний",
+        "reasoning": "эталоны обсуждают товары от 900 до 2500 рублей"
+      },
       "barter_ideas": [
-        {"what_we_give": "набор из трёх средств на месяц", "what_we_ask": "один ролик с честным итогом", "why_fits": "формат совпадает с обычным контентом автора"}
+        {
+          "what_we_give": "набор из трёх средств на месяц",
+          "what_we_ask": "один ролик с честным итогом",
+          "why_fits": "формат совпадает с обычным контентом автора"
+        }
       ],
       "outreach_tone": {
         "statement": "На равных, коротко, с конкретной отсылкой к ролику",
-        "do": ["назвать конкретный ролик", "разрешить отказ"],
-        "dont": ["хвалить контент вообще", "просить обязательный положительный отзыв"]
+        "do": [
+          "назвать конкретный ролик",
+          "разрешить отказ"
+        ],
+        "dont": [
+          "хвалить контент вообще",
+          "просить обязательный положительный отзыв"
+        ]
       },
       "alternatives": [
-        {"hypothesis": "бренд бытовых мелочей, а не косметики", "why_less_likely": "у эталонов больше уходовых товаров, чем хозяйственных"}
+        {
+          "hypothesis": "бренд бытовых мелочей, а не косметики",
+          "why_less_likely": "у эталонов больше уходовых товаров, чем хозяйственных"
+        }
       ],
       "confidence": "medium"
     },
     "search_seeds": {
-      "queries": ["обзоры товаров с маркетплейса", "распаковка вб честно"],
-      "hashtags": ["#вбнаходки", "#обзорчестный"],
-      "platform_priority": [{"platform": "instagram", "reason": "все подтверждённые эталоны ведут блог там"}],
-      "exclude": ["магазины брендов", "англоязычные аккаунты"]
+      "queries": [
+        "обзоры товаров с маркетплейса",
+        "распаковка вб честно"
+      ],
+      "hashtags": [
+        "#вбнаходки",
+        "#обзорчестный"
+      ],
+      "platform_priority": [
+        {
+          "platform": "instagram",
+          "reason": "все подтверждённые эталоны ведут блог там"
+        }
+      ],
+      "exclude": [
+        "магазины брендов",
+        "англоязычные аккаунты"
+      ]
     },
     "data_gaps": [
-      {"what_missing": "разбор кадров роликов", "impact": "выводы о визуале опираются только на подписи"}
+      {
+        "what_missing": "разбор кадров роликов",
+        "impact": "выводы о визуале опираются только на подписи"
+      }
+    ]
+  },
+  "keywords": {
+    "queries": [
+      "обзоры товаров с маркетплейса",
+      "распаковка заказа честно",
+      "хаул одежды с вайлдберриз"
+    ],
+    "hashtags": [
+      "вбнаходки",
+      "обзорчестный",
+      "распаковкавб"
     ]
   },
   "discovery": {
     "candidates": [
-      {"platform": "instagram", "why": "распаковки с маркетплейса, автор в кадре, есть возвраты", "handle": "alina_na_wb", "confidence": "high"},
-      {"platform": "instagram", "why": "обзоры бытовых мелочей, съёмка дома на телефон", "handle": "dasha_obzory_wb", "confidence": "high"},
-      {"platform": "instagram", "why": "много товаров того же типа", "handle": "mega_brand_shop", "confidence": "medium"},
-      {"platform": "instagram", "why": "ник восстановлен по памяти приблизительно", "handle": "nesuschestvuyushiy_blogger_12345_qwerty", "confidence": "low"},
-      {"platform": "instagram", "why": "похожая тематика, профиль давно не открывал", "handle": "zakrytyi_akkaunt_ig", "confidence": "low"}
+      {
+        "platform": "instagram",
+        "why": "распаковки с маркетплейса, автор в кадре, есть возвраты",
+        "handle": "alina_na_wb",
+        "confidence": "high"
+      },
+      {
+        "platform": "instagram",
+        "why": "обзоры бытовых мелочей, съёмка дома на телефон",
+        "handle": "dasha_obzory_wb",
+        "confidence": "high"
+      },
+      {
+        "platform": "instagram",
+        "why": "много товаров того же типа",
+        "handle": "mega_brand_shop",
+        "confidence": "medium"
+      },
+      {
+        "platform": "instagram",
+        "why": "ник восстановлен по памяти приблизительно",
+        "handle": "nesuschestvuyushiy_blogger_12345_qwerty",
+        "confidence": "low"
+      },
+      {
+        "platform": "instagram",
+        "why": "похожая тематика, профиль давно не открывал",
+        "handle": "zakrytyi_akkaunt_ig",
+        "confidence": "low"
+      }
     ]
   },
   "scoring": {
@@ -146,14 +265,54 @@
       "candidate_handle": "alina_na_wb",
       "platform": "instagram",
       "observations": [
-        {"axis": "topics", "what_seen": "разбор посылки с возвратом одной вещи", "source_ref": "post Cal0003", "matches_persona": "match"}
+        {
+          "axis": "topics",
+          "what_seen": "разбор посылки с возвратом одной вещи",
+          "source_ref": "post Cal0003",
+          "matches_persona": "match"
+        }
       ],
       "axes": {
-        "visual": {"justification": "дневной свет, съёмка дома, без эффектов", "evidence_refs": ["Cal0001"], "confidence": "high", "score": 78},
-        "delivery": {"justification": "говорит от себя, допускает критику товара", "evidence_refs": ["Cal0002"], "confidence": "high", "score": 78},
-        "topics": {"justification": "обзоры товаров с маркетплейса, тот же итог «оставила / вернула»", "evidence_refs": ["Cal0003"], "confidence": "high", "score": 78},
-        "audience": {"justification": "вопросы в комментариях про размер и износ", "evidence_refs": ["Cal0002"], "confidence": "high", "score": 78},
-        "metrics": {"justification": "18 400 подписчиков, вовлечённость в диапазоне портрета", "evidence_refs": ["профиль"], "confidence": "high", "score": 78}
+        "visual": {
+          "justification": "дневной свет, съёмка дома, без эффектов",
+          "evidence_refs": [
+            "Cal0001"
+          ],
+          "confidence": "high",
+          "score": 78
+        },
+        "delivery": {
+          "justification": "говорит от себя, допускает критику товара",
+          "evidence_refs": [
+            "Cal0002"
+          ],
+          "confidence": "high",
+          "score": 78
+        },
+        "topics": {
+          "justification": "обзоры товаров с маркетплейса, тот же итог «оставила / вернула»",
+          "evidence_refs": [
+            "Cal0003"
+          ],
+          "confidence": "high",
+          "score": 78
+        },
+        "audience": {
+          "justification": "вопросы в комментариях про размер и износ",
+          "evidence_refs": [
+            "Cal0002"
+          ],
+          "confidence": "high",
+          "score": 78
+        },
+        "metrics": {
+          "justification": "18 400 подписчиков, вовлечённость в диапазоне портрета",
+          "evidence_refs": [
+            "профиль"
+          ],
+          "confidence": "high",
+          "score": 78
+        }
       },
       "red_flags": [],
       "score_breakdown": "0.25*78 + 0.20*78 + 0.20*78 + 0.15*78 + 0.20*78 = 84.0",
@@ -161,41 +320,115 @@
       "verdict": "take",
       "verdict_reason": "совпадает с портретом по всем осям",
       "what_would_change_verdict": "реклама прямых конкурентов в последних постах",
-      "data_gaps": ["нет разбора кадров"]
+      "data_gaps": [
+        "нет разбора кадров"
+      ]
     },
     "dasha_obzory_wb": {
       "candidate_handle": "dasha_obzory_wb",
       "platform": "instagram",
       "observations": [
-        {"axis": "metrics", "what_seen": "лайков мало относительно подписчиков", "source_ref": "профиль", "matches_persona": "partial"}
+        {
+          "axis": "metrics",
+          "what_seen": "лайков мало относительно подписчиков",
+          "source_ref": "профиль",
+          "matches_persona": "partial"
+        }
       ],
       "axes": {
-        "visual": {"justification": "съёмка дома, свет ровный", "evidence_refs": ["Cda0001"], "confidence": "high", "score": 72},
-        "delivery": {"justification": "спокойная подача, критика есть", "evidence_refs": ["Cda0001"], "confidence": "high", "score": 68},
-        "topics": {"justification": "бытовые мелочи с маркетплейса", "evidence_refs": ["Cda0002"], "confidence": "high", "score": 75},
-        "audience": {"justification": "комментариев мало, судить трудно", "evidence_refs": ["профиль"], "confidence": "medium", "score": 60},
-        "metrics": {"justification": "вовлечённость ниже диапазона портрета", "evidence_refs": ["профиль"], "confidence": "low", "score": 55}
+        "visual": {
+          "justification": "съёмка дома, свет ровный",
+          "evidence_refs": [
+            "Cda0001"
+          ],
+          "confidence": "high",
+          "score": 72
+        },
+        "delivery": {
+          "justification": "спокойная подача, критика есть",
+          "evidence_refs": [
+            "Cda0001"
+          ],
+          "confidence": "high",
+          "score": 68
+        },
+        "topics": {
+          "justification": "бытовые мелочи с маркетплейса",
+          "evidence_refs": [
+            "Cda0002"
+          ],
+          "confidence": "high",
+          "score": 75
+        },
+        "audience": {
+          "justification": "комментариев мало, судить трудно",
+          "evidence_refs": [
+            "профиль"
+          ],
+          "confidence": "medium",
+          "score": 60
+        },
+        "metrics": {
+          "justification": "вовлечённость ниже диапазона портрета",
+          "evidence_refs": [
+            "профиль"
+          ],
+          "confidence": "low",
+          "score": 55
+        }
       },
       "red_flags": [
-        {"type": "engagement_anomaly", "detail": "лайки и комментарии расходятся с числом подписчиков", "evidence": "9100 подписчиков против 410 лайков на ролик", "severity": "high"}
+        {
+          "type": "engagement_anomaly",
+          "detail": "лайки и комментарии расходятся с числом подписчиков",
+          "evidence": "9100 подписчиков против 410 лайков на ролик",
+          "severity": "high"
+        }
       ],
       "score_breakdown": "0.25*72 + 0.20*68 + 0.20*75 + 0.15*60 + 0.20*55 = 66.6",
       "total_score": 66.6,
       "verdict": "take",
       "verdict_reason": "тематика совпадает, метрики слабее эталонов",
       "what_would_change_verdict": "рост вовлечённости на новых роликах",
-      "data_gaps": ["нет комментариев для проверки накрутки"]
+      "data_gaps": [
+        "нет комментариев для проверки накрутки"
+      ]
     },
     "default": {
       "candidate_handle": "unknown",
       "platform": "instagram",
       "observations": [],
       "axes": {
-        "visual": {"justification": "данных мало", "evidence_refs": [], "confidence": "low", "score": 45},
-        "delivery": {"justification": "данных мало", "evidence_refs": [], "confidence": "low", "score": 45},
-        "topics": {"justification": "тема расходится с портретом", "evidence_refs": [], "confidence": "medium", "score": 40},
-        "audience": {"justification": "данных мало", "evidence_refs": [], "confidence": "low", "score": 40},
-        "metrics": {"justification": "вне диапазона портрета", "evidence_refs": [], "confidence": "medium", "score": 35}
+        "visual": {
+          "justification": "данных мало",
+          "evidence_refs": [],
+          "confidence": "low",
+          "score": 45
+        },
+        "delivery": {
+          "justification": "данных мало",
+          "evidence_refs": [],
+          "confidence": "low",
+          "score": 45
+        },
+        "topics": {
+          "justification": "тема расходится с портретом",
+          "evidence_refs": [],
+          "confidence": "medium",
+          "score": 40
+        },
+        "audience": {
+          "justification": "данных мало",
+          "evidence_refs": [],
+          "confidence": "low",
+          "score": 40
+        },
+        "metrics": {
+          "justification": "вне диапазона портрета",
+          "evidence_refs": [],
+          "confidence": "medium",
+          "score": 35
+        }
       },
       "red_flags": [],
       "score_breakdown": "средний балл ниже порога",
@@ -210,7 +443,11 @@
     "alina_na_wb": {
       "platform_variant": "instagram_direct",
       "hooks_used": [
-        {"detail": "ролик про кроссовки за 2300, которые уехали обратно", "source_ref": "post Cal0002", "why_it_matters": "показывает готовность автора говорить о минусах"}
+        {
+          "detail": "ролик про кроссовки за 2300, которые уехали обратно",
+          "source_ref": "post Cal0002",
+          "why_it_matters": "показывает готовность автора говорить о минусах"
+        }
       ],
       "barter_offer": {
         "what_we_give": "набор из трёх средств для рук и лица на месяц",
@@ -234,7 +471,11 @@
     "dasha_obzory_wb_first_try": {
       "platform_variant": "instagram_direct",
       "hooks_used": [
-        {"detail": "обзор органайзеров, один из которых сломался", "source_ref": "post Cda0001", "why_it_matters": "автор называет брак браком"}
+        {
+          "detail": "обзор органайзеров, один из которых сломался",
+          "source_ref": "post Cda0001",
+          "why_it_matters": "автор называет брак браком"
+        }
       ],
       "barter_offer": {
         "what_we_give": "набор из двух средств",
@@ -258,7 +499,11 @@
     "dasha_obzory_wb": {
       "platform_variant": "instagram_direct",
       "hooks_used": [
-        {"detail": "обзор органайзеров, один из которых сломался на второй неделе", "source_ref": "post Cda0001", "why_it_matters": "автор называет брак браком"}
+        {
+          "detail": "обзор органайзеров, один из которых сломался на второй неделе",
+          "source_ref": "post Cda0001",
+          "why_it_matters": "автор называет брак браком"
+        }
       ],
       "barter_offer": {
         "what_we_give": "набор из двух средств для рук на месяц",

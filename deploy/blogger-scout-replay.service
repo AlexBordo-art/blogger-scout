@@ -1,0 +1,40 @@
+# blogger-scout: обновление демо-реплея (без Docker, без Apify)
+#
+# Раздаёт статику уже стоящий веб-сервер из /var/www/bordo/ (nginx, TLS —
+# существующий cloudflared) — этот сервис ничего не поднимает (ни FastAPI,
+# ни uvicorn, ни новый nginx), только пересобирает файлы и синхронизирует
+# их rsync'ом ПРЯМО В КОРЕНЬ /var/www/bordo/ — там же личный сайт
+# пользователя (index.html/style.css/app.js будут перезаписаны по его
+# прямому решению, portrait.jpg/projects.html/automation.html/uploads/
+# остаются нетронутыми, см. update-replay.sh).
+#
+# Проверено чтением с сервера (2026-07-29):
+#   - WorkingDirectory: /root/blogger-scout — код уже там, но это копия от
+#     28 июля, ПЕРЕД первым запуском обновить (git pull / re-clone)
+#   - uv лежит по /root/.local/bin/uv (не в дефолтном PATH systemd)
+#   - User=root — на этом VPS работают только под root
+
+[Unit]
+Description=blogger-scout: пересборка реплея и публикация в /var/www/bordo (--no-apify)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+WorkingDirectory=/root/blogger-scout
+Environment=PATH=/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart=/root/blogger-scout/deploy/update-replay.sh
+
+# Жёсткая защита от повторного OOM на слабом VPS
+MemoryMax=400M
+MemoryAccounting=true
+
+# Не мешать другим сервисам на том же сервере
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+
+TimeoutStartSec=900
+StandardOutput=journal
+StandardError=journal

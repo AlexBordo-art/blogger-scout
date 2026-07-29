@@ -246,13 +246,47 @@ class Metrics(BaseModel):
 
 
 class CandidateSource(StrEnum):
-    """Откуда взялся кандидат в блогеры."""
+    """Откуда взялся кандидат в блогеры — то есть из какого сетевого ответа его ник.
 
+    Все значения, кроме ``LLM_SEARCH`` и ``SEED``, означают реальный канал
+    поиска: ник пришёл из выдачи площадки, а не из памяти модели.
+
+    ``LLM_SEARCH`` **выведено из употребления** и новым кандидатам больше не
+    присваивается (тест-страж ``test_no_candidate_gets_llm_search_source``).
+    Значение оставлено только ради чтения старых файлов состояния и отчётов,
+    сделанных до переделки поиска: удаление сломало бы ``--resume`` на них.
+    """
+
+    IG_RELATED = "ig_related"
+    IG_SEARCH = "ig_search"
+    IG_HASHTAG = "ig_hashtag"
+    IG_FOLLOWERS = "ig_followers"
     IG_CHAINING = "ig_chaining"
     YT_SEARCH = "yt_search"
     TG_SEARCH = "tg_search"
     LLM_SEARCH = "llm_search"
     SEED = "seed"
+
+
+class ChannelRun(BaseModel):
+    """Чем закончился один канал поиска — материал для честной таблицы в отчёте.
+
+    ``status``:
+
+    * ``ok`` — канал отработал и что-то вернул (в том числе ноль находок);
+    * ``degraded`` — канал доступен, но данных не даёт (``ig_related``:
+      площадка возвращает пустой список) либо сорвался на сетевой ошибке;
+    * ``exhausted`` — упёрся в потолок бюджета Apify, вызов не делался;
+    * ``skipped`` — канал не запускался вовсе (нет ключа, нет сессии,
+      площадка не входит в приоритет портрета, набрано достаточно).
+    """
+
+    name: str
+    status: str
+    reason: str | None = None
+    found: int = 0
+    calls: int = 0
+    items: int = 0
 
 
 class Candidate(BaseModel):
@@ -670,6 +704,11 @@ _HARD_STOP_FACTOR_SCORE_CAP = 30.0
 # verdict не может быть выше "maybe".
 _LOW_CONFIDENCE_AXES_THRESHOLD = 2
 
+# Раздел 5 prompts/02_scoring.md, правило 4: пороги вердикта по сумме баллов.
+# total_score >= 70 -> take; 45..69 -> maybe; ниже 45 -> reject.
+_TAKE_SCORE_THRESHOLD = 70.0
+_MAYBE_SCORE_THRESHOLD = 45.0
+
 # Раздел 5 prompts/03_offer.md.
 OFFER_BODY_LENGTH_LIMITS: dict[PlatformVariant, int] = {
     PlatformVariant.INSTAGRAM_DIRECT: 600,
@@ -825,3 +864,45 @@ def check_offer_length(offer: Offer) -> list[str]:
         violations.append(f"subject должен быть null для площадки {offer.platform_variant.value}")
 
     return violations
+
+
+# --- Бюджет платных вызовов Apify (budget.py) --------------------------------
+#
+# Модели отчёта о бюджете лежат здесь, а не в report.py, из-за направления
+# импортов. models.py — лист графа: он не импортирует ни одного модуля пакета,
+# поэтому его может тянуть кто угодно. report.py, наоборот, тянет discovery,
+# offers, scoring, sheets; положи BudgetReport туда — и budget.py обязан
+# импортировать report.py, а как только счётчик бюджета появится в каналах
+# поиска, замкнётся цикл discovery -> budget -> report -> discovery. Отсюда же
+# и пара моделей: BudgetEvent в budget.py — рабочий dataclass, который канал
+# наполняет по ходу прогона, BudgetEventReport — его снимок для отчёта (тот же
+# приём, что у ScoringOutcome/ScoringReport в report.py).
+
+
+class BudgetEventReport(BaseModel):
+    """Один платный вызов актора в отчёте: сколько просили, сколько пришло."""
+
+    channel: str
+    actor: str
+    requested: int
+    received: int
+
+
+class BudgetReport(BaseModel):
+    """Итог по бюджету Apify за прогон.
+
+    `calls` — сколько запусков актора состоялось, `items` — сколько
+    оплачиваемых результатов пришло (именно пришло, а не было запрошено),
+    `cost_usd` — оценка расхода по тарифам `budget._PRICE_PER_1000`.
+
+    `max_calls`/`max_items` — потолки прогона: без них отчёт показывает
+    расход без масштаба («150 результатов» — это много или мало?). Оба со
+    значением по умолчанию, чтобы читались отчёты, снятые до их появления.
+    """
+
+    calls: int
+    items: int
+    cost_usd: float
+    max_calls: int = 0
+    max_items: int = 0
+    events: list[BudgetEventReport] = []

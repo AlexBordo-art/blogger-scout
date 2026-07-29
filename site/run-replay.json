@@ -1,0 +1,931 @@
+{
+  "meta": {
+    "run_started_at": "2026-07-29T18:49:21.577205",
+    "duration_sec": 583.103,
+    "dry_run": false,
+    "platforms": [
+      "instagram"
+    ]
+  },
+  "summary": {
+    "seed_refs": 32,
+    "seed_quarantined": 2,
+    "proposed": 9,
+    "confirmed": 5,
+    "unverified": 0,
+    "rejected": 0,
+    "filtered": 4,
+    "channels_total": 3,
+    "channels_ok": 1,
+    "apify_spent_usd": 0.156,
+    "apify_items_used": 60,
+    "apify_items_limit": 150,
+    "apify_calls": 2,
+    "apify_calls_limit": 10,
+    "apify_limit_usd": 5.0,
+    "scored": 5,
+    "corrected": 0,
+    "offers": 4
+  },
+  "channels": [
+    {
+      "name": "ig_related",
+      "status": "degraded",
+      "found": 0,
+      "reason": "площадка вернула пустой список (relatedProfiles пуст у всех проверенных профилей)",
+      "items_used": 0,
+      "calls": 0
+    },
+    {
+      "name": "ig_hashtag",
+      "status": "ok",
+      "found": 47,
+      "items_used": 45,
+      "calls": 1
+    },
+    {
+      "name": "ig_search",
+      "status": "skipped",
+      "found": 0,
+      "reason": "набрано достаточно находок",
+      "items_used": 0,
+      "calls": 0
+    }
+  ],
+  "events": [
+    {
+      "t": 4.999,
+      "level": "INFO",
+      "msg": "HTTP Request: GET <таблица заказчика> \"HTTP/1.1 307 Temporary Redirect\"",
+      "logger": "httpx"
+    },
+    {
+      "t": 6.014,
+      "level": "INFO",
+      "msg": "HTTP Request: GET <выгрузка таблицы заказчика> \"HTTP/1.1 200 OK\"",
+      "logger": "httpx"
+    },
+    {
+      "t": 7.789,
+      "level": "WARNING",
+      "msg": "Первая строка листа пуста — строкой заголовков она не считается (notes/ai_traps.md, находка F).",
+      "logger": "blogger_scout.sheets"
+    },
+    {
+      "t": 7.79,
+      "level": "WARNING",
+      "msg": "Пропуски в нумерации столбца A: 9, 26, 31, 34 — заявленный объём выборки больше фактического (notes/ai_traps.md, замечание G).",
+      "logger": "blogger_scout.sheets"
+    },
+    {
+      "t": 7.79,
+      "level": "WARNING",
+      "msg": "Лист 'Новые блоггеры' пропущен: шапка «Ссылка/Оценка/Причина/Оффер» — это выгрузка результатов самого инструмента, подавать её на вход нельзя (notes/ai_traps.md, находка E).",
+      "logger": "blogger_scout.sheets"
+    },
+    {
+      "t": 7.791,
+      "level": "WARNING",
+      "msg": "Строка 10 (B10): текст ячейки расходится с гиперссылкой (text_altered). Текст: 'https://www.instagram.com/demoiselle._.rie?igsh=MTRlb3ZpeHF6aTNwaQ==' -> ник demoiselle._.rie; гиперссылка: 'https://www.instagram.com/mad***?igsh=MTRlb3ZpeHF6aTNwaQ==' -> ник mad***. В работу взят ник из гиперссылки.",
+      "logger": "blogger_scout.sheets"
+    },
+    {
+      "t": 7.792,
+      "level": "WARNING",
+      "msg": "Строка 20 (B20): текст ячейки расходится с гиперссылкой (text_altered). Текст: 'https://www.instagram.com/sha_obzor.wb?igsh=MWZrZzY5YmdkenJuZg==' -> ник sha_obzor.wb; гиперссылка: 'https://www.instagram.com/mas***?igsh=MWZrZzY5YmdkenJuZg==' -> ник mas***. В работу взят ник из гиперссылки.",
+      "logger": "blogger_scout.sheets"
+    },
+    {
+      "t": 7.793,
+      "level": "WARNING",
+      "msg": "Строка 27 (B27): текст ячейки расходится с гиперссылкой (text_not_a_link). Текст: 'МИША И КЕЙТ (@mis***) • Instagram photos and videos' -> ник не распознан; гиперссылка: 'https://instagram.com/mis***' -> ник mis***. В работу взят ник из гиперссылки.",
+      "logger": "blogger_scout.sheets"
+    },
+    {
+      "t": 7.794,
+      "level": "WARNING",
+      "msg": "Строка 47 (B47): текст ячейки расходится с гиперссылкой (text_altered). Текст: 'https://www.instagram.com/habakher?igsh=Yjk4eTFqNG4yYWQ0' -> ник habakher; гиперссылка: 'https://www.instagram.com/ksi***?igsh=Yjk4eTFqNG4yYWQ0' -> ник ksi***. В работу взят ник из гиперссылки.",
+      "logger": "blogger_scout.sheets"
+    },
+    {
+      "t": 7.795,
+      "level": "WARNING",
+      "msg": "Строка 52 (B52): текст ячейки расходится с гиперссылкой (text_altered). Текст: 'https://www.instagram.com/ri_vls?igsh=MW40YTBobGx2Z2FkYg==' -> ник ri_vls; гиперссылка: 'https://www.instagram.com/mar***?igsh=MW40YTBobGx2Z2FkYg==' -> ник mar***. В работу взят ник из гиперссылки.",
+      "logger": "blogger_scout.sheets"
+    },
+    {
+      "t": 7.796,
+      "level": "WARNING",
+      "msg": "Строка 57 (B57): текст ячейки расходится с гиперссылкой (text_altered). Текст: 'https://www.instagram.com/rtini.a13?igsh=MWE2NGRoYjNsdnJnMg==' -> ник rtini.a13; гиперссылка: 'https://www.instagram.com/mar***?igsh=MWE2NGRoYjNsdnJnMg==' -> ник mar***. В работу взят ник из гиперссылки.",
+      "logger": "blogger_scout.sheets"
+    },
+    {
+      "t": 7.797,
+      "level": "WARNING",
+      "msg": "Строка 2 (B2) в карантине [planted_brand]: аккаунт глобального бренда «nike» среди нано- и микроблогеров. Содержимое: 'https://instagram.com/nike'",
+      "logger": "blogger_scout.sheets"
+    },
+    {
+      "t": 7.797,
+      "level": "WARNING",
+      "msg": "Строка 3 (B3) в карантине [planted_brand]: аккаунт глобального бренда «apple» среди нано- и микроблогеров. Содержимое: 'https://instagram.com/apple'",
+      "logger": "blogger_scout.sheets"
+    },
+    {
+      "t": 7.798,
+      "level": "INFO",
+      "msg": "Лист 'Исходник': строк с данными 34, чистых эталонов 32, в карантине 2, восстановлено из гиперссылок 6",
+      "logger": "blogger_scout.sheets"
+    },
+    {
+      "t": 7.803,
+      "level": "INFO",
+      "msg": "Из notes/ai_traps.md взято в карантин записей: 21",
+      "logger": "blogger_scout.persona"
+    },
+    {
+      "t": 7.804,
+      "level": "WARNING",
+      "msg": "Эталон instagram/nev*** в карантине (ai_traps.md) — в модель не подаётся",
+      "logger": "blogger_scout.persona"
+    },
+    {
+      "t": 7.804,
+      "level": "WARNING",
+      "msg": "Эталон instagram/_cr*** в карантине (ai_traps.md) — в модель не подаётся",
+      "logger": "blogger_scout.persona"
+    },
+    {
+      "t": 7.805,
+      "level": "WARNING",
+      "msg": "Эталон instagram/mad*** в карантине (ai_traps.md) — в модель не подаётся",
+      "logger": "blogger_scout.persona"
+    },
+    {
+      "t": 7.805,
+      "level": "WARNING",
+      "msg": "Эталон instagram/mas*** в карантине (ai_traps.md) — в модель не подаётся",
+      "logger": "blogger_scout.persona"
+    },
+    {
+      "t": 7.806,
+      "level": "WARNING",
+      "msg": "Эталон instagram/mis*** в карантине (ai_traps.md) — в модель не подаётся",
+      "logger": "blogger_scout.persona"
+    },
+    {
+      "t": 7.807,
+      "level": "WARNING",
+      "msg": "Эталон instagram/ksi*** в карантине (ai_traps.md) — в модель не подаётся",
+      "logger": "blogger_scout.persona"
+    },
+    {
+      "t": 7.807,
+      "level": "WARNING",
+      "msg": "Эталон instagram/mar*** в карантине (ai_traps.md) — в модель не подаётся",
+      "logger": "blogger_scout.persona"
+    },
+    {
+      "t": 7.808,
+      "level": "WARNING",
+      "msg": "Эталон instagram/mar*** в карантине (ai_traps.md) — в модель не подаётся",
+      "logger": "blogger_scout.persona"
+    },
+    {
+      "t": 7.809,
+      "level": "WARNING",
+      "msg": "Эталон instagram/19.*** в карантине (ai_traps.md) — в модель не подаётся",
+      "logger": "blogger_scout.persona"
+    },
+    {
+      "t": 7.81,
+      "level": "INFO",
+      "msg": "compute_metrics(instagram/krr***): формула ER = instagram: (likes+comments)/followers, sample_size=12",
+      "logger": "blogger_scout.metrics"
+    },
+    {
+      "t": 20.118,
+      "level": "INFO",
+      "msg": "compute_metrics(instagram/sha***): формула ER = instagram: (likes+comments)/followers, sample_size=0",
+      "logger": "blogger_scout.metrics"
+    },
+    {
+      "t": 33.07,
+      "level": "INFO",
+      "msg": "compute_metrics(instagram/kri***): формула ER = instagram: (likes+comments)/followers, sample_size=12",
+      "logger": "blogger_scout.metrics"
+    },
+    {
+      "t": 47.723,
+      "level": "INFO",
+      "msg": "compute_metrics(instagram/yun***): формула ER = instagram: (likes+comments)/followers, sample_size=12",
+      "logger": "blogger_scout.metrics"
+    },
+    {
+      "t": 57.682,
+      "level": "INFO",
+      "msg": "compute_metrics(instagram/dar***): формула ER = instagram: (likes+comments)/followers, sample_size=12",
+      "logger": "blogger_scout.metrics"
+    },
+    {
+      "t": 68.415,
+      "level": "INFO",
+      "msg": "compute_metrics(instagram/lla***): формула ER = instagram: (likes+comments)/followers, sample_size=12",
+      "logger": "blogger_scout.metrics"
+    },
+    {
+      "t": 78.698,
+      "level": "INFO",
+      "msg": "verify_candidate(instagram/lv_***): аккаунт не существует",
+      "logger": "blogger_scout.verify"
+    },
+    {
+      "t": 93.682,
+      "level": "INFO",
+      "msg": "compute_metrics(instagram/v.m***): формула ER = instagram: (likes+comments)/followers, sample_size=12",
+      "logger": "blogger_scout.metrics"
+    },
+    {
+      "t": 104.46,
+      "level": "INFO",
+      "msg": "verify_candidate(instagram/miy***): аккаунт не существует",
+      "logger": "blogger_scout.verify"
+    },
+    {
+      "t": 112.582,
+      "level": "INFO",
+      "msg": "compute_metrics(instagram/jul***): формула ER = instagram: (likes+comments)/followers, sample_size=12",
+      "logger": "blogger_scout.metrics"
+    },
+    {
+      "t": 126.546,
+      "level": "INFO",
+      "msg": "compute_metrics(instagram/_ka***): формула ER = instagram: (likes+comments)/followers, sample_size=12",
+      "logger": "blogger_scout.metrics"
+    },
+    {
+      "t": 134.497,
+      "level": "INFO",
+      "msg": "compute_metrics(instagram/jd_***): формула ER = instagram: (likes+comments)/followers, sample_size=12",
+      "logger": "blogger_scout.metrics"
+    },
+    {
+      "t": 144.385,
+      "level": "INFO",
+      "msg": "compute_metrics(instagram/ddd***): формула ER = instagram: (likes+comments)/followers, sample_size=12",
+      "logger": "blogger_scout.metrics"
+    },
+    {
+      "t": 149.417,
+      "level": "INFO",
+      "msg": "compute_metrics(instagram/jan***): формула ER = instagram: (likes+comments)/followers, sample_size=12",
+      "logger": "blogger_scout.metrics"
+    },
+    {
+      "t": 157.223,
+      "level": "INFO",
+      "msg": "verify_candidate(instagram/__a***): аккаунт не существует",
+      "logger": "blogger_scout.verify"
+    },
+    {
+      "t": 165.551,
+      "level": "INFO",
+      "msg": "compute_metrics(instagram/arm***): формула ER = instagram: (likes+comments)/followers, sample_size=12",
+      "logger": "blogger_scout.metrics"
+    },
+    {
+      "t": 179.01,
+      "level": "INFO",
+      "msg": "compute_metrics(instagram/aid***): формула ER = instagram: (likes+comments)/followers, sample_size=12",
+      "logger": "blogger_scout.metrics"
+    },
+    {
+      "t": 188.844,
+      "level": "INFO",
+      "msg": "compute_metrics(instagram/baz***): формула ER = instagram: (likes+comments)/followers, sample_size=12",
+      "logger": "blogger_scout.metrics"
+    },
+    {
+      "t": 203.214,
+      "level": "INFO",
+      "msg": "compute_metrics(instagram/ane***): формула ER = instagram: (likes+comments)/followers, sample_size=12",
+      "logger": "blogger_scout.metrics"
+    },
+    {
+      "t": 210.636,
+      "level": "INFO",
+      "msg": "compute_metrics(instagram/nin***): формула ER = instagram: (likes+comments)/followers, sample_size=12",
+      "logger": "blogger_scout.metrics"
+    },
+    {
+      "t": 224.451,
+      "level": "INFO",
+      "msg": "verify_candidate(instagram/iri***): аккаунт не существует",
+      "logger": "blogger_scout.verify"
+    },
+    {
+      "t": 237.259,
+      "level": "INFO",
+      "msg": "compute_metrics(instagram/kot***): формула ER = instagram: (likes+comments)/followers, sample_size=12",
+      "logger": "blogger_scout.metrics"
+    },
+    {
+      "t": 251.561,
+      "level": "INFO",
+      "msg": "compute_metrics(instagram/zar***): формула ER = instagram: (likes+comments)/followers, sample_size=12",
+      "logger": "blogger_scout.metrics"
+    },
+    {
+      "t": 251.562,
+      "level": "WARNING",
+      "msg": "Эталон instagram/lv_*** не существует (Аккаунт не найден на instagram: exists() -> NOT_FOUND) — в портрет не подаётся",
+      "logger": "blogger_scout.persona"
+    },
+    {
+      "t": 251.563,
+      "level": "WARNING",
+      "msg": "Эталон instagram/miy*** не существует (Аккаунт не найден на instagram: exists() -> NOT_FOUND) — в портрет не подаётся",
+      "logger": "blogger_scout.persona"
+    },
+    {
+      "t": 251.564,
+      "level": "WARNING",
+      "msg": "Эталон instagram/__a*** не существует (Аккаунт не найден на instagram: exists() -> NOT_FOUND) — в портрет не подаётся",
+      "logger": "blogger_scout.persona"
+    },
+    {
+      "t": 251.565,
+      "level": "WARNING",
+      "msg": "Эталон instagram/iri*** не существует (Аккаунт не найден на instagram: exists() -> NOT_FOUND) — в портрет не подаётся",
+      "logger": "blogger_scout.persona"
+    },
+    {
+      "t": 251.566,
+      "level": "INFO",
+      "msg": "Портрет строится по 19 эталонам из 32 (в карантине 9, не подтверждено 4)",
+      "logger": "blogger_scout.persona"
+    },
+    {
+      "t": 251.599,
+      "level": "INFO",
+      "msg": "Портрет сохранён: cache/run-live/persona.json",
+      "logger": "blogger_scout.persona"
+    },
+    {
+      "t": 251.602,
+      "level": "INFO",
+      "msg": "Из notes/ai_traps.md взято в карантин записей: 21",
+      "logger": "blogger_scout.persona"
+    },
+    {
+      "t": 251.612,
+      "level": "INFO",
+      "msg": "AFC is enabled with max remote calls: 10.",
+      "logger": "google_genai.models"
+    },
+    {
+      "t": 260.565,
+      "level": "INFO",
+      "msg": "HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent \"HTTP/1.1 200 OK\"",
+      "logger": "httpx"
+    },
+    {
+      "t": 260.568,
+      "level": "INFO",
+      "msg": "Ключевые слова (llm): запросов 4, тегов 6",
+      "logger": "blogger_scout.keywords"
+    },
+    {
+      "t": 260.569,
+      "level": "INFO",
+      "msg": "Поиск кандидатов: нужно 5, площадки instagram, слова (llm) — запросов 4, тегов 6, исключено известных профилей 43",
+      "logger": "blogger_scout.discovery"
+    },
+    {
+      "t": 260.575,
+      "level": "INFO",
+      "msg": "Канал ig_related: degraded, новых ников 0 (всего в пуле 0)",
+      "logger": "blogger_scout.discovery"
+    },
+    {
+      "t": 273.011,
+      "level": "INFO",
+      "msg": "HTTP Request: POST https://api.apify.com/v2/acts/apify~instagram-hashtag-scraper/run-sync-get-dataset-items \"HTTP/1.1 201 Created\"",
+      "logger": "httpx"
+    },
+    {
+      "t": 275.849,
+      "level": "INFO",
+      "msg": "Канал ig_hashtag: ok, новых ников 47 (всего в пуле 47)",
+      "logger": "blogger_scout.discovery"
+    },
+    {
+      "t": 325.454,
+      "level": "INFO",
+      "msg": "HTTP Request: POST https://api.apify.com/v2/acts/apify~instagram-profile-scraper/run-sync-get-dataset-items \"HTTP/1.1 201 Created\"",
+      "logger": "httpx"
+    },
+    {
+      "t": 326.459,
+      "level": "INFO",
+      "msg": "Обогащено профилей одним батчем: 15 из 15 запрошенных",
+      "logger": "blogger_scout.discovery"
+    },
+    {
+      "t": 326.461,
+      "level": "INFO",
+      "msg": "compute_metrics(instagram/vdrozdova_): формула ER = instagram: (likes+comments)/followers, sample_size=12",
+      "logger": "blogger_scout.metrics"
+    },
+    {
+      "t": 326.462,
+      "level": "INFO",
+      "msg": "compute_metrics(instagram/reindeer.1488955): формула ER = instagram: (likes+comments)/followers, sample_size=12",
+      "logger": "blogger_scout.metrics"
+    },
+    {
+      "t": 326.463,
+      "level": "INFO",
+      "msg": "compute_metrics(instagram/sobolfia): формула ER = instagram: (likes+comments)/followers, sample_size=12",
+      "logger": "blogger_scout.metrics"
+    },
+    {
+      "t": 326.464,
+      "level": "INFO",
+      "msg": "compute_metrics(instagram/bats_nail): формула ER = instagram: (likes+comments)/followers, sample_size=12",
+      "logger": "blogger_scout.metrics"
+    },
+    {
+      "t": 326.465,
+      "level": "INFO",
+      "msg": "compute_metrics(instagram/majorka_co): формула ER = instagram: (likes+comments)/followers, sample_size=12",
+      "logger": "blogger_scout.metrics"
+    },
+    {
+      "t": 326.466,
+      "level": "INFO",
+      "msg": "compute_metrics(instagram/mama_opg5): формула ER = instagram: (likes+comments)/followers, sample_size=12",
+      "logger": "blogger_scout.metrics"
+    },
+    {
+      "t": 326.467,
+      "level": "INFO",
+      "msg": "compute_metrics(instagram/npir3): формула ER = instagram: (likes+comments)/followers, sample_size=12",
+      "logger": "blogger_scout.metrics"
+    },
+    {
+      "t": 326.468,
+      "level": "INFO",
+      "msg": "compute_metrics(instagram/the_fiden): формула ER = instagram: (likes+comments)/followers, sample_size=9",
+      "logger": "blogger_scout.metrics"
+    },
+    {
+      "t": 326.469,
+      "level": "INFO",
+      "msg": "compute_metrics(instagram/wbnaxoodka): формула ER = instagram: (likes+comments)/followers, sample_size=12",
+      "logger": "blogger_scout.metrics"
+    },
+    {
+      "t": 326.471,
+      "level": "INFO",
+      "msg": "compute_metrics(instagram/wildberriesstilnyi): формула ER = instagram: (likes+comments)/followers, sample_size=12",
+      "logger": "blogger_scout.metrics"
+    },
+    {
+      "t": 326.472,
+      "level": "INFO",
+      "msg": "compute_metrics(instagram/_natali_u_glow_): формула ER = instagram: (likes+comments)/followers, sample_size=8",
+      "logger": "blogger_scout.metrics"
+    },
+    {
+      "t": 326.473,
+      "level": "INFO",
+      "msg": "compute_metrics(instagram/a.n.honey): формула ER = instagram: (likes+comments)/followers, sample_size=12",
+      "logger": "blogger_scout.metrics"
+    },
+    {
+      "t": 326.474,
+      "level": "INFO",
+      "msg": "compute_metrics(instagram/anna_shcheg): формула ER = instagram: (likes+comments)/followers, sample_size=12",
+      "logger": "blogger_scout.metrics"
+    },
+    {
+      "t": 326.475,
+      "level": "INFO",
+      "msg": "compute_metrics(instagram/bijou.studio): формула ER = instagram: (likes+comments)/followers, sample_size=12",
+      "logger": "blogger_scout.metrics"
+    },
+    {
+      "t": 326.476,
+      "level": "INFO",
+      "msg": "compute_metrics(instagram/cat_lyubava): формула ER = instagram: (likes+comments)/followers, sample_size=12",
+      "logger": "blogger_scout.metrics"
+    },
+    {
+      "t": 326.477,
+      "level": "INFO",
+      "msg": "Кандидат instagram/reindeer.1488955 отсеян по портрету: Подписчиков 49 — портрет описывает диапазон от 3728, до 322186, медиана 48624, отставание более чем в 10 раз",
+      "logger": "blogger_scout.discovery"
+    },
+    {
+      "t": 326.478,
+      "level": "INFO",
+      "msg": "Кандидат instagram/sobolfia отсеян по портрету: Подписчиков 15 — портрет описывает диапазон от 3728, до 322186, медиана 48624, отставание более чем в 10 раз",
+      "logger": "blogger_scout.discovery"
+    },
+    {
+      "t": 326.479,
+      "level": "INFO",
+      "msg": "Кандидат instagram/the_fiden отсеян по портрету: Подписчиков 52 — портрет описывает диапазон от 3728, до 322186, медиана 48624, отставание более чем в 10 раз",
+      "logger": "blogger_scout.discovery"
+    },
+    {
+      "t": 326.48,
+      "level": "INFO",
+      "msg": "Кандидат instagram/_natali_u_glow_ отсеян по портрету: Подписчиков 33 — портрет описывает диапазон от 3728, до 322186, медиана 48624, отставание более чем в 10 раз",
+      "logger": "blogger_scout.discovery"
+    },
+    {
+      "t": 326.481,
+      "level": "INFO",
+      "msg": "Заход 1: подтверждено 11 из 5 (не существует 0, не проверено 0, отсеяно по портрету 4)",
+      "logger": "blogger_scout.discovery"
+    },
+    {
+      "t": 326.481,
+      "level": "INFO",
+      "msg": "Подтверждено 11 кандидатов при лимите 5 — лишние 6 в результат не входят",
+      "logger": "blogger_scout.discovery"
+    },
+    {
+      "t": 326.516,
+      "level": "INFO",
+      "msg": "AFC is enabled with max remote calls: 10.",
+      "logger": "google_genai.models"
+    },
+    {
+      "t": 356.68,
+      "level": "INFO",
+      "msg": "HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent \"HTTP/1.1 200 OK\"",
+      "logger": "httpx"
+    },
+    {
+      "t": 357.013,
+      "level": "INFO",
+      "msg": "AFC is enabled with max remote calls: 10.",
+      "logger": "google_genai.models"
+    },
+    {
+      "t": 389.533,
+      "level": "INFO",
+      "msg": "HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent \"HTTP/1.1 200 OK\"",
+      "logger": "httpx"
+    },
+    {
+      "t": 391.418,
+      "level": "INFO",
+      "msg": "AFC is enabled with max remote calls: 10.",
+      "logger": "google_genai.models"
+    },
+    {
+      "t": 431.946,
+      "level": "INFO",
+      "msg": "HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent \"HTTP/1.1 200 OK\"",
+      "logger": "httpx"
+    },
+    {
+      "t": 431.983,
+      "level": "INFO",
+      "msg": "AFC is enabled with max remote calls: 10.",
+      "logger": "google_genai.models"
+    },
+    {
+      "t": 462.188,
+      "level": "INFO",
+      "msg": "HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent \"HTTP/1.1 200 OK\"",
+      "logger": "httpx"
+    },
+    {
+      "t": 462.62,
+      "level": "INFO",
+      "msg": "AFC is enabled with max remote calls: 10.",
+      "logger": "google_genai.models"
+    },
+    {
+      "t": 481.75,
+      "level": "INFO",
+      "msg": "HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent \"HTTP/1.1 200 OK\"",
+      "logger": "httpx"
+    },
+    {
+      "t": 481.775,
+      "level": "INFO",
+      "msg": "AFC is enabled with max remote calls: 10.",
+      "logger": "google_genai.models"
+    },
+    {
+      "t": 498.414,
+      "level": "INFO",
+      "msg": "HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent \"HTTP/1.1 200 OK\"",
+      "logger": "httpx"
+    },
+    {
+      "t": 498.457,
+      "level": "INFO",
+      "msg": "AFC is enabled with max remote calls: 10.",
+      "logger": "google_genai.models"
+    },
+    {
+      "t": 552.003,
+      "level": "INFO",
+      "msg": "HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent \"HTTP/1.1 200 OK\"",
+      "logger": "httpx"
+    },
+    {
+      "t": 552.035,
+      "level": "INFO",
+      "msg": "AFC is enabled with max remote calls: 10.",
+      "logger": "google_genai.models"
+    },
+    {
+      "t": 567.74,
+      "level": "INFO",
+      "msg": "HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent \"HTTP/1.1 200 OK\"",
+      "logger": "httpx"
+    },
+    {
+      "t": 567.766,
+      "level": "INFO",
+      "msg": "AFC is enabled with max remote calls: 10.",
+      "logger": "google_genai.models"
+    },
+    {
+      "t": 583.091,
+      "level": "INFO",
+      "msg": "HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent \"HTTP/1.1 200 OK\"",
+      "logger": "httpx"
+    }
+  ],
+  "candidates": [
+    {
+      "handle": "vdrozdova_",
+      "platform": "instagram",
+      "url": "https://instagram.com/vdrozdova_",
+      "source": "ig_hashtag",
+      "followers": 782,
+      "er": 57.88,
+      "posts_sample": 12,
+      "axes": {
+        "visual": {
+          "score": 50,
+          "confidence": "low"
+        },
+        "delivery": {
+          "score": 85,
+          "confidence": "high"
+        },
+        "topics": {
+          "score": 90,
+          "confidence": "high"
+        },
+        "audience": {
+          "score": 85,
+          "confidence": "high"
+        },
+        "metrics": {
+          "score": 35,
+          "confidence": "high"
+        }
+      },
+      "weights": {
+        "visual": 0.25,
+        "delivery": 0.2,
+        "topics": 0.2,
+        "audience": 0.15,
+        "metrics": 0.2
+      },
+      "code_total": 67.25,
+      "model_total": 67.25,
+      "code_verdict": "maybe",
+      "model_verdict": "maybe",
+      "corrected": false,
+      "red_flags": [
+        "engagement_anomaly (medium): Лайки на постах 3947144168497399659 (2305) и 3876408319439316160 (1321) в 1.5-3 раза превышают общее число подписчиков (782), что указывает на разовую виральность или внешнюю стимуляцию."
+      ]
+    },
+    {
+      "handle": "bats_nail",
+      "platform": "instagram",
+      "url": "https://instagram.com/bats_nail",
+      "source": "ig_hashtag",
+      "followers": 1878,
+      "er": 1.49,
+      "posts_sample": 12,
+      "axes": {
+        "visual": {
+          "score": 45,
+          "confidence": "low"
+        },
+        "delivery": {
+          "score": 75,
+          "confidence": "high"
+        },
+        "topics": {
+          "score": 65,
+          "confidence": "high"
+        },
+        "audience": {
+          "score": 55,
+          "confidence": "medium"
+        },
+        "metrics": {
+          "score": 35,
+          "confidence": "high"
+        }
+      },
+      "weights": {
+        "visual": 0.25,
+        "delivery": 0.2,
+        "topics": 0.2,
+        "audience": 0.15,
+        "metrics": 0.2
+      },
+      "code_total": 54.5,
+      "model_total": 54.5,
+      "code_verdict": "maybe",
+      "model_verdict": "maybe",
+      "corrected": false
+    },
+    {
+      "handle": "majorka_co",
+      "platform": "instagram",
+      "url": "https://instagram.com/majorka_co",
+      "source": "ig_hashtag",
+      "followers": 1377,
+      "er": 2.59,
+      "posts_sample": 12,
+      "axes": {
+        "visual": {
+          "score": 40,
+          "confidence": "low"
+        },
+        "delivery": {
+          "score": 70,
+          "confidence": "high"
+        },
+        "topics": {
+          "score": 50,
+          "confidence": "medium"
+        },
+        "audience": {
+          "score": 55,
+          "confidence": "medium"
+        },
+        "metrics": {
+          "score": 30,
+          "confidence": "high"
+        }
+      },
+      "weights": {
+        "visual": 0.25,
+        "delivery": 0.2,
+        "topics": 0.2,
+        "audience": 0.15,
+        "metrics": 0.2
+      },
+      "code_total": 48.25,
+      "model_total": 48.25,
+      "code_verdict": "maybe",
+      "model_verdict": "maybe",
+      "corrected": false
+    },
+    {
+      "handle": "mama_opg5",
+      "platform": "instagram",
+      "url": "https://instagram.com/mama_opg5",
+      "source": "ig_hashtag",
+      "followers": 1022,
+      "er": 165.48,
+      "posts_sample": 12,
+      "axes": {
+        "visual": {
+          "score": 30,
+          "confidence": "low"
+        },
+        "delivery": {
+          "score": 60,
+          "confidence": "high"
+        },
+        "topics": {
+          "score": 15,
+          "confidence": "high"
+        },
+        "audience": {
+          "score": 40,
+          "confidence": "medium"
+        },
+        "metrics": {
+          "score": 5,
+          "confidence": "high"
+        }
+      },
+      "weights": {
+        "visual": 0.25,
+        "delivery": 0.2,
+        "topics": 0.2,
+        "audience": 0.15,
+        "metrics": 0.2
+      },
+      "code_total": 29.5,
+      "model_total": 29.5,
+      "code_verdict": "reject",
+      "model_verdict": "reject",
+      "corrected": false,
+      "red_flags": [
+        "engagement_anomaly (high): Среднее количество лайков (1592) значительно выше общего числа подписчиков (1022), ER 165.48% невозможен для органики.",
+        "stop_factor_hit (high): Сработал жесткий стоп-фактор: отсутствие конкретики (артикулов/ссылок) в постах с тегами распаковок."
+      ]
+    },
+    {
+      "handle": "npir3",
+      "platform": "instagram",
+      "url": "https://instagram.com/npir3",
+      "source": "ig_hashtag",
+      "followers": 1079,
+      "er": 6.08,
+      "posts_sample": 12,
+      "axes": {
+        "visual": {
+          "score": 50,
+          "confidence": "low"
+        },
+        "delivery": {
+          "score": 75,
+          "confidence": "medium"
+        },
+        "topics": {
+          "score": 90,
+          "confidence": "high"
+        },
+        "audience": {
+          "score": 85,
+          "confidence": "medium"
+        },
+        "metrics": {
+          "score": 40,
+          "confidence": "high"
+        }
+      },
+      "weights": {
+        "visual": 0.25,
+        "delivery": 0.2,
+        "topics": 0.2,
+        "audience": 0.15,
+        "metrics": 0.2
+      },
+      "code_total": 66.25,
+      "model_total": 66.25,
+      "code_verdict": "maybe",
+      "model_verdict": "maybe",
+      "corrected": false
+    }
+  ],
+  "offers": [
+    {
+      "handle": "vdrozdova_",
+      "platform": "instagram",
+      "variant": "instagram_direct",
+      "body": "Здравствуйте. Зацепил ваш пост с подборкой игрушек для купания — удобно, когда сразу есть артикулы.\n\nМы делаем детскую уходовую косметику и аксессуары для ванной. Пишу вам, потому что вы честно показываете будни с Мирой и делитесь реальными находками.\n\nПредлагаю так: пришлем набор из трех средств для кожи и полотенце-уголок. Взамен — одна распаковка в Reels с вашим честным мнением и артикулом.\n\nЭто первое письмо, просто предложение. Если формат не ваш — ничего страшного.",
+      "char_count": 475,
+      "limit": 600,
+      "attempts": 1
+    },
+    {
+      "handle": "bats_nail",
+      "platform": "instagram",
+      "variant": "instagram_direct",
+      "body": "Анастасия, добрый день. Зацепил пост про гель, который не печет в лампе — очень полезно, когда сразу даете артикул и проверяете материал в деле.\n\nМы выпускаем косметику для дома, масс-маркет сегмент. Пишу вам, потому что вы честно разбираете удобство средств, а ваша аудитория доверяет таким обзорам.\n\nПредлагаю прислать вам набор из пяти средств для уборки. Взамен хотелось бы одну распаковку в Reels с вашим мнением и артикулом. Сценарий на ваше усмотрение.\n\nЭто первое письмо наугад. Если сейчас не до этого или бренд не подходит — просто скажите, все в порядке.",
+      "char_count": 565,
+      "limit": 600,
+      "attempts": 1
+    },
+    {
+      "handle": "majorka_co",
+      "platform": "instagram",
+      "variant": "instagram_direct",
+      "body": "Зацепил пост про настроение выгуливать новую сумку и пить кофе — очень жизненный кадр. ☕️\n\nМы делаем уходовую косметику, небольшое производство. Пишу вам, потому что вы часто делитесь конкретными артикулами с WB, и нам близка такая подача «для своих».\n\nПредлагаю бартер: пришлем вам бокс из пяти средств для лица. Взамен попросим один Reels с распаковкой и честным впечатлением. Артикул дадим, сценарий — полностью ваш.\n\nЕсли сейчас не до обзоров или формат не ваш, просто скажите, всё в порядке.",
+      "char_count": 496,
+      "limit": 600,
+      "attempts": 1
+    },
+    {
+      "handle": "npir3",
+      "platform": "instagram",
+      "variant": "instagram_direct",
+      "body": "Зацепил ваш ролик про растущую челку в беременность — это очень жизненно и смешно. Еще видела рубрику со сборами образов из Pinterest, получается очень эстетично.\n\nМы выпускаем линейку базовой косметики и товаров для дома. Пишу вам, потому что вы часто делитесь честными находками и даете готовые артикулы.\n\nХотим отправить вам большой набор из 6 средств для ухода за собой и домом. Взамен предложим сделать один Reels с распаковкой или отзывом в вашем стиле.\n\nЭто просто предложение, если сейчас не до этого или формат не ваш — все в порядке, можно не отвечать.",
+      "char_count": 562,
+      "limit": 600,
+      "attempts": 1
+    }
+  ]
+}

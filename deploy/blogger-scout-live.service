@@ -1,0 +1,48 @@
+# blogger-scout: сервис живого прогона по кнопке на странице.
+#
+# Кнопка на https://bordo.northbridge-analytics.com/ запускает НАСТОЯЩИЙ
+# прогон пайплайна (осознанный отход от плана с реплеем). Сервис:
+#   - обычный Python из зависимостей проекта, БЕЗ Docker и без uvicorn/FastAPI
+#     (сервер слабый, был OOM) — только http.server из стандартной библиотеки;
+#   - слушает строго 127.0.0.1:8848, наружу проксирует уже стоящий nginx
+#     (deploy/nginx-live-api.conf);
+#   - сам прогон запускает подпроцессом `uv run blogger-scout run ...`
+#     (подпроцесс попадает в тот же cgroup, поэтому MemoryMax накрывает и его);
+#   - ключи (APIFY_TOKEN, Gemini) читает из /root/blogger-scout/.env и никогда
+#     не отдаёт клиенту — каждый ответ проходит через _sanitize_global.
+#
+# Проверенные факты о сервере (2026-07-29): код в /root/blogger-scout,
+# uv по /root/.local/bin/uv (не в дефолтном PATH systemd), работаем под root.
+
+[Unit]
+Description=blogger-scout: живой прогон по кнопке (127.0.0.1:8848)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/blogger-scout
+Environment=PATH=/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=PYTHONUNBUFFERED=1
+Environment=UV_BIN=/root/.local/bin/uv
+ExecStart=/root/.local/bin/uv run python server/live_run.py
+
+Restart=on-failure
+RestartSec=5
+
+# Жёсткая защита от повторного OOM на слабом VPS. Накрывает и подпроцесс
+# прогона — он в том же cgroup.
+MemoryMax=400M
+MemoryAccounting=true
+
+# Не мешать остальным сервисам на том же сервере
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

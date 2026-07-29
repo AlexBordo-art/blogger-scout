@@ -20,6 +20,7 @@ import os
 import re
 import shutil
 from copy import deepcopy
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Sequence
@@ -28,6 +29,7 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
+from .budget import ApifyBudget
 from .cache import FixtureNotFoundError
 from .config import Settings, get_settings
 from .discovery import DEFAULT_LIMIT, DiscoveryError, DiscoveryResult, discover_candidates
@@ -195,7 +197,14 @@ class DryRunClient:
     ) -> dict:
         self.calls.append(cache_prefix)
 
+        if cache_prefix == "keywords":
+            # Единственный вызов модели в шаге поиска: она называет слова, а не
+            # аккаунты. Ники сухого прогона приходят из записанных ответов
+            # акторов (fixtures/dry_run/discovery_channels.json).
+            return deepcopy(self._section("keywords"))
         if cache_prefix == "discovery":
+            # Раздел оставлен для совместимости со старыми файлами состояния:
+            # поиск через модель выведен из употребления.
             return deepcopy(self._section("discovery"))
         if "offer" in cache_prefix:
             # Повторный вызов промпта 03 после независимой проверки кода.
@@ -566,6 +575,7 @@ def _step_discovery(
     client: Any,
     settings: Settings,
     resume: bool,
+    budget: ApifyBudget | None = None,
 ) -> DiscoveryResult | None:
     path = state_dir / _STATE_DISCOVERY
     result: DiscoveryResult | None = None
@@ -588,19 +598,33 @@ def _step_discovery(
                 known=seed.refs,
                 client=client,
                 settings=settings,
+                budget=budget,
+                # Бесплатный канал «похожие профили» перечитывает кэш эталонов —
+                # сети и денег не стоит.
+                seed_profiles=[
+                    ref.handle for ref in seed.refs if ref.platform is Platform.INSTAGRAM
+                ],
             )
         except (DiscoveryError, LLMError, FixtureNotFoundError) as exc:
             _fail_step(report, _STEP_DISCOVERY, str(exc))
             return None
 
         _write_json(path, result.model_dump(mode="json"))
+        channels_note = ", ".join(f"{run.name}={run.status}" for run in result.channels)
         _step(
             report,
             _STEP_DISCOVERY,
             StepStatus.DONE,
             f"подтверждено {len(result.confirmed)} из {result.requested} за {result.rounds} заход(ов); "
             f"не существует {len(result.rejected)}, проверить не удалось {len(result.unverified)}, "
-            f"отсеяно по портрету {len(result.filtered)}",
+            f"отсеяно по портрету {len(result.filtered)}"
+            + (f"; каналы: {channels_note}" if channels_note else "")
+            + (
+                f"; Apify: вызовов {result.budget.calls}, результатов {result.budget.items}, "
+                f"${result.budget.cost_usd:.4f}"
+                if result.budget is not None
+                else ""
+            ),
         )
 
     report.discovery = DiscoveryReport.from_result(result)
@@ -825,6 +849,18 @@ def run(
         help="Принудительный вариант письма: instagram_direct | email | telegram. "
         "По умолчанию выбирается по площадке кандидата.",
     ),
+    no_apify: bool = typer.Option(
+        False,
+        "--no-apify",
+        help="Не тратить Apify: платные каналы поиска не запускаются. Остаются бесплатные "
+        "(похожие профили из кэша) и уже сохранённое состояние прошлого прогона.",
+    ),
+    max_apify_items: int = typer.Option(
+        None,
+        "--max-apify-items",
+        min=0,
+        help="Потолок оплачиваемых результатов Apify на прогон (по умолчанию APIFY_MAX_ITEMS).",
+    ),
 ) -> None:
     """Сквозной прогон: таблица → портрет → кандидаты → проверка → оценка → письма → отчёт.
 
@@ -856,6 +892,16 @@ def run(
             console.print(problem, markup=False, style="red")
             raise typer.Exit(code=1)
         client = GeminiClient(settings)
+
+    # Потолки платных вызовов Apify: флаги командной строки перекрывают .env.
+    # --no-apify гасит токен — платные каналы уходят в skipped с честной
+    # причиной, бесплатные продолжают работать.
+    if max_apify_items is not None:
+        settings = replace(settings, apify_max_items=max_apify_items)
+    if no_apify:
+        settings = replace(settings, apify_token=None)
+        console.print("[yellow]--no-apify: платные каналы поиска не запускаются.[/yellow]")
+    budget = ApifyBudget.from_settings(settings)
 
     source = _resolve_table(table, settings, dry_run)
 
@@ -914,6 +960,7 @@ def run(
                 client=client,
                 settings=settings,
                 resume=resume,
+                budget=budget,
             )
         else:
             _step(report, _STEP_DISCOVERY, StepStatus.SKIPPED, "портрета нет — искать не по чему")

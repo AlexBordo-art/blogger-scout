@@ -86,8 +86,9 @@ def test_total_score_always_taken_from_recompute_not_model() -> None:
 
     assert outcome.scoring.total_score == pytest.approx(70.0)
     assert outcome.model_total_score == pytest.approx(70.3)
-    # Расхождение в пределах допуска — жёсткое правило не нарушено, факта правки нет.
-    assert outcome.corrected is False
+    # Расхождение в пределах допуска validate_scoring — нарушений нет, но сам
+    # факт правки балла кодом всё равно фиксируется (corrected=True).
+    assert outcome.corrected is True
     assert outcome.violations == []
 
 
@@ -162,16 +163,21 @@ def test_two_low_confidence_axes_cap_verdict_at_maybe() -> None:
     assert any("confidence='low'" in v for v in outcome.violations)
 
 
-def test_valid_response_is_not_touched_beyond_total_score() -> None:
-    """Если модель ничего не нарушила — verdict не трогаем, corrected=False."""
+def test_verdict_follows_recomputed_score_even_without_violations() -> None:
+    """Вердикт выводится из пересчитанной суммы (правило 4), а не берётся у модели.
+
+    Модель прислала "maybe" при сумме 70.0 — по правилу 4 раздела 5 это "take".
+    Нарушений жёстких правил нет, но расхождение вердикта код показывает явно.
+    """
     payload = _scoring_payload(verdict="maybe", total_score=70.0)
     client = _FakeLLMClient(payload)
 
     outcome = score_candidate({"handle": "blogger1"}, {}, client=client)
 
-    assert outcome.corrected is False
     assert outcome.violations == []
-    assert outcome.scoring.verdict == "maybe"
+    assert outcome.model_verdict == "maybe"
+    assert outcome.scoring.verdict == "take"
+    assert outcome.corrected is True
 
 
 def test_custom_weights_are_used_for_recompute_and_rendered_in_prompt() -> None:
